@@ -1,6 +1,6 @@
 import "./style.css";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { initScrollytelling, initHeaderScroll } from "./scroll";
+import { initScrollytelling, initHeaderScroll, useStaticStory } from "./scroll";
 import { initReveal } from "./reveal";
 import { initNav } from "./nav";
 import { initProducts } from "./products";
@@ -12,6 +12,8 @@ initNewsletter();
 initHeaderScroll();
 initReveal();
 
+document.querySelector("[data-year]")!.textContent = String(new Date().getFullYear());
+
 const canvas = document.getElementById("orb-canvas") as HTMLCanvasElement;
 const stage = document.getElementById("orb-stage") as HTMLElement;
 // The text sequence runs right away; the orb joins when its chunk arrives.
@@ -21,6 +23,8 @@ const attachOrb = initScrollytelling(stage);
 const showPhoto = () => {
   canvas.remove();
   stage.classList.add("is-fallback");
+  // Without the 3D model the long sequence has nothing to show.
+  useStaticStory(stage);
 };
 
 // Three.js is the heaviest dependency on this page: load it in its own chunk

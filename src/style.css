@@ -192,10 +192,18 @@ p {
 }
 @media (orientation: portrait) {
   .orb-stage.is-fallback::after {
-    top: 12vh;
-    right: 8vw;
-    width: 84vw;
-    translate: none;
+    top: 29vh;
+    right: auto;
+    left: 50%;
+    width: min(68vw, 34vh);
+    translate: -50% -50%;
+  }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .orb-stage.is-fallback::after {
+    top: 55%;
+    right: 6vw;
+    width: min(68vh, 40vw);
   }
 }
 
@@ -315,11 +323,16 @@ p {
   width: min(100%, 46%);
 }
 
-@media (max-width: 900px) {
+/* Upright phones and tablets: the top 46% belongs to the symbol. */
+@media (max-width: 900px) and (orientation: portrait) {
+  .hero {
+    justify-content: flex-start;
+    padding-top: 46vh;
+    padding-bottom: 2rem;
+  }
   .hero__content {
     width: 100%;
     max-width: 30rem;
-    padding-top: clamp(14rem, 48vh, 20rem);
   }
 }
 
@@ -394,12 +407,36 @@ p {
   }
 }
 
+/* Phone held sideways: text column on the left, everything above the fold. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .hero {
+    padding-top: 4.5rem;
+    padding-bottom: 1rem;
+  }
+  .hero__wordmark {
+    font-size: clamp(2.2rem, 12vh, 3.2rem);
+  }
+  .hero__tagline {
+    font-size: 1.2rem;
+    margin-top: 0.6rem;
+  }
+  .hero__signature {
+    margin-top: 0.5rem;
+  }
+  .hero__cta {
+    margin-top: 1.2rem;
+  }
+  .hero__scrollcue {
+    display: none;
+  }
+}
+
 /* ---------- scrollytelling ---------- */
 
 .story {
   position: relative;
   z-index: 2;
-  height: 380vh;
+  height: 270vh;
 }
 
 .story__sticky {
@@ -419,7 +456,6 @@ p {
   width: clamp(13rem, 24vw, 24rem);
   transform: translateY(calc(-50% + var(--shift, 0px)));
   opacity: 0;
-  visibility: hidden;
 }
 .story__beat p {
   font-family: var(--font-display);
@@ -586,6 +622,12 @@ p {
   max-width: 28rem;
   color: var(--ink-soft);
 }
+.collection__intro .collection__notice {
+  flex-basis: 100%;
+  max-width: none;
+  font-size: 0.85rem;
+  color: var(--taupe-ink);
+}
 
 .collection__grid {
   max-width: 76rem;
@@ -683,15 +725,24 @@ p {
   padding: 0 1.5rem 0;
   max-height: 0;
   overflow: hidden;
+  visibility: hidden;
   color: var(--ink-soft);
   font-size: 0.9rem;
   transition:
+    visibility var(--dur-m),
     max-height var(--dur-m) var(--ease-out-expo),
     padding var(--dur-m) var(--ease-out-expo);
 }
 .product__toggle[aria-expanded="true"] + .product__desc {
-  max-height: 10rem;
+  max-height: 14rem;
   padding: 0 1.5rem 1.5rem;
+  visibility: visible;
+}
+.product__status {
+  display: block;
+  margin-top: 0.75rem;
+  font-size: 0.8rem;
+  color: var(--taupe-ink);
 }
 
 /* ---------- routine ---------- */
@@ -819,17 +870,25 @@ p {
 .footer__nav a:focus-visible {
   opacity: 1;
 }
-.footer__nav--muted span {
-  opacity: 0.62;
-  font-size: 0.88rem;
+.footer__nav--muted ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  opacity: 0.7;
 }
-.footer__nav--muted small {
-  display: block;
-  margin-top: 0.4rem;
-  opacity: 0.62;
+.footer__status {
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  font-size: 0.65rem;
+  font-size: 0.68rem;
+  color: var(--blush);
+}
+.footer__newsletter-hint {
+  margin: -0.5rem 0 0.75rem;
+  font-size: 0.75rem;
+  opacity: 0.75;
 }
 
 .footer__newsletter label {
@@ -883,22 +942,6 @@ p {
   justify-content: space-between;
   font-size: 0.78rem;
   opacity: 0.8;
-}
-
-.footer__social {
-  display: flex;
-  gap: 1rem;
-}
-.footer__social span {
-  width: 1.9rem;
-  height: 1.9rem;
-  border: 1px solid color-mix(in srgb, var(--ivory) 35%, transparent);
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 0.6rem;
-  letter-spacing: 0.02em;
 }
 
 .footer__signature {
@@ -984,43 +1027,41 @@ p {
   }
 }
 
-/* Reduced motion: no scroll-linked sequence. The story reads as a plain
-   stacked section and the orb stays with the hero. */
-@media (prefers-reduced-motion: reduce) {
-  .orb-stage {
-    position: absolute;
-    bottom: auto;
-    height: 100vh;
-  }
-  .story {
-    height: auto;
-  }
-  .story__sticky {
-    position: static;
-    height: auto;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 3rem;
-    padding: var(--section-space) var(--edge);
-  }
-  .story__beat,
-  .story__beat[data-beat="2"],
-  .story__products {
-    position: static;
-    transform: none;
-    opacity: 1;
-    visibility: visible;
-    text-align: center;
-  }
-  .story__beat {
-    width: auto;
-  }
-  .story__products {
-    translate: none;
-    width: min(100%, 34rem);
-  }
-  .story__products img {
-    opacity: 1;
-  }
+/* Reduced motion or no WebGL: no scroll-linked sequence. The story reads as
+   a plain stacked section and the symbol stays with the hero. */
+.is-static .orb-stage {
+  position: absolute;
+  bottom: auto;
+  height: 100vh;
+}
+.is-static .story {
+  height: auto;
+}
+.is-static .story__sticky {
+  position: static;
+  height: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2.5rem;
+  padding: var(--section-space) var(--edge);
+}
+.is-static .story__beat,
+.is-static .story__products {
+  position: static;
+  width: auto;
+  transform: none;
+  opacity: 1;
+  visibility: visible;
+  text-align: center;
+}
+.is-static .story__products {
+  translate: none;
+  width: min(100%, 34rem);
+}
+.is-static .story__products img {
+  opacity: 1;
+}
+.is-static .story__products {
+  order: 1;
 }

@@ -6,6 +6,18 @@ gsap.registerPlugin(ScrollTrigger);
 
 const REDUCED_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+/** Plain stacked story: reduced motion, or no WebGL. */
+export function useStaticStory(stage: HTMLElement) {
+  document.documentElement.classList.add("is-static");
+  stage.style.transform = stage.style.visibility = "";
+  document
+    .querySelectorAll<HTMLElement>(".hero__content, .story__beat, [data-story-products], [data-story-products] img")
+    .forEach((el) => el.removeAttribute("style"));
+  ScrollTrigger.refresh();
+}
+
+const isStatic = () => document.documentElement.classList.contains("is-static");
+
 const clamp = (v: number) => Math.min(1, Math.max(0, v));
 const ramp = (from: number, to: number, v: number) => {
   const t = clamp((v - from) / (to - from));
@@ -17,6 +29,7 @@ function mountStoryProducts(target: HTMLElement) {
   document.querySelectorAll<HTMLImageElement>("#colecao .product__art img").forEach((image) => {
     const copy = image.cloneNode(true) as HTMLImageElement;
     copy.loading = "eager";
+    copy.alt = "";
     target.append(copy);
   });
 }
@@ -36,10 +49,12 @@ export function initScrollytelling(stage: HTMLElement) {
 
   mountStoryProducts(products);
   const items = Array.from(products.querySelectorAll<HTMLElement>("img"));
+  if (REDUCED_MOTION) useStaticStory(stage);
 
   const show = (el: HTMLElement, opacity: number, shift: number) => {
     el.style.opacity = opacity.toFixed(3);
-    el.style.visibility = opacity > 0.01 ? "visible" : "hidden";
+    // Opacity only, so screen readers can always read the narrative.
+    el.style.pointerEvents = opacity > 0.5 ? "" : "none";
     el.style.setProperty("--shift", shift.toFixed(1) + "px");
   };
 
@@ -51,12 +66,12 @@ export function initScrollytelling(stage: HTMLElement) {
     const h = clamp(y / start);
     const p = clamp((y - start) / length);
 
-    if (!REDUCED_MOTION) {
+    if (!isStatic()) {
       // [fade-in from, fade-in to, fade-out from, fade-out to]
       const windows = [
-        [-1, -0.5, 0.18, 0.27],
-        [0.32, 0.42, 0.6, 0.69],
-        [0.81, 0.89, 2, 3],
+        [-1, -0.5, 0.17, 0.26],
+        [0.27, 0.36, 0.6, 0.68],
+        [0.72, 0.8, 2, 3],
       ];
       beats.forEach((beat, i) => {
         const [a, b, c, d] = windows[i];
@@ -66,9 +81,9 @@ export function initScrollytelling(stage: HTMLElement) {
         show(beat, enter * (1 - leave), (1 - enter) * 28 - leave * 28);
       });
       // The row arrives one product after another.
-      products.style.visibility = p > 0.75 ? "visible" : "hidden";
+      products.style.visibility = p > 0.74 ? "visible" : "hidden";
       items.forEach((item, i) => {
-        const arrive = ramp(0.76 + i * 0.03, 0.86 + i * 0.03, p);
+        const arrive = ramp(0.75 + i * 0.025, 0.85 + i * 0.025, p);
         item.style.opacity = arrive.toFixed(3);
         item.style.translate = "0 " + ((1 - arrive) * 90).toFixed(1) + "px";
       });
@@ -90,6 +105,14 @@ export function initScrollytelling(stage: HTMLElement) {
   };
   window.addEventListener("scroll", schedule, { passive: true });
   window.addEventListener("resize", schedule);
+
+  // Keyboard users can Tab to the last act's link before reaching it by
+  // scrolling: bring that act into view when it receives focus.
+  beats[2].addEventListener("focusin", () => {
+    if (isStatic()) return;
+    const end = story.offsetTop + story.offsetHeight - sticky.offsetHeight;
+    window.scrollTo({ top: end, behavior: "instant" });
+  });
   update();
 
   return (scene: OrbScene) => {

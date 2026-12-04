@@ -17,7 +17,7 @@ export function initNewsletter() {
       return;
     }
 
-    msg.textContent = "Pronto — você está na lista. Em breve, novidades da AURELLE.";
+    msg.textContent = "E-mail válido. Esta é uma demonstração: nada foi enviado.";
     msg.dataset.state = "success";
     form.reset();
   });

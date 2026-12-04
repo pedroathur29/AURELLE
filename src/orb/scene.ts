@@ -93,10 +93,15 @@ export function createOrbScene(canvas: HTMLCanvasElement): OrbScene {
     // The hero keeps the 3/4 view of the reference photograph.
     const base = { fov: 30, az: 0, el: 0.1, rx: 0.06, ry: -0.62, rz: 0.05, light: 0, shadow: 1 };
     const side = width > 900;
+    // Phone held sideways: smaller symbol, clear of the header and the text.
+    const short = wide && height <= 500;
     shots = {
-      hero: wide
-        ? { ...base, cx: side ? 0.72 : 0.7, cy: 0.5, r: Math.min(0.43 * height, 0.27 * width) }
-        : { ...base, cx: 0.5, cy: 0.33, r: Math.min(0.4 * width, 0.21 * height) },
+      hero: short
+        ? { ...base, cx: 0.74, cy: 0.55, r: Math.min(0.3 * height, 0.18 * width) }
+        : wide
+          ? { ...base, cx: side ? 0.72 : 0.7, cy: 0.5, r: Math.min(0.43 * height, 0.27 * width) }
+          : // Upright: the symbol owns the top of the screen, the text the rest.
+            { ...base, cx: 0.5, cy: 0.29, r: Math.min(0.3 * width, 0.15 * height) },
       nature: {
         ...base,
         cx: wide ? 0.58 : 0.5,
@@ -135,8 +140,8 @@ export function createOrbScene(canvas: HTMLCanvasElement): OrbScene {
       // Far, almost flat lens, front on and centred above the products.
       balance: {
         cx: 0.5,
-        cy: wide ? 0.27 : 0.25,
-        r: wide ? Math.min(0.17 * height, 0.13 * width) : Math.min(0.24 * width, 0.13 * height),
+        cy: short ? 0.31 : wide ? 0.27 : 0.25,
+        r: short ? 0.11 * height : wide ? Math.min(0.17 * height, 0.13 * width) : Math.min(0.24 * width, 0.13 * height),
         fov: 24,
         az: 0,
         el: 0.05,
@@ -160,9 +165,9 @@ export function createOrbScene(canvas: HTMLCanvasElement): OrbScene {
     const h = current.hero;
     const p = current.story;
     let shot = mix(shots.hero, shots.nature, ease(0, 1, h));
-    shot = mix(shot, shots.science, ease(0.18, 0.44, p));
-    shot = mix(shot, shots.orbit, ease(0.44, 0.66, p));
-    shot = mix(shot, shots.balance, ease(0.64, 0.84, p));
+    shot = mix(shot, shots.science, ease(0.1, 0.36, p));
+    shot = mix(shot, shots.orbit, ease(0.38, 0.6, p));
+    shot = mix(shot, shots.balance, ease(0.58, 0.78, p));
 
     camera.fov = shot.fov;
     // Shift the window rather than the object, so the orbit stays centred.
