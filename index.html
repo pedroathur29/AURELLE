@@ -27,6 +27,60 @@
     <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
 
     <div id="orb-stage" class="orb-stage" aria-hidden="true">
+      <div class="scene scene--nature" data-scene="nature">
+        <div class="scene__art">
+          <svg viewBox="0 0 600 600">
+            <path pathLength="1" d="M40 560C150 520 190 420 214 330C238 240 300 170 410 138" />
+            <g transform="translate(214 330) rotate(-148) scale(.78)">
+              <path pathLength="1" d="M0 0C42 -62 128 -82 214 -34C150 38 64 50 0 0Z" />
+              <path pathLength="1" d="M0 0C66 -16 132 -28 214 -34" />
+              <path pathLength="1" d="M52 -12C70 -30 90 -44 112 -52M96 -22C116 -36 138 -45 160 -47M60 -13C80 -2 98 10 112 24M108 -23C128 -12 146 -4 160 4" />
+            </g>
+            <g transform="translate(330 178) rotate(-62)">
+              <path pathLength="1" d="M0 0C42 -62 128 -82 214 -34C150 38 64 50 0 0Z" />
+              <path pathLength="1" d="M0 0C66 -16 132 -28 214 -34" />
+              <path pathLength="1" d="M52 -12C70 -30 90 -44 112 -52M96 -22C116 -36 138 -45 160 -47M60 -13C80 -2 98 10 112 24M108 -23C128 -12 146 -4 160 4" />
+            </g>
+            <g transform="translate(410 138) rotate(4) scale(.82)">
+              <path pathLength="1" d="M0 0C42 -62 128 -82 214 -34C150 38 64 50 0 0Z" />
+              <path pathLength="1" d="M0 0C66 -16 132 -28 214 -34" />
+              <path pathLength="1" d="M52 -12C70 -30 90 -44 112 -52M96 -22C116 -36 138 -45 160 -47M60 -13C80 -2 98 10 112 24M108 -23C128 -12 146 -4 160 4" />
+            </g>
+            <g transform="translate(172 440) rotate(14) scale(1.15)">
+              <path pathLength="1" d="M0 0C42 -62 128 -82 214 -34C150 38 64 50 0 0Z" />
+              <path pathLength="1" d="M0 0C66 -16 132 -28 214 -34" />
+              <path pathLength="1" d="M52 -12C70 -30 90 -44 112 -52M96 -22C116 -36 138 -45 160 -47M60 -13C80 -2 98 10 112 24M108 -23C128 -12 146 -4 160 4" />
+            </g>
+          </svg>
+        </div>
+      </div>
+      <div class="scene scene--science" data-scene="science">
+        <div class="scene__art">
+          <svg viewBox="0 0 600 600">
+            <circle pathLength="1" cx="300" cy="300" r="214" />
+            <circle pathLength="1" cx="300" cy="300" r="282" />
+            <path pathLength="1" d="M300 0V74M300 526V600M0 300H74M526 300H600" />
+            <g class="scene__dial">
+              <circle class="scene__ticks" cx="300" cy="300" r="248" />
+              <circle class="scene__ticks scene__ticks--major" cx="300" cy="300" r="248" />
+            </g>
+            <path pathLength="1" d="M60 92L96 72L132 92V134L96 154L60 134ZM132 134L168 154M96 72V36" />
+            <g class="scene__nodes">
+              <circle cx="60" cy="92" r="5" /><circle cx="132" cy="92" r="5" />
+              <circle cx="96" cy="154" r="5" /><circle cx="168" cy="154" r="7" />
+              <circle cx="96" cy="36" r="4" />
+            </g>
+          </svg>
+        </div>
+      </div>
+      <div class="scene scene--balance" data-scene="balance">
+        <div class="scene__art">
+          <svg viewBox="0 0 600 600">
+            <circle class="scene__left" pathLength="1" cx="276" cy="288" r="232" />
+            <circle class="scene__right" pathLength="1" cx="324" cy="312" r="214" />
+          </svg>
+        </div>
+      </div>
       <canvas id="orb-canvas"></canvas>
     </div>
 
@@ -61,8 +115,8 @@
           <h1 class="hero__wordmark">AURELLE</h1>
           <p class="hero__tagline">Sua pele, em equilíbrio.</p>
           <p class="hero__signature">A ciência do equilíbrio.</p>
-          <a class="cta hero__cta" href="#story">
-            <span>Descubra a marca</span>
+          <a class="pearl-button hero__cta" href="#story">
+            <span>Veja a AURELLE por dentro</span>
             <svg width="22" height="10" viewBox="0 0 22 10" fill="none" aria-hidden="true">
               <path d="M0 5H21M21 5L16.5 1M21 5L16.5 9" stroke="currentColor" stroke-width="1.1" />
             </svg>
@@ -76,29 +130,42 @@
 
       <section id="story" class="story" aria-label="A jornada AURELLE">
         <div class="story__sticky">
+          <i class="story__mote story__mote--1" data-depth="0.5" aria-hidden="true"></i>
+          <i class="story__mote story__mote--2" data-depth="0.9" aria-hidden="true"></i>
+          <i class="story__mote story__mote--3" data-depth="0.7" aria-hidden="true"></i>
+          <div class="story__horizon" data-horizon aria-hidden="true">
+            <span>Sua pele, em equilíbrio.</span>
+          </div>
           <div class="story__beat" data-beat="0">
-            <p>A natureza inspira.</p>
+            <p class="story__title">A natureza inspira.</p>
             <p class="story__text">
-              Da botânica vem a nossa direção: um cuidado delicado, com texturas leves e gestos simples.
+              Partimos da cosmética botânica: é ela que orienta o que buscamos no cuidado,
+              com delicadeza, leveza e conforto.
             </p>
           </div>
           <div class="story__beat" data-beat="1">
-            <p>A ciência transforma.</p>
+            <p class="story__title">A ciência transforma.</p>
             <p class="story__text">
-              A ciência cosmética dá forma a essa inspiração, pensando textura, absorção e uso diário.
+              A ciência cosmética dá forma a essa inspiração, pensando a textura, a absorção e
+              o uso de todos os dias.
             </p>
+            <ul class="story__notes" aria-label="O que a fórmula considera">
+              <li>Textura</li>
+              <li>Absorção</li>
+              <li>Uso diário</li>
+            </ul>
           </div>
-          <a class="story__products" data-story-products href="#colecao" tabindex="-1" aria-hidden="true"></a>
           <div class="story__beat" data-beat="2">
-            <p>O equilíbrio revela.</p>
+            <p class="story__title">O equilíbrio revela.</p>
             <p class="story__text">
-              Quatro passos que se completam: limpar, tratar, hidratar e proteger.
+              Natureza e ciência se encontram em quatro gestos que se completam: limpar, tratar,
+              hidratar e proteger.
             </p>
             <a class="cta" href="#colecao">
-              <span>Ver a coleção</span>
+              <span>Conhecer a coleção</span>
               <svg width="22" height="10" viewBox="0 0 22 10" fill="none" aria-hidden="true">
-                <path d="M0 5H21M21 5L16.5 1M21 5L16.5 9" stroke="currentColor" stroke-width="1.1" />
-              </svg>
+              <path d="M0 5H21M21 5L16.5 1M21 5L16.5 9" stroke="currentColor" stroke-width="1.1" />
+            </svg>
             </a>
           </div>
         </div>
@@ -115,7 +182,7 @@
         </div>
 
         <div class="collection__grid">
-          <article class="product" data-product data-need="luminosidade">
+          <article id="produto-serum" class="product" data-product data-need="luminosidade">
             <button class="product__toggle" data-product-toggle aria-expanded="false" aria-controls="desc-serum">
               <span class="product__art">
                 <img
@@ -140,7 +207,7 @@
             </p>
           </article>
 
-          <article class="product" data-product data-need="equilibrio">
+          <article id="produto-gel" class="product" data-product data-need="equilibrio">
             <button class="product__toggle" data-product-toggle aria-expanded="false" aria-controls="desc-gel">
               <span class="product__art">
                 <img
@@ -165,7 +232,7 @@
             </p>
           </article>
 
-          <article class="product" data-product data-need="hidratacao">
+          <article id="produto-hidratante" class="product" data-product data-need="hidratacao">
             <button class="product__toggle" data-product-toggle aria-expanded="false" aria-controls="desc-hidratante">
               <span class="product__art">
                 <img
@@ -189,7 +256,7 @@
             </p>
           </article>
 
-          <article class="product" data-product data-need="protecao-solar">
+          <article id="produto-protetor" class="product" data-product data-need="protecao-solar">
             <button class="product__toggle" data-product-toggle aria-expanded="false" aria-controls="desc-fps">
               <span class="product__art">
                 <img
@@ -233,61 +300,88 @@
         </div>
       </section>
 
-      <section id="rotina" class="routine">
-        <h2>Descubra sua rotina</h2>
-        <p>Escolha a necessidade do momento e encontre o produto certo na coleção.</p>
-        <fieldset class="routine__choices">
-          <legend class="sr-only">Necessidade do momento</legend>
-          <div class="routine__band">
-            <label class="routine__need routine__need--lg">
-              <input class="sr-only" type="radio" name="need" value="hidratacao" aria-controls="routine-result" />
-              <svg class="routine__ring" viewBox="0 0 64 64" aria-hidden="true">
-                <circle cx="30" cy="26" r="20" /><circle cx="38" cy="34" r="17" />
-              </svg>
-              <span>Hidratação</span>
-            </label>
-            <label class="routine__need">
-              <input class="sr-only" type="radio" name="need" value="luminosidade" aria-controls="routine-result" />
-              <svg class="routine__ring" viewBox="0 0 64 64" aria-hidden="true">
-                <circle cx="30" cy="26" r="20" /><circle cx="38" cy="34" r="17" />
-              </svg>
-              <span>Luminosidade</span>
-            </label>
-            <label class="routine__need routine__need--lg">
-              <input class="sr-only" type="radio" name="need" value="equilibrio" aria-controls="routine-result" />
-              <svg class="routine__ring" viewBox="0 0 64 64" aria-hidden="true">
-                <circle cx="30" cy="26" r="20" /><circle cx="38" cy="34" r="17" />
-              </svg>
-              <span>Equilíbrio</span>
-            </label>
-            <label class="routine__need">
-              <input class="sr-only" type="radio" name="need" value="protecao-solar" aria-controls="routine-result" />
-              <svg class="routine__ring" viewBox="0 0 64 64" aria-hidden="true">
-                <circle cx="30" cy="26" r="20" /><circle cx="38" cy="34" r="17" />
-              </svg>
-              <span>Proteção Solar</span>
-            </label>
+      <section id="rotina" class="routine" data-view="">
+        <div class="routine__inner">
+          <div class="routine__head">
+            <h2>Descubra sua rotina</h2>
+            <p>O que a sua pele pede agora? Escolha uma necessidade.</p>
           </div>
-        </fieldset>
 
-        <p class="sr-only" role="status" data-routine-status></p>
-        <div id="routine-result" class="routine__result" data-routine-result>
-          <p class="routine__empty" data-routine-empty>Selecione uma opção para ver a recomendação.</p>
-          <div class="routine__match" data-routine-match hidden>
-            <img data-routine-image src="/src/assets/products/hidratante.webp" width="560" height="800" alt="" loading="lazy" />
-            <div>
-              <p class="routine__kicker" data-routine-kicker></p>
-              <h3 data-routine-name></h3>
-              <p class="routine__reason" data-routine-reason></p>
-              <p class="routine__price"><span data-routine-price></span> · preço ilustrativo</p>
-              <details data-routine-details>
-                <summary>Ver detalhes</summary>
-                <p data-routine-desc></p>
-              </details>
-              <p class="routine__note">AURELLE é um projeto conceitual: não há venda.</p>
-              <button type="button" class="cta" data-routine-goto>Ver na coleção</button>
+          <fieldset class="routine__choices">
+            <legend class="sr-only">Necessidade do momento</legend>
+            <label class="need">
+              <input class="sr-only" type="radio" name="need" value="hidratacao" aria-controls="routine-result" />
+              <span class="need__word">Hidratação</span>
+              <span class="need__hint">Conforto que permanece</span>
+            </label>
+            <label class="need">
+              <input class="sr-only" type="radio" name="need" value="luminosidade" aria-controls="routine-result" />
+              <span class="need__word">Luminosidade</span>
+              <span class="need__hint">Leveza para revelar a pele</span>
+            </label>
+            <label class="need">
+              <input class="sr-only" type="radio" name="need" value="equilibrio" aria-controls="routine-result" />
+              <span class="need__word">Equilíbrio</span>
+              <span class="need__hint">Começar com uma limpeza suave</span>
+            </label>
+            <label class="need">
+              <input class="sr-only" type="radio" name="need" value="protecao-solar" aria-controls="routine-result" />
+              <span class="need__word">Proteção Solar</span>
+              <span class="need__hint">Fechar a rotina do dia</span>
+            </label>
+          </fieldset>
+
+          <div class="routine__stage">
+            <svg class="routine__art" viewBox="0 0 400 400" aria-hidden="true">
+              <g data-art="">
+                <circle pathLength="1" cx="182" cy="188" r="128" />
+                <circle pathLength="1" cx="228" cy="214" r="112" />
+              </g>
+              <g data-art="hidratacao">
+                <path pathLength="1" d="M200 96C232 142 252 170 252 200A52 52 0 0 1 148 200C148 170 168 142 200 96Z" />
+                <circle pathLength="1" cx="200" cy="196" r="104" />
+                <circle pathLength="1" cx="200" cy="196" r="138" />
+                <circle pathLength="1" cx="200" cy="196" r="176" />
+              </g>
+              <g data-art="luminosidade">
+                <circle pathLength="1" cx="200" cy="200" r="74" />
+                <circle pathLength="1" cx="200" cy="200" r="96" />
+                <path pathLength="1" d="M200 78V18M200 322V382M78 200H18M322 200H382M114 114L72 72M286 286L328 328M286 114L328 72M114 286L72 328" />
+                <path pathLength="1" d="M247 87L262 51M313 247L349 262M153 313L138 349M87 153L51 138M313 153L349 138M247 313L262 349M87 247L51 262M153 87L138 51" />
+              </g>
+              <g data-art="equilibrio">
+                <circle pathLength="1" cx="154" cy="200" r="112" />
+                <circle pathLength="1" cx="246" cy="200" r="112" />
+                <path pathLength="1" d="M16 200H384" />
+                <circle pathLength="1" cx="200" cy="200" r="22" />
+              </g>
+              <g data-art="protecao-solar">
+                <circle pathLength="1" cx="200" cy="244" r="52" />
+                <path pathLength="1" d="M96 244A104 104 0 0 1 304 244" />
+                <path pathLength="1" d="M58 244A142 142 0 0 1 342 244" />
+                <path pathLength="1" d="M20 244A180 180 0 0 1 380 244" />
+                <path pathLength="1" d="M16 318H384" />
+              </g>
+            </svg>
+
+            <p class="sr-only" role="status" data-routine-status></p>
+            <div id="routine-result" class="routine__result" data-routine-result>
+              <p class="routine__empty" data-routine-empty>Sua recomendação aparece aqui.</p>
+              <div class="routine__match" data-routine-match hidden>
+                <h3 data-routine-name></h3>
+                <p data-routine-reason></p>
+                <p class="routine__price"><span data-routine-price></span> · preço ilustrativo</p>
+                <a class="cta" data-routine-link href="#colecao">
+                  <span data-routine-link-label>Ver na coleção</span>
+                  <svg width="22" height="10" viewBox="0 0 22 10" fill="none" aria-hidden="true">
+              <path d="M0 5H21M21 5L16.5 1M21 5L16.5 9" stroke="currentColor" stroke-width="1.1" />
+            </svg>
+                </a>
+              </div>
             </div>
           </div>
+
+          <p class="routine__note">AURELLE é um projeto conceitual de portfólio: não há venda.</p>
         </div>
       </section>
     </main>

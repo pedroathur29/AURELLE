@@ -112,7 +112,7 @@ export function createOrbScene(canvas: HTMLCanvasElement): OrbScene {
       },
       // Close and wide-angled, looking down and along the inside of the band.
       science: {
-        cx: wide ? 0.7 : 0.58,
+        cx: wide ? 0.31 : 0.58,
         cy: wide ? 0.52 : 0.4,
         r: wide ? Math.min(0.7 * height, 0.4 * width) : Math.min(0.78 * width, 0.36 * height),
         fov: 46,
@@ -125,7 +125,7 @@ export function createOrbScene(canvas: HTMLCanvasElement): OrbScene {
         shadow: 0,
       },
       orbit: {
-        cx: wide ? 0.68 : 0.44,
+        cx: wide ? 0.33 : 0.44,
         cy: wide ? 0.48 : 0.4,
         r: wide ? Math.min(0.52 * height, 0.31 * width) : Math.min(0.66 * width, 0.31 * height),
         fov: 44,
@@ -137,11 +137,11 @@ export function createOrbScene(canvas: HTMLCanvasElement): OrbScene {
         light: 0.6,
         shadow: 0,
       },
-      // Far, almost flat lens, front on and centred above the products.
+      // Far, almost flat lens, front on and at rest above the closing words.
       balance: {
         cx: 0.5,
-        cy: short ? 0.31 : wide ? 0.27 : 0.25,
-        r: short ? 0.11 * height : wide ? Math.min(0.17 * height, 0.13 * width) : Math.min(0.24 * width, 0.13 * height),
+        cy: short ? 0.31 : wide ? 0.32 : 0.3,
+        r: short ? 0.12 * height : wide ? Math.min(0.23 * height, 0.17 * width) : Math.min(0.3 * width, 0.16 * height),
         fov: 24,
         az: 0,
         el: 0.05,
@@ -165,9 +165,15 @@ export function createOrbScene(canvas: HTMLCanvasElement): OrbScene {
     const h = current.hero;
     const p = current.story;
     let shot = mix(shots.hero, shots.nature, ease(0, 1, h));
-    shot = mix(shot, shots.science, ease(0.1, 0.36, p));
-    shot = mix(shot, shots.orbit, ease(0.38, 0.6, p));
-    shot = mix(shot, shots.balance, ease(0.58, 0.78, p));
+    // A slow push-in keeps the first act alive; wide screens have the room.
+    if (width > height) {
+      const push = ease(0, 0.22, p);
+      shot.r *= 1 + 0.16 * push;
+      shot.az -= 0.16 * push;
+    }
+    shot = mix(shot, shots.science, ease(0.18, 0.38, p));
+    shot = mix(shot, shots.orbit, ease(0.4, 0.6, p));
+    shot = mix(shot, shots.balance, ease(0.6, 0.8, p));
 
     camera.fov = shot.fov;
     // Shift the window rather than the object, so the orbit stays centred.

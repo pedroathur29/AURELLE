@@ -1,43 +1,46 @@
 /* Reasons restate what each product description already says. */
 const REASONS: Record<string, string> = {
-  hidratacao: "Traz hidratação duradoura em textura macia, para a pele ficar confortável.",
-  luminosidade: "Tem textura leve, de rápida absorção, formulada para revelar luminosidade no dia a dia.",
-  equilibrio: "Faz uma limpeza suave que respeita a barreira da pele, o ponto de partida da rotina.",
-  "protecao-solar": "É a proteção diária com toque seco, que fecha a rotina sem pesar.",
+  hidratacao: "Hidratação duradoura em textura macia, para a pele ficar confortável.",
+  luminosidade: "Textura leve e de rápida absorção, formulada para revelar luminosidade no dia a dia.",
+  equilibrio:
+    "O equilíbrio começa na limpeza: suave, respeita a barreira da pele e prepara os próximos passos.",
+  "protecao-solar": "Proteção diária com toque seco, que fecha a rotina sem pesar na pele.",
 };
 
-/** Name, price, photo and description come from the collection cards. */
+/** Name and price come from the collection cards, which stay the one source. */
 export function initRoutine() {
   const section = document.getElementById("rotina")!;
   const find = <T extends HTMLElement>(name: string) =>
     section.querySelector<T>("[data-routine-" + name + "]")!;
   const result = find("result");
   const match = find("match");
-  const details = find<HTMLDetailsElement>("details");
-  const image = find<HTMLImageElement>("image");
+  const link = find<HTMLAnchorElement>("link");
   const inputs = Array.from(section.querySelectorAll<HTMLInputElement>("input[name='need']"));
   let card: HTMLElement | null = null;
   let pointer = false;
+  let timer = 0;
 
   const select = (input: HTMLInputElement) => {
     card = document.querySelector<HTMLElement>(`[data-product][data-need="${input.value}"]`);
     if (!card) return;
     const text = (selector: string) => card!.querySelector(selector)!.textContent!.trim();
-    const need = input.closest("label")!.textContent!.trim();
+    const need = input.closest("label")!.querySelector(".need__word")!.textContent!.trim();
     const name = text(".product__name");
-    // The description's own text, without the "conceptual product" line.
-    const desc = card.querySelector(".product__desc")!.firstChild!.textContent!.trim();
 
-    image.src = card.querySelector<HTMLImageElement>(".product__art img")!.src;
-    find("kicker").textContent = "Recomendado para " + need.toLowerCase();
+    // Drives the section's tint and which drawing is shown.
+    section.dataset.view = input.value;
     find("name").textContent = name;
     find("reason").textContent = REASONS[input.value];
     find("price").textContent = text(".product__price");
-    find("desc").textContent = desc;
+    find("link-label").textContent = `Ver ${name} na coleção`;
+    link.href = "#" + card.id;
     find("status").textContent = `${need}: produto recomendado, ${name}.`;
-    details.open = false;
     find("empty").hidden = true;
     match.hidden = false;
+    // Restart the entrance for each new choice.
+    match.classList.remove("is-entering");
+    void match.offsetWidth;
+    match.classList.add("is-entering");
   };
 
   inputs.forEach((input) => {
@@ -54,14 +57,18 @@ export function initRoutine() {
   const restored = inputs.find((i) => i.checked);
   if (restored) select(restored);
 
-  find("goto").addEventListener("click", () => {
+  link.addEventListener("click", (event) => {
     if (!card) return;
-    const toggle = card.querySelector<HTMLButtonElement>("[data-product-toggle]")!;
-    toggle.setAttribute("aria-expanded", "true");
-    document.querySelectorAll("[data-product]").forEach((p) => p.classList.toggle("is-highlighted", p === card));
-    toggle.focus({ preventScroll: true });
-    card.scrollIntoView({ block: "center" });
+    event.preventDefault();
     const shown = card;
-    window.setTimeout(() => shown.classList.remove("is-highlighted"), 2200);
+    const toggle = shown.querySelector<HTMLButtonElement>("[data-product-toggle]")!;
+    toggle.setAttribute("aria-expanded", "true");
+    document
+      .querySelectorAll("[data-product]")
+      .forEach((p) => p.classList.toggle("is-highlighted", p === shown));
+    toggle.focus({ preventScroll: true });
+    shown.scrollIntoView({ block: "center" });
+    window.clearTimeout(timer);
+    timer = window.setTimeout(() => shown.classList.remove("is-highlighted"), 2600);
   });
 }
