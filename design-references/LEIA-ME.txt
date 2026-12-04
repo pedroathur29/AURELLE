@@ -1,0 +1,27 @@
+AURELLE — REFERÊNCIAS VISUAIS
+
+Estas imagens são referências de direção visual, não assets finais para colocar diretamente na homepage.
+
+01-orb-reference-user.webp
+  Referência original escolhida pelo usuário para o símbolo 3D. Prioridade máxima para a forma da esfera.
+
+02-brand-board-concept.png
+  Prancha inicial de identidade: wordmark, embalagem, paleta e tipografia. Tratar como conceito, não como especificação definitiva.
+
+03-orb-visual-reference.png
+  Render de referência para materiais, iluminação, translucidez e paleta da esfera.
+
+04-homepage-moodboard-wide.png
+  Referência de atmosfera e organização geral da homepage.
+
+05-design-system-moodboard.png
+  Referência de direção de design, sistema visual e responsividade.
+
+06-homepage-layout-reference.png
+  Referência adicional de estrutura da homepage e transições entre seções.
+
+IMPORTANTE
+- Não copiar textos pequenos, preços, logos ou informações incorretas que aparecem nas imagens geradas.
+- Não usar as pranchas como imagem de fundo do site.
+- Usar as imagens apenas como referência visual para criar uma implementação real, responsiva e acessível.
+- O símbolo deve ser recriado como 3D real (ou um fallback otimizado), não exibido como screenshot da referência.
