@@ -5,9 +5,11 @@ import { initReveal } from "./reveal";
 import { initNav } from "./nav";
 import { initProducts } from "./products";
 import { initNewsletter } from "./newsletter";
+import { initRoutine } from "./routine";
 
 initNav();
 initProducts();
+initRoutine();
 initNewsletter();
 initHeaderScroll();
 initReveal();
