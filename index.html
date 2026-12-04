@@ -22,8 +22,8 @@
     <meta name="twitter:card" content="summary_large_image" />
 
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <script type="module" crossorigin src="./assets/index-Cou7Dkr4.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-DFobjHZS.css">
+    <script type="module" crossorigin src="./assets/index-B7p-2y6Q.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-D9h3bpEL.css">
   </head>
   <body>
     <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
@@ -80,13 +80,22 @@
         <div class="story__sticky">
           <div class="story__beat" data-beat="0">
             <p>A natureza inspira.</p>
+            <p class="story__text">
+              Da botânica vem a nossa direção: um cuidado delicado, com texturas leves e gestos simples.
+            </p>
           </div>
           <div class="story__beat" data-beat="1">
             <p>A ciência transforma.</p>
+            <p class="story__text">
+              A ciência cosmética dá forma a essa inspiração, pensando textura, absorção e uso diário.
+            </p>
           </div>
           <a class="story__products" data-story-products href="#colecao" tabindex="-1" aria-hidden="true"></a>
           <div class="story__beat" data-beat="2">
             <p>O equilíbrio revela.</p>
+            <p class="story__text">
+              Quatro passos que se completam: limpar, tratar, hidratar e proteger.
+            </p>
             <a class="cta" href="#colecao">
               <span>Ver a coleção</span>
               <svg width="22" height="10" viewBox="0 0 22 10" fill="none" aria-hidden="true">
@@ -133,7 +142,7 @@
             </p>
           </article>
 
-          <article class="product" data-product data-need="hidratacao">
+          <article class="product" data-product data-need="equilibrio">
             <button class="product__toggle" data-product-toggle aria-expanded="false" aria-controls="desc-gel">
               <span class="product__art">
                 <img
@@ -158,7 +167,7 @@
             </p>
           </article>
 
-          <article class="product" data-product data-need="equilibrio">
+          <article class="product" data-product data-need="hidratacao">
             <button class="product__toggle" data-product-toggle aria-expanded="false" aria-controls="desc-hidratante">
               <span class="product__art">
                 <img
@@ -229,31 +238,58 @@
       <section id="rotina" class="routine">
         <h2>Descubra sua rotina</h2>
         <p>Escolha a necessidade do momento e encontre o produto certo na coleção.</p>
-        <div class="routine__band">
-          <button class="routine__need routine__need--lg" data-need-link="hidratacao">
-            <svg class="routine__ring" viewBox="0 0 64 64" aria-hidden="true">
-              <circle cx="30" cy="26" r="20" /><circle cx="38" cy="34" r="17" />
-            </svg>
-            <span>Hidratação</span>
-          </button>
-          <button class="routine__need" data-need-link="luminosidade">
-            <svg class="routine__ring" viewBox="0 0 64 64" aria-hidden="true">
-              <circle cx="30" cy="26" r="20" /><circle cx="38" cy="34" r="17" />
-            </svg>
-            <span>Luminosidade</span>
-          </button>
-          <button class="routine__need routine__need--lg" data-need-link="equilibrio">
-            <svg class="routine__ring" viewBox="0 0 64 64" aria-hidden="true">
-              <circle cx="30" cy="26" r="20" /><circle cx="38" cy="34" r="17" />
-            </svg>
-            <span>Equilíbrio</span>
-          </button>
-          <button class="routine__need" data-need-link="protecao-solar">
-            <svg class="routine__ring" viewBox="0 0 64 64" aria-hidden="true">
-              <circle cx="30" cy="26" r="20" /><circle cx="38" cy="34" r="17" />
-            </svg>
-            <span>Proteção Solar</span>
-          </button>
+        <fieldset class="routine__choices">
+          <legend class="sr-only">Necessidade do momento</legend>
+          <div class="routine__band">
+            <label class="routine__need routine__need--lg">
+              <input class="sr-only" type="radio" name="need" value="hidratacao" aria-controls="routine-result" />
+              <svg class="routine__ring" viewBox="0 0 64 64" aria-hidden="true">
+                <circle cx="30" cy="26" r="20" /><circle cx="38" cy="34" r="17" />
+              </svg>
+              <span>Hidratação</span>
+            </label>
+            <label class="routine__need">
+              <input class="sr-only" type="radio" name="need" value="luminosidade" aria-controls="routine-result" />
+              <svg class="routine__ring" viewBox="0 0 64 64" aria-hidden="true">
+                <circle cx="30" cy="26" r="20" /><circle cx="38" cy="34" r="17" />
+              </svg>
+              <span>Luminosidade</span>
+            </label>
+            <label class="routine__need routine__need--lg">
+              <input class="sr-only" type="radio" name="need" value="equilibrio" aria-controls="routine-result" />
+              <svg class="routine__ring" viewBox="0 0 64 64" aria-hidden="true">
+                <circle cx="30" cy="26" r="20" /><circle cx="38" cy="34" r="17" />
+              </svg>
+              <span>Equilíbrio</span>
+            </label>
+            <label class="routine__need">
+              <input class="sr-only" type="radio" name="need" value="protecao-solar" aria-controls="routine-result" />
+              <svg class="routine__ring" viewBox="0 0 64 64" aria-hidden="true">
+                <circle cx="30" cy="26" r="20" /><circle cx="38" cy="34" r="17" />
+              </svg>
+              <span>Proteção Solar</span>
+            </label>
+          </div>
+        </fieldset>
+
+        <p class="sr-only" role="status" data-routine-status></p>
+        <div id="routine-result" class="routine__result" data-routine-result>
+          <p class="routine__empty" data-routine-empty>Selecione uma opção para ver a recomendação.</p>
+          <div class="routine__match" data-routine-match hidden>
+            <img data-routine-image src="./assets/hidratante-DpxLdKqd.webp" width="560" height="800" alt="" loading="lazy" />
+            <div>
+              <p class="routine__kicker" data-routine-kicker></p>
+              <h3 data-routine-name></h3>
+              <p class="routine__reason" data-routine-reason></p>
+              <p class="routine__price"><span data-routine-price></span> · preço ilustrativo</p>
+              <details data-routine-details>
+                <summary>Ver detalhes</summary>
+                <p data-routine-desc></p>
+              </details>
+              <p class="routine__note">AURELLE é um projeto conceitual: não há venda.</p>
+              <button type="button" class="cta" data-routine-goto>Ver na coleção</button>
+            </div>
+          </div>
         </div>
       </section>
     </main>
