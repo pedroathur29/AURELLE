@@ -176,6 +176,29 @@ p {
   display: block;
 }
 
+.orb-stage.is-fallback {
+  opacity: 1;
+}
+.orb-stage.is-fallback::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: 6vw;
+  width: min(74vh, 44vw);
+  aspect-ratio: 1;
+  translate: 0 -50%;
+  background: url("./assets/symbol.webp") center / cover;
+  mask-image: radial-gradient(closest-side, #000 68%, transparent);
+}
+@media (orientation: portrait) {
+  .orb-stage.is-fallback::after {
+    top: 12vh;
+    right: 8vw;
+    width: 84vw;
+    translate: none;
+  }
+}
+
 /* ---------- header ---------- */
 
 .site-header {
@@ -376,7 +399,7 @@ p {
 .story {
   position: relative;
   z-index: 2;
-  height: 340vh;
+  height: 380vh;
 }
 
 .story__sticky {
@@ -409,26 +432,37 @@ p {
   margin-top: 1.75rem;
 }
 
-.story__product {
-  position: absolute;
-  left: 44vw;
-  top: 50%;
-  width: min(18vw, 15rem, 32vh);
-  transform: translateY(calc(-50% + var(--shift, 0px)));
-  opacity: 0;
-  visibility: hidden;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.2rem;
+/* Last act: the words move to the centre and the four products rise under
+   them, leading the eye into the collection that follows. */
+.story__beat[data-beat="2"] {
+  left: var(--edge);
+  right: var(--edge);
+  width: auto;
+  top: 53%;
   text-align: center;
 }
-.story__product .product__name {
-  min-height: 0;
+.story__beat[data-beat="2"] .cta {
+  margin-top: 1rem;
 }
-.story__product .product__art {
+
+.story__products {
+  position: absolute;
+  left: 50%;
+  bottom: 3vh;
+  translate: -50% 0;
+  width: min(92vw, 44rem, 92vh);
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: clamp(0.4rem, 1.2vw, 1rem);
+  visibility: hidden;
+}
+.story__products img {
+  display: block;
   width: 100%;
-  aspect-ratio: 120 / 220;
+  height: auto;
+  aspect-ratio: 7 / 10;
+  border-radius: 2px;
+  opacity: 0;
 }
 
 @media (orientation: portrait) {
@@ -436,13 +470,14 @@ p {
     left: var(--edge);
     right: var(--edge);
     width: auto;
-    top: 77%;
+    top: 79%;
     text-align: center;
   }
-  .story__product {
-    left: 8vw;
-    top: 43%;
-    width: min(40vw, 14rem, 21vh);
+  .story__beat[data-beat="2"] {
+    top: 51%;
+  }
+  .story__products {
+    bottom: 11vh;
   }
 }
 
@@ -588,53 +623,25 @@ p {
   flex-direction: column;
   width: 100%;
   text-align: left;
-  padding: 1.75rem 1.5rem 1.5rem;
+  padding: 0 0 1.5rem;
 }
 
 .product__art {
   display: block;
   width: 100%;
-  aspect-ratio: 4 / 5;
-  min-height: 0;
+  aspect-ratio: 7 / 10;
+  overflow: hidden;
 }
-.product__art svg {
+.product__art img {
   display: block;
   width: 100%;
   height: 100%;
-}
-.p-shadow {
-  fill: rgba(var(--espresso-rgb), 0.08);
-}
-.p-glass {
-  fill: color-mix(in srgb, var(--blush) 55%, white);
-  stroke: color-mix(in srgb, var(--espresso) 20%, transparent);
-  stroke-width: 1;
-}
-.p-glass--ivory {
-  fill: color-mix(in srgb, var(--ivory) 85%, white);
-}
-.p-glass--blush {
-  fill: color-mix(in srgb, var(--blush) 70%, white);
-}
-.p-liquid {
-  fill: color-mix(in srgb, var(--blush) 85%, var(--taupe));
-}
-.p-cap,
-.p-pump,
-.p-collar {
-  fill: var(--taupe);
-}
-.p-cap--wide {
-  fill: var(--espresso);
-}
-.p-ring {
-  fill: none;
-  stroke: color-mix(in srgb, var(--espresso) 35%, transparent);
-  stroke-width: 1;
+  object-fit: cover;
 }
 
 .product__meta {
   margin-top: 1.25rem;
+  padding: 0 1.5rem;
   display: flex;
   flex-direction: column;
   gap: 0.3rem;
@@ -930,23 +937,11 @@ p {
     translate: 0 0;
   }
 
-  .product__art svg {
-    animation: float 7s ease-in-out infinite;
-  }
-  .product:nth-child(2) .product__art svg {
-    animation-delay: -1.8s;
-  }
-  .product:nth-child(3) .product__art svg {
-    animation-delay: -3.6s;
-  }
-  .product:nth-child(4) .product__art svg {
-    animation-delay: -5.4s;
-  }
-  .product__art {
+  .product__art img {
     transition: scale var(--dur-l) var(--ease-out-expo);
   }
-  .product__toggle:hover .product__art,
-  .product__toggle:focus-visible .product__art {
+  .product__toggle:hover .product__art img,
+  .product__toggle:focus-visible .product__art img {
     scale: 1.05;
   }
 
@@ -972,11 +967,6 @@ p {
   from {
     opacity: 0;
     translate: 0 22px;
-  }
-}
-@keyframes float {
-  50% {
-    translate: 0 -6px;
   }
 }
 @keyframes cue {
@@ -1015,7 +1005,8 @@ p {
     padding: var(--section-space) var(--edge);
   }
   .story__beat,
-  .story__product {
+  .story__beat[data-beat="2"],
+  .story__products {
     position: static;
     transform: none;
     opacity: 1;
@@ -1025,7 +1016,11 @@ p {
   .story__beat {
     width: auto;
   }
-  .story__product {
-    width: min(40vw, 12rem);
+  .story__products {
+    translate: none;
+    width: min(100%, 34rem);
+  }
+  .story__products img {
+    opacity: 1;
   }
 }

@@ -17,16 +17,24 @@ const stage = document.getElementById("orb-stage") as HTMLElement;
 // The text sequence runs right away; the orb joins when its chunk arrives.
 const attachOrb = initScrollytelling(stage);
 
-if (canvas && "WebGLRenderingContext" in window) {
-  // Three.js is the heaviest dependency on this page: load it in its own
-  // chunk after the first paint instead of blocking initial render.
-  import("./orb/scene").then(({ createOrbScene }) => {
-    attachOrb(createOrbScene(canvas));
+// No WebGL (or it fails): the reference photograph stands in for the model.
+const showPhoto = () => {
+  canvas.remove();
+  stage.classList.add("is-fallback");
+};
+
+// Three.js is the heaviest dependency on this page: load it in its own chunk
+// after the first paint instead of blocking initial render.
+import("./orb/scene")
+  .then(({ createOrbScene }) => {
+    const orb = createOrbScene(canvas);
+    attachOrb(orb);
+    canvas.addEventListener("webglcontextlost", () => {
+      orb.destroy();
+      showPhoto();
+    });
     document.fonts?.ready.then(() => ScrollTrigger.refresh());
-  });
-} else {
-  // No WebGL: keep the brand narrative readable without the 3D symbol.
-  stage.remove();
-}
+  })
+  .catch(showPhoto);
 
 window.addEventListener("load", () => ScrollTrigger.refresh());

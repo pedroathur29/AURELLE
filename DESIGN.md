@@ -1,6 +1,6 @@
 ---
 name: AURELLE
-description: Cosmética botânica combinada com ciência cosmética moderna — an editorial, ivory-and-blush skincare homepage anchored by a sculptural glass-ribbon orb.
+description: Cosmética botânica combinada com ciência cosmética moderna — an editorial, ivory-and-blush skincare homepage anchored by a sculptural pearl-glass ribbon symbol.
 colors:
   ivory: "#F5F0E8"
   sand: "#DCCBB8"
@@ -118,9 +118,9 @@ The palette is narrow and warm: five named tokens, two of them (ivory, espresso)
 
 The page is a single fixed-width content column constrained by two fluid tokens: `--edge` (`clamp(1.5rem, 4vw, 4.5rem)`, the horizontal page margin used by every full-bleed section) and `--section-space` (`clamp(5rem, 10vw, 9rem)`, the vertical rhythm between major sections). Body copy additionally caps at `--measure` (62ch) wherever it runs long (Essência paragraph).
 
-Section-level grids are bespoke per section rather than a shared 12-column system: the hero is a flex column with the content column capped at `min(100%, 46%)` beside the fixed 3D stage; Essência is a 2-column grid (`1fr 1.1fr`) that collapses to one column under 820px; the Collection grid is four equal columns (identical 4:5 image areas, two-line name slot so prices align), stepping to two under 1000px and one centred column under 560px; the Routine band is a `flex-wrap` row of tiles with two "large" (`--lg`) tiles among four. Breakpoints observed: 1000px, 900px, 860px, 820px, 720px, 560px, 540px — each tuned to its own section rather than drawn from one global set.
+Section-level grids are bespoke per section rather than a shared 12-column system: the hero is a flex column with the content column capped at `min(100%, 46%)` beside the fixed 3D stage; Essência is a 2-column grid (`1fr 1.1fr`) that collapses to one column under 820px; the Collection grid is four equal columns (identical 7:10 photo areas, two-line name slot so prices align), stepping to two under 1000px and one centred column under 560px; the Routine band is a `flex-wrap` row of tiles with two "large" (`--lg`) tiles among four. Breakpoints observed: 1000px, 900px, 860px, 820px, 720px, 560px, 540px — each tuned to its own section rather than drawn from one global set.
 
-The 3D orb stage is `position: fixed; inset: 0` behind the content. The story is a 340vh section with a sticky panel (native scroll, nothing pinned or snapped) whose three acts are a pure function of scroll position: whole centred orb, dolly-in with the two ribbons opening, then the orb receding beside the first product; the stage then scrolls away with it into the Collection. Section order: hero, story, Collection, Essência, routine. Motion: staggered hero entrance, one-time fade-up reveals, slow product float and ring drift. Under `prefers-reduced-motion` all of it is static and the story stacks as a plain section.
+The 3D symbol stage is `position: fixed; inset: 0` behind the content. The story is a 380vh section with a sticky panel (native scroll, nothing pinned or snapped) whose three acts are a pure function of scroll position: the whole symbol floating; a wide-angle dolly-in while the camera orbits it; then a long-lens pull-back with the symbol centred above the four product photos rising toward the Collection. Section order: hero, story, Collection, Essência, routine. Motion: staggered hero entrance, one-time fade-up reveals, soft photo zoom on hover and ring drift. Under `prefers-reduced-motion` all of it is static and the story stacks as a plain section.
 
 ## Elevation & Depth
 
@@ -135,7 +135,7 @@ The system is flat by default: no decorative box-shadow anywhere in the build. D
 
 ## Shapes
 
-Corner radius is near-zero everywhere functional: product cards use 2px (`--hairline`, barely perceptible, enough to soften a sharp rectangle without reading as "rounded-UI"), the skip link and focus ring use 2px, and buttons/links carry no radius since they are text-plus-underline, not boxes. True roundness is reserved for ornament: the scrollbar thumb is a full pill (999px), the footer's social placeholders are circles (50%), and the decorative ring SVGs (essence, routine) are concentric open circles echoing the orb's ribboned-circle form. The product illustrations use soft `rx`/`ry` rounding on bottle silhouettes (SVG paths, 4–20px radii) to read as glass vessels rather than hard boxes.
+Corner radius is near-zero everywhere functional: product cards use 2px (`--hairline`, barely perceptible, enough to soften a sharp rectangle without reading as "rounded-UI"), the skip link and focus ring use 2px, and buttons/links carry no radius since they are text-plus-underline, not boxes. True roundness is reserved for ornament: the scrollbar thumb is a full pill (999px), the footer's social placeholders are circles (50%), and the decorative ring SVGs (essence, routine) are concentric open circles echoing the orb's ribboned-circle form.
 
 ## Components
 
@@ -149,7 +149,7 @@ Corner radius is near-zero everywhere functional: product cards use 2px (`--hair
 - **Background:** Ivory, flat.
 - **Shadow Strategy:** None at rest; a 1px espresso outline only when the card is algorithmically highlighted as matching the visitor's chosen routine need (see Elevation).
 - **Border:** None at rest.
-- **Internal Padding:** `1.75rem 1.5rem 1.5rem` around an SVG product illustration, name, price, and an accordion-style "Ver detalhes" toggle that expands a description via animated `max-height`.
+- **Internal Padding:** a full-bleed 7:10 product photograph, then `1.5rem` side padding around name, price, and an accordion-style "Ver detalhes" toggle that expands a description via animated `max-height`.
 
 ### Inputs / Fields (Newsletter)
 - **Style:** No border box — a transparent input sitting on a single 1px bottom rule (`border-bottom`), matching the CTA link's underline language rather than a conventional bordered field.
@@ -162,8 +162,8 @@ Corner radius is near-zero everywhere functional: product cards use 2px (`--hair
 - **States:** Links underline left-to-right from a 0-width `::after` on hover/focus — no color change, no background hover.
 - **Mobile treatment:** Below 720px, the inline nav is replaced by a hamburger toggle; the mobile panel is a full-width translucent ivory overlay in large italic-free Playfair Display (1.4rem) stacked vertically, closing on link click or Escape.
 
-### Signature Component: The Glass Ribbon Orb
-The hero's 3D centerpiece: two intertwined `MeshPhysicalMaterial` ribbons (custom Frenet-frame swept geometry, not a stock torus) with high transmission (0.92), low roughness (0.14), `clearcoat` 0.6, and `iridescence` 0.4 — tuned to read as pearlescent glass rather than plastic or metal. Lit by a warm key light, a rose rim light, and blush/champagne point-light fills so its surface picks up ivory/blush/gold the same hues as the page. A faint flattened, color-matched "puddle" mirror of the same geometry sits beneath it as a floor reflection, anchored to the ribbons' true bounding-box edge and re-tuned per aspect ratio (wider gap and squash on desktop, tighter and shorter on mobile so it never collides with the stacked headline). The orb drifts (slow Y-bob, slow rotation) continuously at rest, nudges further and the camera pulls in as the visitor scrolls through the three narrative beats, and freezes to a static pose under `prefers-reduced-motion`. It is the one recurring 3D presence; no other section introduces a competing 3D or illustrative centerpiece.
+### Signature Component: The Pearl-Glass Symbol
+The AURELLE symbol, modelled on `img/Simbolo.jpg`: one closed ribbon with a single full twist, a thin cupped centre and two thicker rounded lips (custom geometry in `symbolGeometry.ts`). The material (`pearlGlass.ts`) is a single-pass shader: champagne-to-ivory wrap light, procedural studio reflections, a faint blush pearl shift and real alpha over the page, with a soft contact shadow. Low-capability devices get fewer segments and a lower pixel ratio; without WebGL the reference photo replaces the model. It is the one recurring 3D presence.
 
 ## Do's and Don'ts
 
@@ -172,7 +172,7 @@ The hero's 3D centerpiece: two intertwined `MeshPhysicalMaterial` ribbons (custo
 - **Do** use the expo-out ease (`cubic-bezier(0.16, 1, 0.3, 1)`) and the two shared durations (`--dur-m` 0.6s, `--dur-l` 1.1s) for any new transition; don't introduce a third easing curve.
 - **Do** build new CTAs as underline-plus-arrow text, matching `.cta`, rather than a filled rounded button — no filled button exists anywhere in the shipped build.
 - **Do** respect `prefers-reduced-motion` fully: every animated property in the system (orb motion, scroll beats, header blur-in, hover transitions) already has a defined static fallback; new motion must add one too.
-- **Do** keep the orb as the system's only 3D/illustrative centerpiece; product art stays flat SVG line/fill illustration.
+- **Do** keep the orb as the system's only 3D/illustrative centerpiece; products are shown as photographs (`src/assets/products`, shared baseline and framing).
 
 ### Don't:
 - **Don't** add drop shadows to cards or buttons at rest — the system conveys depth via tonal `color-mix` layering and hairline rules, and the only two shadows in the build are both state-driven.

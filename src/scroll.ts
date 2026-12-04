@@ -12,12 +12,13 @@ const ramp = (from: number, to: number, v: number) => {
   return t * t * (3 - 2 * t);
 };
 
-/** Fills the story's product with the first card, so there is one source. */
-function mountStoryProduct(target: HTMLElement) {
-  const card = document.querySelector("#colecao [data-product]");
-  card
-    ?.querySelectorAll(".product__art, .product__name, .product__price")
-    .forEach((node) => target.append(node.cloneNode(true)));
+/** Builds the story's product row from the cards, so there is one source. */
+function mountStoryProducts(target: HTMLElement) {
+  document.querySelectorAll<HTMLImageElement>("#colecao .product__art img").forEach((image) => {
+    const copy = image.cloneNode(true) as HTMLImageElement;
+    copy.loading = "eager";
+    target.append(copy);
+  });
 }
 
 /**
@@ -28,12 +29,13 @@ export function initScrollytelling(stage: HTMLElement) {
   const story = document.getElementById("story")!;
   const sticky = story.querySelector<HTMLElement>(".story__sticky")!;
   const beats = Array.from(story.querySelectorAll<HTMLElement>(".story__beat"));
-  const product = story.querySelector<HTMLElement>("[data-story-product]")!;
+  const products = story.querySelector<HTMLElement>("[data-story-products]")!;
   const heroContent = document.querySelector<HTMLElement>(".hero__content")!;
   let orb: OrbScene | null = null;
   let frame = 0;
 
-  mountStoryProduct(product);
+  mountStoryProducts(products);
+  const items = Array.from(products.querySelectorAll<HTMLElement>("img"));
 
   const show = (el: HTMLElement, opacity: number, shift: number) => {
     el.style.opacity = opacity.toFixed(3);
@@ -52,9 +54,9 @@ export function initScrollytelling(stage: HTMLElement) {
     if (!REDUCED_MOTION) {
       // [fade-in from, fade-in to, fade-out from, fade-out to]
       const windows = [
-        [-1, -0.5, 0.2, 0.3],
-        [0.32, 0.42, 0.56, 0.66],
-        [0.7, 0.82, 2, 3],
+        [-1, -0.5, 0.18, 0.27],
+        [0.32, 0.42, 0.6, 0.69],
+        [0.81, 0.89, 2, 3],
       ];
       beats.forEach((beat, i) => {
         const [a, b, c, d] = windows[i];
@@ -63,8 +65,13 @@ export function initScrollytelling(stage: HTMLElement) {
         const leave = ramp(c, d, p);
         show(beat, enter * (1 - leave), (1 - enter) * 28 - leave * 28);
       });
-      const arrive = ramp(0.68, 0.84, p);
-      show(product, arrive, (1 - arrive) * 48);
+      // The row arrives one product after another.
+      products.style.visibility = p > 0.75 ? "visible" : "hidden";
+      items.forEach((item, i) => {
+        const arrive = ramp(0.76 + i * 0.03, 0.86 + i * 0.03, p);
+        item.style.opacity = arrive.toFixed(3);
+        item.style.translate = "0 " + ((1 - arrive) * 90).toFixed(1) + "px";
+      });
 
       heroContent.style.opacity = (1 - ramp(0.08, 0.55, h)).toFixed(3);
       heroContent.style.translate = "0 " + (-h * 60).toFixed(1) + "px";
