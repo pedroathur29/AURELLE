@@ -5,8 +5,8 @@ import { buildRibbonGeometry } from "./ribbonGeometry";
 const REDUCED_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 export interface OrbScene {
-  setScrollProgress(p: number): void;
-  setLayout(desktop: boolean): void;
+  /** hero: 0 at the top, 1 when the story starts. story: 0..1 through it. */
+  setTimeline(hero: number, story: number): void;
   destroy(): void;
 }
 
@@ -17,14 +17,14 @@ export function createOrbScene(canvas: HTMLCanvasElement): OrbScene {
     alpha: true,
     powerPreference: "high-performance",
   });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, window.innerWidth > 900 ? 1.75 : 1.5));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
 
   const scene = new THREE.Scene();
 
-  const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 50);
+  const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 200);
   camera.position.set(0, 0, 9);
 
   const pmrem = new THREE.PMREMGenerator(renderer);
@@ -161,101 +161,144 @@ export function createOrbScene(canvas: HTMLCanvasElement): OrbScene {
   // cross-section width), used to keep it legible on narrow aspect ratios.
   const ORB_RADIUS = 1.55 + 0.62;
 
-  let targetX = window.innerWidth > 900 ? 1.9 : 0;
-  let currentX = targetX;
-  orbGroup.position.x = currentX;
+  // A pose is where the orb sits on screen: centre (cx, cy) as fractions of
+  // the viewport, radius r in pixels, plus how far its two ribbons open.
+  // The camera distance is derived from r, so "closer" is a real dolly-in.
+  interface Pose {
+    cx: number;
+    cy: number;
+    r: number;
+    spread: number;
+  }
 
-  let scrollProgress = 0;
+  const ORB_SCALE = 1.55;
+  const tanHalfFov = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+  const target = { hero: 0, story: 0 };
+  const current = { hero: 0, story: 0 };
+  let started = false;
+  let width = 1;
+  let height = 1;
   let visible = true;
   let rafId = 0;
-  let cameraBaseZ = 9;
-  // World-space gap between the orb's own lower edge and the reflection
-  // puddle's near edge; tuned separately per layout in resize() below.
-  let groundGap = 1.1;
-  // On wide layouts the orb's own silhouette already bleeds past the
-  // bottom of the frustum, leaving no room below it for a separated floor
-  // reflection. Nudging the resting position up a little opens a sliver
-  // of room for the puddle without touching the intentional bleed off the
-  // right/top edges.
-  let baseY = 0;
-  // Vertical squash of the reflection puddle; smaller on narrow/stacked
-  // layouts so it stays short enough to clear the subhead/eyebrow copy
-  // that sits close below the orb there.
+  let idleSpin = 0;
+  // Floor-reflection tuning for the hero, set per layout in resize().
+  let groundGap = 0.3;
   let reflectionSquash = 0.16;
+  let poses: [Pose, Pose, Pose, Pose];
   const clock = new THREE.Clock();
 
   function resize() {
     const stage = canvas.parentElement!;
-    const width = stage.clientWidth;
-    const height = stage.clientHeight;
+    width = stage.clientWidth;
+    height = stage.clientHeight;
     renderer.setSize(width, height, false);
     camera.aspect = width / height;
     camera.updateProjectionMatrix();
 
-    // On wide/desktop frames the orb intentionally bleeds past the right
-    // edge at a fixed distance. On narrow/portrait frames the frustum's
-    // horizontal half-width shrinks with aspect, so pull the camera back
-    // enough that the whole ribbon silhouette (and its central opening)
-    // stays readable instead of cropping into abstract drapery.
     const aspect = width / height;
+    const radius = ORB_RADIUS * ORB_SCALE;
+    const px = (distance: number) => (radius / (distance * tanHalfFov)) * (height / 2);
+
+    // Hero: wide frames let the orb bleed off the right edge; narrow ones
+    // pull the camera back until the whole silhouette fits.
+    let hero: Pose;
     if (aspect >= 1) {
-      cameraBaseZ = 9;
+      const halfH = 9 * tanHalfFov;
+      const x = width > 900 ? 1.9 : 0;
+      hero = { cx: 0.5 + x / (2 * halfH * aspect), cy: 0.5 - 0.5 / (2 * halfH), r: px(9), spread: 0 };
       groundGap = 0.3;
-      baseY = 0.5;
       reflectionSquash = 0.16;
     } else {
-      const halfFov = THREE.MathUtils.degToRad(camera.fov / 2);
-      const margin = 0.82;
-      cameraBaseZ = Math.max(9, (ORB_RADIUS * orbGroup.scale.x) / (margin * Math.tan(halfFov) * aspect));
-      // Stacked mobile layout puts the headline, subhead and eyebrow copy
-      // close below the orb, so the puddle needs a much shorter leash AND
-      // a shorter body than on desktop.
+      const distance = Math.max(9, radius / (0.82 * tanHalfFov * aspect));
+      hero = { cx: 0.5, cy: 0.5, r: px(distance), spread: 0 };
       groundGap = -0.18;
-      baseY = 0;
       reflectionSquash = 0.047;
     }
+
+    poses =
+      aspect >= 1
+        ? [
+            hero,
+            { cx: 0.5, cy: 0.52, r: Math.min(0.31 * height, 0.2 * width), spread: 0 },
+            { cx: 0.65, cy: 0.5, r: Math.min(0.54 * height, 0.33 * width), spread: 1 },
+            { cx: 0.72, cy: 0.5, r: Math.min(0.23 * height, 0.15 * width), spread: 0 },
+          ]
+        : [
+            hero,
+            { cx: 0.5, cy: 0.42, r: Math.min(0.4 * width, 0.25 * height), spread: 0 },
+            { cx: 0.5, cy: 0.4, r: Math.min(0.64 * width, 0.31 * height), spread: 1 },
+            { cx: 0.69, cy: 0.31, r: Math.min(0.28 * width, 0.15 * height), spread: 0 },
+          ];
   }
 
   const resizeObserver = new ResizeObserver(resize);
   resizeObserver.observe(canvas.parentElement!);
   resize();
 
+  const ease = (from: number, to: number, v: number) => THREE.MathUtils.smoothstep(v, from, to);
+  const mix = (a: Pose, b: Pose, t: number): Pose => ({
+    cx: THREE.MathUtils.lerp(a.cx, b.cx, t),
+    cy: THREE.MathUtils.lerp(a.cy, b.cy, t),
+    r: THREE.MathUtils.lerp(a.r, b.r, t),
+    spread: THREE.MathUtils.lerp(a.spread, b.spread, t),
+  });
+
   function animate() {
     rafId = requestAnimationFrame(animate);
     const dt = Math.min(clock.getDelta(), 0.05);
     const t = clock.elapsedTime;
 
-    currentX += (targetX - currentX) * 0.06;
-    orbGroup.position.x = currentX;
+    // Light damping hides wheel steps without detaching from the scroll.
+    const k = started ? 1 - Math.exp(-dt * 10) : 1;
+    started = true;
+    current.hero += (target.hero - current.hero) * k;
+    current.story += (target.story - current.story) * k;
+    const h = current.hero;
+    const p = current.story;
 
-    if (!REDUCED_MOTION) {
-      orbGroup.rotation.y += dt * 0.09;
-      orbGroup.rotation.x = Math.sin(t * 0.18) * 0.06;
-      orbGroup.position.y = baseY + Math.sin(t * 0.35) * 0.12;
-    } else {
-      orbGroup.position.y = baseY;
+    const [hero, nature, science, balance] = poses;
+    let pose = mix(hero, nature, ease(0, 1, h));
+    pose = mix(pose, science, ease(0.18, 0.48, p));
+    pose = mix(pose, balance, ease(0.6, 0.86, p));
+
+    const distance = (ORB_RADIUS * ORB_SCALE * (height / 2)) / (pose.r * tanHalfFov);
+    camera.position.z = distance;
+    const halfH = distance * tanHalfFov;
+    const bob = REDUCED_MOTION ? 0 : Math.sin(t * 0.55) * 0.009 * halfH * 2;
+    orbGroup.position.set(
+      (pose.cx * 2 - 1) * halfH * camera.aspect,
+      (1 - pose.cy * 2) * halfH + bob,
+      0,
+    );
+    orbGroup.scale.setScalar(ORB_SCALE);
+
+    if (!REDUCED_MOTION) idleSpin += dt * 0.09;
+    orbGroup.rotation.set(
+      REDUCED_MOTION ? 0 : Math.sin(t * 0.18) * 0.06,
+      idleSpin + p * Math.PI * 0.8,
+      p * 0.6,
+    );
+
+    // The two ribbons turn against each other to show the layers inside.
+    ribbonA.rotation.x = pose.spread * 0.5;
+    ribbonB.rotation.y = pose.spread * -0.65;
+    ribbonA.position.z = pose.spread * 0.28;
+    ribbonB.position.z = pose.spread * -0.28;
+
+    const floor = 1 - ease(0, 0.45, h);
+    reflectionGroup.visible = floor > 0.01;
+    for (const mesh of reflectionGroup.children as THREE.Mesh[]) {
+      (mesh.material as THREE.MeshPhysicalMaterial).opacity = 0.55 * floor;
     }
-
-    // Scroll-driven narrative: rotate further and pull the camera slightly
-    // closer as the visitor moves through the three story beats.
-    orbGroup.rotation.z = scrollProgress * 0.9;
-    camera.position.z = cameraBaseZ - scrollProgress * 1.4;
-    camera.position.y = scrollProgress * -0.25;
-    orbGroup.scale.setScalar(1.55 + scrollProgress * 0.18);
-
-    const reflectionHalfHeight = -localBottomY * orbGroup.scale.y * reflectionSquash;
-    const orbBottom = orbGroup.position.y + localBottomY * orbGroup.scale.y;
-    const reflectionTop = orbBottom - groundGap;
-    reflectionGroup.position.set(orbGroup.position.x, reflectionTop - reflectionHalfHeight, orbGroup.position.z);
-    // Only copy the spin around the vertical axis: that preserves the
-    // reflection's Y-extent, so the local-Y squash below keeps flattening
-    // against true world-vertical instead of drifting as the orb wobbles.
+    const reflectionHalfHeight = -localBottomY * ORB_SCALE * reflectionSquash;
+    const reflectionTop = orbGroup.position.y + localBottomY * ORB_SCALE - groundGap;
+    reflectionGroup.position.set(orbGroup.position.x, reflectionTop - reflectionHalfHeight, 0);
+    // Only the vertical spin: it keeps the squash aligned with world-vertical.
     reflectionGroup.rotation.set(0, orbGroup.rotation.y, 0);
-    reflectionGroup.scale.set(orbGroup.scale.x, -orbGroup.scale.y * reflectionSquash, orbGroup.scale.z);
+    reflectionGroup.scale.set(ORB_SCALE, -ORB_SCALE * reflectionSquash, ORB_SCALE);
 
-    const warmth = 1 - scrollProgress * 0.25;
-    key.intensity = 2.2 * warmth;
-    rim.intensity = 1.1 * (1 + scrollProgress * 0.3);
+    key.intensity = 2.2 * (1 - p * 0.25);
+    rim.intensity = 1.1 * (1 + p * 0.3);
 
     renderer.render(scene, camera);
   }
@@ -287,11 +330,9 @@ export function createOrbScene(canvas: HTMLCanvasElement): OrbScene {
   document.addEventListener("visibilitychange", onVisibilityChange);
 
   return {
-    setScrollProgress(p: number) {
-      scrollProgress = THREE.MathUtils.clamp(p, 0, 1);
-    },
-    setLayout(desktop: boolean) {
-      targetX = desktop ? 1.9 : 0;
+    setTimeline(hero: number, story: number) {
+      target.hero = THREE.MathUtils.clamp(hero, 0, 1);
+      target.story = THREE.MathUtils.clamp(story, 0, 1);
     },
     destroy() {
       stop();

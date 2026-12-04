@@ -376,35 +376,74 @@ p {
 .story {
   position: relative;
   z-index: 2;
-  height: 220vh;
+  height: 340vh;
 }
 
 .story__sticky {
   position: sticky;
   top: 0;
   height: 100vh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  pointer-events: none;
+  height: 100svh;
+  overflow: hidden;
 }
 
+/* Opacity and offset are written by scroll.ts, frame by frame, from the
+   scroll position: no CSS transition here, or the text would lag behind. */
 .story__beat {
   position: absolute;
+  left: var(--edge);
+  top: 50%;
+  width: clamp(13rem, 24vw, 24rem);
+  transform: translateY(calc(-50% + var(--shift, 0px)));
+  opacity: 0;
+  visibility: hidden;
+}
+.story__beat p {
   font-family: var(--font-display);
   font-style: italic;
-  font-size: clamp(1.9rem, 5vw, 3.4rem);
-  text-align: center;
-  max-width: 18ch;
-  opacity: 0;
-  transform: translateY(18px);
-  transition:
-    opacity var(--dur-l) var(--ease-out-expo),
-    transform var(--dur-l) var(--ease-out-expo);
+  font-size: clamp(1.9rem, 3.8vw, 3.5rem);
+  line-height: 1.2;
+  text-wrap: balance;
 }
-.story__beat.is-active {
-  opacity: 1;
-  transform: translateY(0);
+.story__beat .cta {
+  margin-top: 1.75rem;
+}
+
+.story__product {
+  position: absolute;
+  left: 44vw;
+  top: 50%;
+  width: min(18vw, 15rem, 32vh);
+  transform: translateY(calc(-50% + var(--shift, 0px)));
+  opacity: 0;
+  visibility: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+  text-align: center;
+}
+.story__product .product__name {
+  min-height: 0;
+}
+.story__product .product__art {
+  width: 100%;
+  aspect-ratio: 120 / 220;
+}
+
+@media (orientation: portrait) {
+  .story__beat {
+    left: var(--edge);
+    right: var(--edge);
+    width: auto;
+    top: 77%;
+    text-align: center;
+  }
+  .story__product {
+    left: 8vw;
+    top: 43%;
+    width: min(40vw, 14rem, 21vh);
+  }
 }
 
 /* ---------- essence ---------- */
@@ -517,19 +556,20 @@ p {
   max-width: 76rem;
   margin: 0 auto;
   display: grid;
-  grid-template-columns: 1.3fr 1fr 1fr 1fr;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: clamp(1rem, 2vw, 1.75rem);
   align-items: start;
 }
 
 @media (max-width: 1000px) {
   .collection__grid {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 @media (max-width: 560px) {
   .collection__grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 22rem);
+    justify-content: center;
   }
 }
 
@@ -537,14 +577,10 @@ p {
   background: var(--ivory);
   border-radius: 2px;
   overflow: hidden;
-  transition: box-shadow var(--dur-m) ease, outline-color var(--dur-m) ease;
+  transition: box-shadow var(--dur-m) ease;
 }
 .product.is-highlighted {
   box-shadow: 0 0 0 1px var(--espresso);
-}
-
-.product--featured {
-  grid-row: span 1;
 }
 
 .product__toggle {
@@ -557,12 +593,12 @@ p {
 
 .product__art {
   display: block;
-  aspect-ratio: 3 / 4;
-}
-.product--featured .product__art {
-  aspect-ratio: 5 / 6;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  min-height: 0;
 }
 .product__art svg {
+  display: block;
   width: 100%;
   height: 100%;
 }
@@ -607,9 +643,9 @@ p {
 .product__name {
   font-family: var(--font-display);
   font-size: 1.1rem;
-}
-.product--featured .product__name {
-  font-size: 1.3rem;
+  line-height: 1.35;
+  /* Always two lines tall, so prices line up across the row. */
+  min-height: 2.7em;
 }
 
 .product__price {
@@ -861,4 +897,135 @@ p {
 .footer__signature {
   font-family: var(--font-display);
   font-style: italic;
+}
+
+/* ---------- motion ---------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero__content > * {
+    animation: rise 1.1s var(--ease-out-expo) both;
+  }
+  .hero__content > :nth-child(2) {
+    animation-delay: 0.14s;
+  }
+  .hero__content > :nth-child(3) {
+    animation-delay: 0.26s;
+  }
+  .hero__content > :nth-child(4) {
+    animation-delay: 0.38s;
+  }
+  .hero__scrollcue i {
+    animation: cue 2.4s ease-in-out infinite;
+  }
+
+  .reveal {
+    opacity: 0;
+    translate: 0 28px;
+    transition:
+      opacity 0.9s var(--ease-out-expo) var(--delay, 0s),
+      translate 0.9s var(--ease-out-expo) var(--delay, 0s);
+  }
+  .reveal.is-in {
+    opacity: 1;
+    translate: 0 0;
+  }
+
+  .product__art svg {
+    animation: float 7s ease-in-out infinite;
+  }
+  .product:nth-child(2) .product__art svg {
+    animation-delay: -1.8s;
+  }
+  .product:nth-child(3) .product__art svg {
+    animation-delay: -3.6s;
+  }
+  .product:nth-child(4) .product__art svg {
+    animation-delay: -5.4s;
+  }
+  .product__art {
+    transition: scale var(--dur-l) var(--ease-out-expo);
+  }
+  .product__toggle:hover .product__art,
+  .product__toggle:focus-visible .product__art {
+    scale: 1.05;
+  }
+
+  .essence__ring circle {
+    transform-box: view-box;
+    transform-origin: 114px 93px;
+    animation: orbit 26s ease-in-out infinite alternate;
+  }
+  .essence__ring circle + circle {
+    animation-direction: alternate-reverse;
+  }
+
+  .routine__ring {
+    transition: rotate var(--dur-l) var(--ease-out-expo);
+  }
+  .routine__need:hover .routine__ring,
+  .routine__need:focus-visible .routine__ring {
+    rotate: 90deg;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 22px;
+  }
+}
+@keyframes float {
+  50% {
+    translate: 0 -6px;
+  }
+}
+@keyframes cue {
+  50% {
+    transform: translateY(8px);
+    opacity: 0.45;
+  }
+}
+@keyframes orbit {
+  from {
+    transform: rotate(-24deg);
+  }
+  to {
+    transform: rotate(24deg);
+  }
+}
+
+/* Reduced motion: no scroll-linked sequence. The story reads as a plain
+   stacked section and the orb stays with the hero. */
+@media (prefers-reduced-motion: reduce) {
+  .orb-stage {
+    position: absolute;
+    bottom: auto;
+    height: 100vh;
+  }
+  .story {
+    height: auto;
+  }
+  .story__sticky {
+    position: static;
+    height: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3rem;
+    padding: var(--section-space) var(--edge);
+  }
+  .story__beat,
+  .story__product {
+    position: static;
+    transform: none;
+    opacity: 1;
+    visibility: visible;
+    text-align: center;
+  }
+  .story__beat {
+    width: auto;
+  }
+  .story__product {
+    width: min(40vw, 12rem);
+  }
 }

@@ -61,7 +61,7 @@
           <h1 class="hero__wordmark">AURELLE</h1>
           <p class="hero__tagline">Sua pele, em equilíbrio.</p>
           <p class="hero__signature">A ciência do equilíbrio.</p>
-          <a class="cta hero__cta" href="#essencia">
+          <a class="cta hero__cta" href="#story">
             <span>Descubra a marca</span>
             <svg width="22" height="10" viewBox="0 0 22 10" fill="none" aria-hidden="true">
               <path d="M0 5H21M21 5L16.5 1M21 5L16.5 9" stroke="currentColor" stroke-width="1.1" />
@@ -76,27 +76,22 @@
 
       <section id="story" class="story" aria-label="A jornada AURELLE">
         <div class="story__sticky">
-          <p class="story__beat is-active" data-beat="0">A natureza inspira.</p>
-          <p class="story__beat" data-beat="1">A ciência transforma.</p>
-          <p class="story__beat" data-beat="2">O equilíbrio revela.</p>
-        </div>
-      </section>
-
-      <section id="essencia" class="essence">
-        <svg class="essence__ring" viewBox="0 0 200 200" aria-hidden="true">
-          <circle cx="100" cy="86" r="70" />
-          <circle cx="128" cy="100" r="62" />
-        </svg>
-        <div class="essence__body">
-          <h2 class="essence__heading">A ciência<br />do equilíbrio.</h2>
-          <p class="essence__text">
-            Unimos o poder da natureza à precisão da ciência cosmética para desenvolver uma
-            abordagem moderna de cuidado com a pele.
-          </p>
-          <p class="essence__narrative">
-            A natureza inspira. <span>·</span> A ciência transforma. <span>·</span> O equilíbrio
-            revela.
-          </p>
+          <div class="story__beat" data-beat="0">
+            <p>A natureza inspira.</p>
+          </div>
+          <div class="story__beat" data-beat="1">
+            <p>A ciência transforma.</p>
+          </div>
+          <a class="story__product" data-story-product href="#colecao" aria-label="Sérum Facial, ver na coleção"></a>
+          <div class="story__beat" data-beat="2">
+            <p>O equilíbrio revela.</p>
+            <a class="cta" href="#colecao">
+              <span>Ver a coleção</span>
+              <svg width="22" height="10" viewBox="0 0 22 10" fill="none" aria-hidden="true">
+                <path d="M0 5H21M21 5L16.5 1M21 5L16.5 9" stroke="currentColor" stroke-width="1.1" />
+              </svg>
+            </a>
+          </div>
         </div>
       </section>
 
@@ -107,16 +102,18 @@
         </div>
 
         <div class="collection__grid">
-          <article class="product product--featured" data-product data-need="luminosidade">
+          <article class="product" data-product data-need="luminosidade">
             <button class="product__toggle" data-product-toggle aria-expanded="false" aria-controls="desc-serum">
               <span class="product__art" aria-hidden="true">
                 <svg viewBox="0 0 120 220" role="img" aria-label="Frasco conta-gotas do Sérum Facial AURELLE">
-                  <ellipse class="p-shadow" cx="60" cy="208" rx="34" ry="6" />
-                  <rect class="p-glass" x="34" y="70" width="52" height="118" rx="20" />
-                  <rect class="p-liquid" x="40" y="96" width="40" height="86" rx="16" />
-                  <rect class="p-cap" x="40" y="40" width="40" height="34" rx="6" />
-                  <rect class="p-collar" x="46" y="30" width="28" height="14" rx="4" />
-                  <circle class="p-ring" cx="60" cy="129" r="9" />
+                  <ellipse class="p-shadow" cx="60" cy="202" rx="34" ry="6" />
+                  <g transform="translate(0 10)">
+                    <rect class="p-glass" x="34" y="70" width="52" height="118" rx="20" />
+                    <rect class="p-liquid" x="40" y="96" width="40" height="86" rx="16" />
+                    <rect class="p-cap" x="40" y="40" width="40" height="34" rx="6" />
+                    <rect class="p-collar" x="46" y="30" width="28" height="14" rx="4" />
+                    <circle class="p-ring" cx="60" cy="129" r="9" />
+                  </g>
                 </svg>
               </span>
               <span class="product__meta">
@@ -135,11 +132,13 @@
             <button class="product__toggle" data-product-toggle aria-expanded="false" aria-controls="desc-gel">
               <span class="product__art" aria-hidden="true">
                 <svg viewBox="0 0 120 220" role="img" aria-label="Frasco pump do Gel de Limpeza Facial AURELLE">
-                  <ellipse class="p-shadow" cx="60" cy="208" rx="30" ry="6" />
-                  <rect class="p-glass p-glass--ivory" x="28" y="92" width="64" height="104" rx="16" />
-                  <rect class="p-cap" x="40" y="60" width="40" height="34" rx="4" />
-                  <rect class="p-pump" x="52" y="20" width="16" height="42" rx="6" />
-                  <rect class="p-ring" x="40" y="94" width="40" height="3" />
+                  <ellipse class="p-shadow" cx="60" cy="202" rx="36" ry="6" />
+                  <g transform="translate(0 2)">
+                    <rect class="p-glass p-glass--ivory" x="28" y="92" width="64" height="104" rx="16" />
+                    <rect class="p-cap" x="40" y="60" width="40" height="34" rx="4" />
+                    <rect class="p-pump" x="52" y="20" width="16" height="42" rx="6" />
+                    <rect class="p-ring" x="40" y="94" width="40" height="3" />
+                  </g>
                 </svg>
               </span>
               <span class="product__meta">
@@ -158,10 +157,12 @@
             <button class="product__toggle" data-product-toggle aria-expanded="false" aria-controls="desc-hidratante">
               <span class="product__art" aria-hidden="true">
                 <svg viewBox="0 0 120 220" role="img" aria-label="Pote do Hidratante Facial AURELLE">
-                  <ellipse class="p-shadow" cx="60" cy="196" rx="34" ry="6" />
-                  <rect class="p-glass p-glass--blush" x="26" y="94" width="68" height="92" rx="14" />
-                  <rect class="p-cap p-cap--wide" x="24" y="66" width="72" height="30" rx="6" />
-                  <circle class="p-ring" cx="60" cy="140" r="10" />
+                  <ellipse class="p-shadow" cx="60" cy="202" rx="38" ry="6" />
+                  <g transform="translate(0 12)">
+                    <rect class="p-glass p-glass--blush" x="26" y="94" width="68" height="92" rx="14" />
+                    <rect class="p-cap p-cap--wide" x="24" y="66" width="72" height="30" rx="6" />
+                    <circle class="p-ring" cx="60" cy="140" r="10" />
+                  </g>
                 </svg>
               </span>
               <span class="product__meta">
@@ -179,10 +180,12 @@
             <button class="product__toggle" data-product-toggle aria-expanded="false" aria-controls="desc-fps">
               <span class="product__art" aria-hidden="true">
                 <svg viewBox="0 0 120 220" role="img" aria-label="Bisnaga do Protetor Solar AURELLE">
-                  <ellipse class="p-shadow" cx="60" cy="202" rx="26" ry="6" />
-                  <path class="p-glass p-glass--ivory" d="M40 60 H80 L88 196 Q60 206 32 196 Z" />
-                  <rect class="p-cap" x="44" y="32" width="32" height="32" rx="6" />
-                  <rect class="p-ring" x="40" y="60" width="40" height="3" />
+                  <ellipse class="p-shadow" cx="60" cy="202" rx="32" ry="6" />
+                  <g transform="translate(0 -3)">
+                    <path class="p-glass p-glass--ivory" d="M40 60 H80 L88 196 Q60 206 32 196 Z" />
+                    <rect class="p-cap" x="44" y="32" width="32" height="32" rx="6" />
+                    <rect class="p-ring" x="40" y="60" width="40" height="3" />
+                  </g>
                 </svg>
               </span>
               <span class="product__meta">
@@ -195,6 +198,24 @@
               Proteção diária com toque seco, pensada para fechar a rotina sem pesar na pele.
             </p>
           </article>
+        </div>
+      </section>
+
+      <section id="essencia" class="essence">
+        <svg class="essence__ring" viewBox="0 0 200 200" aria-hidden="true">
+          <circle cx="100" cy="86" r="70" />
+          <circle cx="128" cy="100" r="62" />
+        </svg>
+        <div class="essence__body">
+          <h2 class="essence__heading">A ciência<br />do equilíbrio.</h2>
+          <p class="essence__text">
+            Unimos o poder da natureza à precisão da ciência cosmética para desenvolver uma
+            abordagem moderna de cuidado com a pele.
+          </p>
+          <p class="essence__narrative">
+            A natureza inspira. <span>·</span> A ciência transforma. <span>·</span> O equilíbrio
+            revela.
+          </p>
         </div>
       </section>
 

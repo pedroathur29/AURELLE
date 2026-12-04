@@ -107,7 +107,7 @@ The palette is narrow and warm: five named tokens, two of them (ivory, espresso)
 ### Hierarchy
 - **Display** (600, `clamp(2.6rem, 7vw, 5.6rem)`, line-height 0.95, letter-spacing 0.08em): The AURELLE wordmark in the hero `h1` only.
 - **Headline** (600, `clamp(2.2rem, 5vw, 3.6rem)` down to `clamp(2rem, 4vw, 3rem)`, line-height 1.08, letter-spacing -0.01em): Section `h2`s (Essência, Coleção, Rotina).
-- **Tagline/voice** (500 italic, `clamp(1.35rem, 2.4vw, 1.9rem)` for the hero tagline; `clamp(1.9rem, 5vw, 3.4rem)` for scrollytelling beats): The brand's spoken line ("Sua pele, em equilíbrio.") and the three scroll-revealed narrative beats — always italic Playfair, never upright.
+- **Tagline/voice** (500 italic, `clamp(1.35rem, 2.4vw, 1.9rem)` for the hero tagline; `clamp(1.9rem, 3.8vw, 3.5rem)` for scrollytelling beats): The brand's spoken line ("Sua pele, em equilíbrio.") and the three scroll-revealed narrative beats — always italic Playfair, never upright.
 - **Body** (400, 16px, line-height 1.6, max-width `62ch`/`--measure`): Paragraph copy throughout.
 - **Label** (400, 0.72–0.85rem, letter-spacing 0.05–0.16em, uppercase): Nav links, CTA links, product "Ver detalhes" links, the scroll cue, and the footer's muted institutional links.
 
@@ -118,9 +118,9 @@ The palette is narrow and warm: five named tokens, two of them (ivory, espresso)
 
 The page is a single fixed-width content column constrained by two fluid tokens: `--edge` (`clamp(1.5rem, 4vw, 4.5rem)`, the horizontal page margin used by every full-bleed section) and `--section-space` (`clamp(5rem, 10vw, 9rem)`, the vertical rhythm between major sections). Body copy additionally caps at `--measure` (62ch) wherever it runs long (Essência paragraph).
 
-Section-level grids are bespoke per section rather than a shared 12-column system: the hero is a flex column with the content column capped at `min(100%, 46%)` beside the fixed 3D stage; Essência is a 2-column grid (`1fr 1.1fr`) that collapses to one column under 820px; the Collection grid is `1.3fr 1fr 1fr 1fr` (a featured product plus three equal ones), stepping to `1fr 1fr` under 1000px and `1fr` under 560px; the Routine band is a `flex-wrap` row of tiles with two "large" (`--lg`) tiles among four. Breakpoints observed: 1000px, 900px, 860px, 820px, 720px, 560px, 540px — each tuned to its own section rather than drawn from one global set.
+Section-level grids are bespoke per section rather than a shared 12-column system: the hero is a flex column with the content column capped at `min(100%, 46%)` beside the fixed 3D stage; Essência is a 2-column grid (`1fr 1.1fr`) that collapses to one column under 820px; the Collection grid is four equal columns (identical 4:5 image areas, two-line name slot so prices align), stepping to two under 1000px and one centred column under 560px; the Routine band is a `flex-wrap` row of tiles with two "large" (`--lg`) tiles among four. Breakpoints observed: 1000px, 900px, 860px, 820px, 720px, 560px, 540px — each tuned to its own section rather than drawn from one global set.
 
-The 3D orb stage is `position: fixed; inset: 0`, sitting behind all content (`z-index: 0` vs. content's `z-index: 2`) and fading in via opacity once ready; it is shared visual ground beneath the hero and scrollytelling sections, not a per-section asset.
+The 3D orb stage is `position: fixed; inset: 0` behind the content. The story is a 340vh section with a sticky panel (native scroll, nothing pinned or snapped) whose three acts are a pure function of scroll position: whole centred orb, dolly-in with the two ribbons opening, then the orb receding beside the first product; the stage then scrolls away with it into the Collection. Section order: hero, story, Collection, Essência, routine. Motion: staggered hero entrance, one-time fade-up reveals, slow product float and ring drift. Under `prefers-reduced-motion` all of it is static and the story stacks as a plain section.
 
 ## Elevation & Depth
 
