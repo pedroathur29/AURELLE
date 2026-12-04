@@ -22,8 +22,8 @@
     <meta name="twitter:card" content="summary_large_image" />
 
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <script type="module" crossorigin src="./assets/index-DViuUhgD.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-gDLKZ9h9.css">
+    <script type="module" crossorigin src="./assets/index-Cou7Dkr4.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-DFobjHZS.css">
   </head>
   <body>
     <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
@@ -84,7 +84,7 @@
           <div class="story__beat" data-beat="1">
             <p>A ciência transforma.</p>
           </div>
-          <a class="story__products" data-story-products href="#colecao" aria-label="Ver os quatro produtos na coleção"></a>
+          <a class="story__products" data-story-products href="#colecao" tabindex="-1" aria-hidden="true"></a>
           <div class="story__beat" data-beat="2">
             <p>O equilíbrio revela.</p>
             <a class="cta" href="#colecao">
@@ -101,17 +101,21 @@
         <div class="collection__intro">
           <h2>Coleção AURELLE</h2>
           <p>Uma seleção enxuta para uma rotina completa — do gel de limpeza à proteção solar.</p>
+          <p class="collection__notice">
+            AURELLE é um projeto conceitual de portfólio: os preços são ilustrativos e não há loja
+            nem venda.
+          </p>
         </div>
 
         <div class="collection__grid">
           <article class="product" data-product data-need="luminosidade">
             <button class="product__toggle" data-product-toggle aria-expanded="false" aria-controls="desc-serum">
-              <span class="product__art" aria-hidden="true">
+              <span class="product__art">
                 <img
-                  src="./assets/serum-BDD717Wo.webp"
+                  src="./assets/serum-B3IDDlvV.webp"
                   width="560"
                   height="800"
-                  alt=""
+                  alt="Frasco de vidro fosco com conta-gotas e rótulo taupe."
                   loading="lazy"
                   decoding="async"
                 />
@@ -125,17 +129,18 @@
             <p id="desc-serum" class="product__desc">
               Textura leve e de rápida absorção, formulada para equilibrar e revelar luminosidade
               no dia a dia.
+              <span class="product__status">Produto conceitual, sem venda.</span>
             </p>
           </article>
 
           <article class="product" data-product data-need="hidratacao">
             <button class="product__toggle" data-product-toggle aria-expanded="false" aria-controls="desc-gel">
-              <span class="product__art" aria-hidden="true">
+              <span class="product__art">
                 <img
-                  src="./assets/gel-8Dd5DV9T.webp"
+                  src="./assets/gel-CZTeTyTD.webp"
                   width="560"
                   height="800"
-                  alt=""
+                  alt="Frasco transparente com válvula pump dourada."
                   loading="lazy"
                   decoding="async"
                 />
@@ -149,17 +154,18 @@
             <p id="desc-gel" class="product__desc">
               Limpeza suave que respeita a barreira da pele, preparando o terreno para o restante
               da rotina.
+              <span class="product__status">Produto conceitual, sem venda.</span>
             </p>
           </article>
 
           <article class="product" data-product data-need="equilibrio">
             <button class="product__toggle" data-product-toggle aria-expanded="false" aria-controls="desc-hidratante">
-              <span class="product__art" aria-hidden="true">
+              <span class="product__art">
                 <img
-                  src="./assets/hidratante-B2MRc047.webp"
+                  src="./assets/hidratante-DpxLdKqd.webp"
                   width="560"
                   height="800"
-                  alt=""
+                  alt="Pote baixo e fosco com tampa metálica champanhe."
                   loading="lazy"
                   decoding="async"
                 />
@@ -172,17 +178,18 @@
             </button>
             <p id="desc-hidratante" class="product__desc">
               Hidratação duradoura em textura macia, para uma pele confortável e em equilíbrio.
+              <span class="product__status">Produto conceitual, sem venda.</span>
             </p>
           </article>
 
           <article class="product" data-product data-need="protecao-solar">
             <button class="product__toggle" data-product-toggle aria-expanded="false" aria-controls="desc-fps">
-              <span class="product__art" aria-hidden="true">
+              <span class="product__art">
                 <img
-                  src="./assets/protetor-B61q5PIc.webp"
+                  src="./assets/protetor-CjgGvFw8.webp"
                   width="560"
                   height="800"
-                  alt=""
+                  alt="Bisnaga creme com tampa champanhe e indicação FPS 50."
                   loading="lazy"
                   decoding="async"
                 />
@@ -195,6 +202,7 @@
             </button>
             <p id="desc-fps" class="product__desc">
               Proteção diária com toque seco, pensada para fechar a rotina sem pesar na pele.
+              <span class="product__status">Produto conceitual, sem venda.</span>
             </p>
           </article>
         </div>
@@ -263,16 +271,19 @@
           <a href="#essencia">Nossa Essência</a>
         </nav>
 
-        <div class="footer__nav footer__nav--muted" aria-hidden="true">
-          <span>Atendimento</span>
-          <span>Trocas e Devoluções</span>
-          <span>Termos de Uso</span>
-          <span>Privacidade</span>
-          <small>em construção</small>
+        <div class="footer__nav footer__nav--muted">
+          <p class="footer__status">Páginas ainda não disponíveis</p>
+          <ul>
+            <li>Atendimento</li>
+            <li>Trocas e Devoluções</li>
+            <li>Termos de Uso</li>
+            <li>Privacidade</li>
+          </ul>
         </div>
 
         <form class="footer__newsletter" data-newsletter novalidate>
-          <label for="newsletter-email">Receba novidades e dicas de skincare</label>
+          <label for="newsletter-email">Newsletter (demonstração)</label>
+          <p class="footer__newsletter-hint">Nenhum e-mail é enviado nem armazenado.</p>
           <div class="footer__newsletter-row">
             <input
               id="newsletter-email"
@@ -294,13 +305,8 @@
       </div>
 
       <div class="footer__bottom">
-        <div class="footer__social" aria-label="Redes sociais (em breve)">
-          <span title="Instagram — em breve">IG</span>
-          <span title="TikTok — em breve">TT</span>
-          <span title="YouTube — em breve">YT</span>
-          <span title="Pinterest — em breve">PT</span>
-        </div>
-        <p>© 2025 AURELLE. Todos os direitos reservados.</p>
+        <p class="footer__social">Instagram, TikTok, YouTube e Pinterest: em breve</p>
+        <p>© <span data-year>2026</span> AURELLE. Todos os direitos reservados.</p>
         <p class="footer__signature">A ciência do equilíbrio.</p>
       </div>
     </footer>
