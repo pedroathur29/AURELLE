@@ -56,20 +56,23 @@ export function createOrbScene(canvas: HTMLCanvasElement): OrbScene {
   const cores = navigator.hardwareConcurrency || 4;
   const memory = (navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 8;
   const lowPower = cores <= 4 || memory <= 4;
+  // Phones: dense screens hide aliasing, and every pixel costs battery.
+  const handheld = window.matchMedia("(pointer: coarse)").matches && Math.min(screen.width, screen.height) < 820;
+  const light = lowPower || handheld;
 
   const renderer = new THREE.WebGLRenderer({
     canvas,
-    antialias: true,
+    antialias: !handheld,
     alpha: true,
     powerPreference: lowPower ? "default" : "high-performance",
   });
-  let pixelRatio = Math.min(window.devicePixelRatio || 1, lowPower ? 1.25 : 1.75);
+  let pixelRatio = Math.min(window.devicePixelRatio || 1, lowPower ? 1.25 : handheld ? 1.5 : 1.75);
   renderer.setPixelRatio(pixelRatio);
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 200);
 
-  const geometry = buildSymbolGeometry(lowPower ? 140 : 240, lowPower ? 10 : 18);
+  const geometry = buildSymbolGeometry(light ? 150 : 240, light ? 10 : 18);
   const glass = createPearlGlass(geometry);
   scene.add(glass.group);
 
@@ -229,8 +232,9 @@ export function createOrbScene(canvas: HTMLCanvasElement): OrbScene {
 
     // Sustained slow frames: trade resolution for smoothness, once.
     slowFrames = raw > 0.034 ? slowFrames + 1 : Math.max(0, slowFrames - 1);
-    if (slowFrames > 45 && pixelRatio > 1) {
-      pixelRatio = 1;
+    if (slowFrames > 30 && pixelRatio > 1) {
+      slowFrames = 0;
+      pixelRatio = Math.max(1, pixelRatio - 0.25);
       renderer.setPixelRatio(pixelRatio);
       renderer.setSize(width, height, false);
     }

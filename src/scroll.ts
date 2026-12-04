@@ -11,7 +11,9 @@ export function useStaticStory(stage: HTMLElement) {
   document.documentElement.classList.add("is-static");
   stage.style.transform = stage.style.visibility = "";
   document
-    .querySelectorAll<HTMLElement>(".hero__content, .story__beat, .story__beat *, [data-depth], [data-horizon]")
+    .querySelectorAll<HTMLElement>(
+      ".hero__content, .story__beat, .story__beat *, [data-depth], [data-horizon], [data-product-act], [data-product-act] *",
+    )
     .forEach((el) => el.removeAttribute("style"));
   ScrollTrigger.refresh();
 }
@@ -37,9 +39,23 @@ function splitWords(line: HTMLElement) {
   return spans;
 }
 
+/*
+ * Product entrances on one timeline t: -1..0 is the hero scrolling away,
+ * 0..1 is the story. [enter from, enter to, leave from, leave to, depth]:
+ * nearer layers (higher depth) travel further for the same scroll.
+ */
+const PRODUCT_TIMING: Record<string, number[]> = {
+  gel: [-0.3, 0.06, 0.16, 0.3, 1],
+  serum: [0.36, 0.5, 0.58, 0.7, 1.2],
+  hidratante: [0.72, 0.86, 9, 10, 0.8],
+  protetor: [0.76, 0.9, 9, 10, 0.8],
+};
+
 /**
  * Native scrolling plus a sticky panel: nothing is pinned or snapped. Every
  * value is a pure function of the scroll position, so it reverses cleanly.
+ * Only transform, opacity and a few paint-only custom properties change per
+ * frame; measurements are taken on resize, never while scrolling.
  */
 export function initScrollytelling(stage: HTMLElement) {
   const story = document.getElementById("story")!;
@@ -49,18 +65,39 @@ export function initScrollytelling(stage: HTMLElement) {
     words: splitWords(el.querySelector<HTMLElement>(".story__title")!),
     after: Array.from(el.querySelectorAll<HTMLElement>(".story__title ~ *")),
   }));
+  const products = Array.from(story.querySelectorAll<HTMLElement>("[data-product-act]")).map((el) => {
+    const id = /story__product--(\w+)/.exec(el.className)![1];
+    return {
+      el,
+      frame: el.querySelector<HTMLElement>(".story__frame")!,
+      photo: el.querySelector<HTMLElement>("img")!,
+      caption: el.querySelector<HTMLElement>("figcaption")!,
+      timing: PRODUCT_TIMING[id],
+    };
+  });
   const depth = Array.from(story.querySelectorAll<HTMLElement>("[data-depth]"));
   const horizon = story.querySelector<HTMLElement>("[data-horizon]")!;
   const scenes = Array.from(stage.querySelectorAll<HTMLElement>("[data-scene]"));
   const heroContent = document.querySelector<HTMLElement>(".hero__content")!;
   let orb: OrbScene | null = null;
   let frame = 0;
+  let start = 1;
+  let length = 1;
+  let vh = window.innerHeight;
+  let stageHeight = vh;
 
   if (REDUCED_MOTION) useStaticStory(stage);
 
+  const measure = () => {
+    start = Math.max(1, story.offsetTop);
+    length = Math.max(1, story.offsetHeight - sticky.offsetHeight);
+    vh = window.innerHeight;
+    stageHeight = stage.offsetHeight;
+  };
+
   const rise = (el: HTMLElement, t: number, distance: number) => {
     el.style.opacity = t.toFixed(3);
-    el.style.translate = "0 " + ((1 - t) * distance).toFixed(1) + "px";
+    el.style.transform = "translate3d(0," + ((1 - t) * distance).toFixed(1) + "px,0)";
   };
 
   /** Background graphics of each act: fade, line drawing, turn, convergence. */
@@ -74,8 +111,6 @@ export function initScrollytelling(stage: HTMLElement) {
   const update = () => {
     frame = 0;
     const y = window.scrollY;
-    const start = story.offsetTop;
-    const length = Math.max(1, story.offsetHeight - sticky.offsetHeight);
     const h = clamp(y / start);
     const p = clamp((y - start) / length);
 
@@ -94,9 +129,31 @@ export function initScrollytelling(stage: HTMLElement) {
         // Opacity only, so screen readers can always read the narrative.
         el.style.opacity = opacity.toFixed(3);
         el.style.pointerEvents = opacity > 0.5 ? "" : "none";
-        el.style.setProperty("--shift", (-leave * 36).toFixed(1) + "px");
-        words.forEach((word, w) => rise(word, ramp(w * 0.16, w * 0.16 + 0.52, enter), 26));
+        el.style.setProperty("--shift", (-leave * 48).toFixed(1) + "px");
+        words.forEach((word, w) => rise(word, ramp(w * 0.16, w * 0.16 + 0.52, enter), 30));
         after.forEach((node, n) => rise(node, ramp(0.4 + n * 0.15, 0.85 + n * 0.15, enter), 18));
+      });
+
+      // One timeline across hero and story for the products.
+      const t = h < 1 ? h - 1 : p;
+      products.forEach(({ el, frame: box, photo, caption, timing }) => {
+        const [a, b, c, d, near] = timing;
+        const enter = ramp(a, b, t);
+        const leave = ramp(c, d, t);
+        const shown = enter * (1 - leave);
+        el.style.visibility = shown > 0.002 ? "visible" : "hidden";
+        if (shown <= 0.002) return;
+        // Arrive from below, drift while on stage, leave upwards: faster
+        // than the page, so the photographs read as the nearest layer.
+        const drift = (t - b) * -0.22;
+        const travel = ((1 - enter) * 0.42 + drift - leave * 0.4) * vh * near;
+        el.style.opacity = (ramp(0, 0.35, enter) * (1 - leave)).toFixed(3);
+        el.style.transform = "translate3d(0," + travel.toFixed(1) + "px,0)";
+        const wipe = 1 - ramp(0.1, 0.9, enter);
+        box.style.transform = "translate3d(0," + (wipe * 100).toFixed(2) + "%,0)";
+        photo.style.transform =
+          "translate3d(0," + (-wipe * 100).toFixed(2) + "%,0) scale(" + (1 + 0.18 * (1 - enter)).toFixed(3) + ")";
+        caption.style.opacity = ramp(0.75, 1, enter).toFixed(3);
       });
 
       const [nature, science, balance] = scenes;
@@ -113,21 +170,21 @@ export function initScrollytelling(stage: HTMLElement) {
       depth.forEach((mote) => {
         const speed = Number(mote.dataset.depth);
         mote.style.opacity = (ramp(0.6, 1, h) * (1 - ramp(0.82, 0.95, p))).toFixed(3);
-        mote.style.translate = "0 " + ((0.5 - p) * speed * window.innerHeight).toFixed(1) + "px";
+        mote.style.transform = "translate3d(0," + ((0.5 - p) * speed * vh).toFixed(1) + "px,0)";
       });
 
       // The collection's ground rises into the last act and carries on below.
-      const tide = ramp(0.8, 0.97, p);
-      horizon.style.translate = "0 " + ((1 - tide) * 105).toFixed(1) + "%";
+      const tide = ramp(0.84, 0.98, p);
+      horizon.style.transform = "translate3d(0," + ((1 - tide) * 105).toFixed(1) + "%,0)";
       horizon.style.visibility = tide > 0 ? "visible" : "hidden";
 
       heroContent.style.opacity = (1 - ramp(0.08, 0.55, h)).toFixed(3);
-      heroContent.style.translate = "0 " + (-h * 60).toFixed(1) + "px";
+      heroContent.style.transform = "translate3d(0," + (-h * 60).toFixed(1) + "px,0)";
 
       // Once the story ends, the orb scrolls away together with its panel.
       const past = Math.max(0, y - start - length);
       stage.style.transform = "translate3d(0, " + -past + "px, 0)";
-      stage.style.visibility = past > stage.offsetHeight ? "hidden" : "visible";
+      stage.style.visibility = past > stageHeight ? "hidden" : "visible";
     }
 
     orb?.setTimeline(REDUCED_MOTION ? 0 : h, REDUCED_MOTION ? 0 : p);
@@ -137,15 +194,23 @@ export function initScrollytelling(stage: HTMLElement) {
     if (!frame) frame = requestAnimationFrame(update);
   };
   window.addEventListener("scroll", schedule, { passive: true });
-  window.addEventListener("resize", schedule);
+  window.addEventListener("resize", () => {
+    measure();
+    schedule();
+  });
+  // Fonts and images can still move the story after the first paint.
+  new ResizeObserver(() => {
+    measure();
+    schedule();
+  }).observe(document.body);
 
   // Keyboard users can Tab to the last act's link before reaching it by
   // scrolling: bring that act into view when it receives focus.
   beats[2].el.addEventListener("focusin", () => {
     if (isStatic()) return;
-    const end = story.offsetTop + story.offsetHeight - sticky.offsetHeight;
-    window.scrollTo({ top: end, behavior: "instant" });
+    window.scrollTo({ top: start + length, behavior: "instant" });
   });
+  measure();
   update();
 
   return (scene: OrbScene) => {

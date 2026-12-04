@@ -383,74 +383,70 @@ p {
   margin-top: 2.4rem;
 }
 
-/* Pearl reflection: an ivory glass slab; one champagne glint crosses it. */
-.pearl-button {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
+/* The way into the story: the brand's paired rings carry the downward arrow,
+   so the action reads as "go down into the journey". */
+.journey-cta {
   display: inline-flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 1.1rem;
-  min-height: 3.25rem;
-  padding: 0.8rem 1.5rem;
-  font-size: 0.85rem;
-  font-weight: 500;
-  letter-spacing: 0.04em;
-  line-height: 1.35;
-  border: 1px solid color-mix(in srgb, var(--taupe) 78%, var(--espresso));
+  gap: 1rem;
+  min-height: 3.5rem;
+  padding-right: 0.5rem;
   border-radius: 2px;
-  background:
-    linear-gradient(180deg, rgba(255, 253, 249, 0.85), rgba(255, 253, 249, 0) 52%),
-    linear-gradient(112deg, #fbf8f2 0%, #f6ede6 38%, #f1e2de 62%, #f9f3ea 100%);
-  box-shadow:
-    inset 0 0 0 3px rgba(255, 253, 249, 0.65),
-    0 10px 24px -16px rgba(var(--espresso-rgb), 0.45);
 }
-.pearl-button::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: linear-gradient(
-    108deg,
-    transparent 32%,
-    rgba(231, 205, 168, 0.85) 48%,
-    rgba(255, 255, 255, 0.95) 53%,
-    transparent 68%
-  );
-  translate: -101% 0;
-}
-.pearl-button span {
-  white-space: nowrap;
-}
-.pearl-button svg {
+.journey-cta__seal {
   flex: none;
+  display: grid;
+  place-items: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 50%;
+  background: var(--espresso);
+  color: var(--ivory);
+  transition: background-color var(--dur-m) ease;
 }
-@media (max-width: 360px), (orientation: landscape) and (max-height: 500px) {
-  .pearl-button {
-    gap: 0.7rem;
-    padding-inline: 1rem;
-    font-size: 0.8rem;
-    letter-spacing: 0.02em;
-  }
+.journey-cta__seal svg {
+  width: 2.6rem;
+  height: 2.6rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.2;
+}
+.journey-cta__seal circle {
+  stroke: color-mix(in srgb, var(--ivory) 45%, var(--espresso));
+}
+.journey-cta__label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  font-size: 0.95rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  line-height: 1.3;
+  background: linear-gradient(currentColor, currentColor) 0 1.32em / 0 1px no-repeat;
+  transition: background-size var(--dur-m) var(--ease-out-expo);
+}
+.journey-cta__label small {
+  font-size: 0.7rem;
+  font-weight: 400;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--taupe-ink);
+}
+.journey-cta:hover .journey-cta__label,
+.journey-cta:focus-visible .journey-cta__label {
+  background-size: 100% 1px;
+}
+.journey-cta:hover .journey-cta__seal,
+.journey-cta:focus-visible .journey-cta__seal {
+  background: color-mix(in srgb, var(--espresso) 82%, var(--taupe));
 }
 @media (prefers-reduced-motion: no-preference) {
-  .pearl-button svg {
+  .journey-cta__arrow {
     transition: translate var(--dur-m) var(--ease-out-expo);
   }
-  .pearl-button:hover svg,
-  .pearl-button:focus-visible svg {
-    translate: 4px 0;
-  }
-  .pearl-button:hover::after,
-  .pearl-button:focus-visible::after {
-    animation: glint 0.9s var(--ease-out-expo) 1;
-  }
-}
-@keyframes glint {
-  to {
-    translate: 101% 0;
+  .journey-cta:hover .journey-cta__arrow,
+  .journey-cta:focus-visible .journey-cta__arrow {
+    translate: 0 3px;
   }
 }
 
@@ -624,6 +620,132 @@ p {
   font-style: italic;
   font-size: clamp(1rem, 1.6vw, 1.35rem);
   color: var(--taupe-ink);
+}
+
+/* One product per gesture, in front of the symbol. scroll.ts moves the
+   figure, slides its frame up while the photo holds still (a wipe made of
+   transforms only), and lets the photo settle from a slight zoom. */
+.story__pair {
+  display: contents;
+}
+.story__product {
+  --pw: clamp(7.5rem, 11vw, 11.5rem);
+  position: absolute;
+  left: var(--px);
+  top: var(--py);
+  width: var(--pw);
+  margin: 0;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+.story__frame {
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 7 / 10;
+  border-radius: 2px;
+}
+.story__frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.story__frame,
+.story__frame img {
+  will-change: transform;
+}
+.story__product figcaption {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  margin-top: 0.75rem;
+  font-size: 0.68rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--taupe-ink);
+}
+.story__product figcaption b {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 500;
+  font-size: 1.15rem;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ink);
+}
+.story__product--gel {
+  --px: 78%;
+  --py: 40%;
+}
+.story__product--serum {
+  --px: 51%;
+  --py: 46%;
+  --pw: clamp(7.5rem, 12vw, 12.5rem);
+}
+.story__product--hidratante,
+.story__product--protetor {
+  --pw: clamp(6.5rem, 9.5vw, 10rem);
+  --py: 14%;
+}
+.story__product--hidratante {
+  --px: 15%;
+}
+.story__product--protetor {
+  --px: calc(85% - var(--pw));
+}
+@media (orientation: portrait) {
+  .story__product {
+    --pw: 27vw;
+  }
+  .story__product--gel {
+    --px: 64%;
+    --py: 40%;
+  }
+  .story__product--serum {
+    --px: 7%;
+    --py: 40%;
+  }
+  .story__product--hidratante,
+  .story__product--protetor {
+    --pw: 21vw;
+    --py: 17%;
+  }
+  .story__product--hidratante {
+    --px: 4%;
+  }
+  .story__product--protetor {
+    --px: calc(96% - var(--pw));
+  }
+}
+@media (orientation: portrait), (max-height: 500px) {
+  .story__product figcaption span {
+    display: none;
+  }
+  .story__product figcaption b {
+    font-size: 0.95rem;
+  }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .story__product {
+    --pw: 10vw;
+  }
+  .story__product--gel {
+    --px: 86%;
+    --py: 30%;
+  }
+  .story__product--hidratante,
+  .story__product--protetor {
+    --pw: 8vw;
+    --py: 16%;
+  }
+  .story__product--hidratante {
+    --px: 24%;
+  }
+  .story__product--protetor {
+    --px: calc(76% - var(--pw));
+  }
 }
 
 /* Out-of-focus pearls: the layer nearest to the viewer. */
@@ -1534,6 +1656,27 @@ p {
 }
 .is-static .story__text {
   margin-inline: auto;
+}
+.is-static .story__product {
+  position: static;
+  width: min(10rem, 38vw);
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  margin: -1.5rem auto 0;
+  text-align: center;
+}
+.is-static .story__frame,
+.is-static .story__frame img {
+  transform: none;
+}
+.is-static .story__pair {
+  display: flex;
+  justify-content: center;
+  gap: 1.5rem;
+}
+.is-static .story__pair .story__product {
+  margin: 0;
 }
 .is-static .story__notes {
   position: static;
