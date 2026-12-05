@@ -1,0 +1,178 @@
+import * as THREE from "three";
+import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { DRACOLoader } from "three/examples/jsm/loaders/DRACOLoader.js";
+import modelsUrl from "../assets/products/aurelle-products.glb?url";
+
+/*
+ * The four AURELLE packages, modelled in Blender from the approved product
+ * photographs (tools/blender/build_products.py) and exported as one
+ * Draco-compressed GLB: bevelled profiles, thick frosted-glass shells,
+ * liquid, dip tube and pipette, paper labels, satin and brushed champagne
+ * metal, matte plastic with varied roughness, ambient occlusion baked into
+ * vertex colours. Close-up review renders: tools/blender/render_closeups.py.
+ * Each model is normalised to a height of 1 with its base at y = 0.
+ */
+
+export interface ProductModel {
+  /** Pivot at the product's centre; the scene moves and turns this. */
+  pivot: THREE.Group;
+  /** Height relative to the tallest bottle, as in the photographs. */
+  height: number;
+  setOpacity(o: number): void;
+}
+
+const ORDER: [name: string, height: number][] = [
+  ["gel", 1],
+  ["serum", 0.92],
+  ["hidratante", 0.6],
+  ["protetor", 0.98],
+];
+
+/*
+ * Frosted glass for the browser, without a transmission pass: a wall seen
+ * edge-on is thicker glass, so it gets denser and catches more of the studio
+ * (the outline that tells glass from plastic); where the wall faces the eye,
+ * light scattered through the frosting lifts it with a soft warm glow.
+ * Clear parts (pipette, dip tube) keep only the denser, brighter edge.
+ */
+function glassShading(material: THREE.Material, glow: THREE.Color, edge: number) {
+  const m = material as THREE.MeshPhysicalMaterial;
+  m.envMapIntensity = 1.35;
+  m.onBeforeCompile = (shader) => {
+    shader.uniforms.glassGlow = { value: glow };
+    shader.uniforms.glassEdge = { value: edge };
+    shader.fragmentShader = shader.fragmentShader
+      .replace("void main() {", "uniform vec3 glassGlow;\nuniform float glassEdge;\nvoid main() {")
+      .replace(
+        "#include <opaque_fragment>",
+        `float facing = saturate( dot( geometryNormal, geometryViewDir ) );
+        float rim = pow( 1.0 - facing, 2.2 );
+        diffuseColor.a = clamp( mix( diffuseColor.a, diffuseColor.a * glassEdge, rim ), 0.0, 0.94 );
+        outgoingLight += glassGlow * facing * facing + reflectedLight.indirectSpecular * rim * 0.6;
+        #include <opaque_fragment>`,
+      );
+  };
+  m.customProgramCacheKey = () => `aurelle-glass-${edge}-${glow.getHexString()}`;
+}
+
+const FROSTED_GLOW = new THREE.Color(0.17, 0.16, 0.145);
+const CLEAR_GLOW = new THREE.Color(0, 0, 0);
+
+function contactShadow() {
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = 128;
+  const ctx = canvas.getContext("2d")!;
+  const g = ctx.createRadialGradient(64, 64, 0, 64, 64, 64);
+  g.addColorStop(0, "rgba(110,84,62,0.5)");
+  g.addColorStop(0.45, "rgba(110,84,62,0.16)");
+  g.addColorStop(1, "rgba(110,84,62,0)");
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 128, 128);
+  const map = new THREE.CanvasTexture(canvas);
+  map.colorSpace = THREE.SRGBColorSpace;
+  return new THREE.Sprite(new THREE.SpriteMaterial({ map, transparent: true, depthWrite: false }));
+}
+
+function prepare(root: THREE.Object3D, height: number, anisotropy: number): ProductModel {
+  root.position.set(0, 0, 0);
+  root.updateMatrixWorld(true);
+  const box = new THREE.Box3().setFromObject(root);
+  const size = box.getSize(new THREE.Vector3());
+
+  const holder = new THREE.Group();
+  holder.add(root);
+  root.scale.setScalar(1 / size.y);
+  root.position.set(-((box.min.x + box.max.x) / 2) / size.y, -box.min.y / size.y, -((box.min.z + box.max.z) / 2) / size.y);
+
+  const shadow = contactShadow();
+  const width = Math.max(size.x, size.z) / size.y;
+  shadow.scale.set(width * 1.9, width * 0.3, 1);
+  shadow.position.y = 0.004;
+  holder.add(shadow);
+
+  const pivot = new THREE.Group();
+  holder.position.y = -0.5;
+  pivot.add(holder);
+
+  const materials: { m: THREE.Material; opacity: number; transparent: boolean }[] = [];
+  pivot.traverse((o) => {
+    const mesh = o as THREE.Mesh;
+    if (!mesh.isMesh && !(o as THREE.Sprite).isSprite) return;
+    // Materials such as the gold are shared in the file; each product fades
+    // on its own, so it gets its own copies.
+    const m = (mesh.material as THREE.Material).clone();
+    mesh.material = m;
+    // Labels are read at an angle as the products turn: keep them crisp.
+    const map = (m as THREE.MeshStandardMaterial).map;
+    if (map) map.anisotropy = Math.min(8, anisotropy);
+    if (/_glass$/.test(m.name)) glassShading(m, FROSTED_GLOW, 2.6);
+    else if (/_(dip|rod|bulb)$/.test(m.name)) glassShading(m, CLEAR_GLOW, 3.2);
+    if (m.transparent && mesh.isMesh) {
+      // Glass over liquid: draw the liquid and inner parts first, the glass
+      // shell on top, and let neither hide what is behind it.
+      m.depthWrite = false;
+      mesh.renderOrder = /liquid|inner/.test(mesh.name) ? 1 : 2;
+    }
+    materials.push({ m, opacity: m.opacity, transparent: m.transparent });
+  });
+
+  return {
+    pivot,
+    height,
+    setOpacity(o: number) {
+      pivot.visible = o > 0.01;
+      materials.forEach(({ m, opacity, transparent }) => {
+        m.opacity = opacity * o;
+        m.transparent = transparent || o < 0.999;
+      });
+    },
+  };
+}
+
+/** Starts loading at once; models fill in, in story order, when ready. */
+export function createProducts(onError: () => void, anisotropy = 1) {
+  const models: ProductModel[] = [];
+  const draco = new DRACOLoader().setDecoderPath(import.meta.env.BASE_URL + "draco/");
+  const loader = new GLTFLoader().setDRACOLoader(draco);
+  let loaded: THREE.Object3D | null = null;
+
+  const ready = loader
+    .loadAsync(modelsUrl)
+    .then((gltf) => {
+      loaded = gltf.scene;
+      const parts = ORDER.map(([name, height]) => {
+        const root = gltf.scene.getObjectByName(name);
+        if (!root) throw new Error("missing model " + name);
+        return prepare(root, height, anisotropy);
+      });
+      models.push(...parts);
+      draco.dispose();
+    })
+    .catch((error) => {
+      console.warn("AURELLE products could not load", error);
+      draco.dispose();
+      onError();
+    });
+
+  return {
+    models,
+    ready,
+    dispose() {
+      const done = new Set<unknown>();
+      const free = (o: THREE.Object3D) => {
+        const mesh = o as THREE.Mesh;
+        if (mesh.isMesh) mesh.geometry.dispose();
+        const m = (o as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined;
+        if (m && !done.has(m)) {
+          done.add(m);
+          m.map?.dispose();
+          m.roughnessMap?.dispose();
+          m.metalnessMap?.dispose();
+          m.dispose();
+        }
+      };
+      loaded?.traverse(free);
+      models.forEach((model) => model.pivot.traverse(free));
+    },
+  };
+}

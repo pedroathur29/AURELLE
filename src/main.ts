@@ -39,6 +39,11 @@ import("./orb/scene")
       orb.destroy();
       showPhoto();
     });
+    // Without the product models the story has nothing to turn: go still.
+    canvas.addEventListener("productsfailed", () => {
+      orb.destroy();
+      showPhoto();
+    });
     document.fonts?.ready.then(() => ScrollTrigger.refresh());
   })
   .catch(showPhoto);

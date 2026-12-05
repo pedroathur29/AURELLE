@@ -504,7 +504,7 @@ p {
 .story {
   position: relative;
   z-index: 2;
-  height: 270vh;
+  height: 340vh;
 }
 
 .story__sticky {
@@ -578,26 +578,8 @@ p {
   }
 }
 
-/* Second act: the symbol crosses to the left and the words answer on the right. */
-@media (orientation: landscape) {
-  .story__beat[data-beat="1"] {
-    left: auto;
-    right: var(--edge);
-  }
-}
-
-/* Last act: words in the centre, under the symbol at rest. */
-.story__beat[data-beat="2"] {
-  left: var(--edge);
-  right: var(--edge);
-  width: auto;
-  top: 70%;
-  text-align: center;
-}
-.story__beat[data-beat="2"] .story__text {
-  max-width: 32rem;
-  margin: 0.6rem auto 0;
-}
+/* The words keep to the left; the product in focus stands in the middle and
+   its notes answer on the right. */
 .story__beat[data-beat="2"] .cta {
   margin-top: 1rem;
 }
@@ -622,14 +604,20 @@ p {
   color: var(--taupe-ink);
 }
 
-/* One product per gesture, in front of the symbol. scroll.ts moves the
-   figure, slides its frame up while the photo holds still (a wipe made of
-   transforms only), and lets the photo settle from a slight zoom. */
+/* The routine assembles itself. Each product arrives at its own act (its
+   stage: --px, --py, --pw), then settles into its place around the symbol
+   (its slot: --sx, --sy, --sw) and stays, so the last act gathers all four.
+   scroll.ts measures both boxes on resize and moves between them with
+   transforms only; the frame wipes up while its photo settles from a zoom. */
 .story__pair {
   display: contents;
 }
 .story__product {
-  --pw: clamp(7.5rem, 11vw, 11.5rem);
+  --pw: clamp(8.5rem, 13vw, 14rem);
+  --sw: clamp(7rem, 10.5vw, 11rem);
+  /* The moving story shows the 3D packages; these photographs are for the
+     still version (reduced motion, no WebGL). */
+  display: none;
   position: absolute;
   left: var(--px);
   top: var(--py);
@@ -638,23 +626,54 @@ p {
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
+  transform-origin: 0 0;
   will-change: transform, opacity;
 }
+/* Only set for a moment while scroll.ts measures the slot. */
+.story__product.is-slot {
+  left: var(--sx);
+  top: var(--sy);
+  width: var(--sw);
+}
+/* Cut-out photographs standing on a shared baseline, no card behind them:
+   each keeps its own proportions (--fill), the jar lower than the bottles. */
 .story__frame {
-  display: block;
-  overflow: hidden;
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
   aspect-ratio: 7 / 10;
-  border-radius: 2px;
 }
 .story__frame img {
   display: block;
   width: 100%;
-  height: 100%;
-  object-fit: cover;
+  height: var(--fill, 100%);
+  object-fit: contain;
+  object-position: 50% 100%;
+  transform-origin: 50% 100%;
 }
-.story__frame,
-.story__frame img {
+.story__shadow {
+  position: absolute;
+  z-index: -1;
+  left: 12%;
+  right: 12%;
+  bottom: -5%;
+  height: 10%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(var(--espresso-rgb), 0.22), transparent);
+  opacity: 0;
+}
+.story__frame img,
+.story__shadow,
+.story__product figcaption {
   will-change: transform;
+}
+.story__product--serum .story__frame img {
+  --fill: 90%;
+}
+.story__product--protetor .story__frame img {
+  --fill: 96%;
 }
 .story__product figcaption {
   display: flex;
@@ -665,6 +684,14 @@ p {
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--taupe-ink);
+  transform-origin: 0 0;
+}
+.story__product figcaption span {
+  white-space: nowrap;
+}
+.story__product figcaption small {
+  font-size: 0.62rem;
+  letter-spacing: 0.16em;
 }
 .story__product figcaption b {
   font-family: var(--font-display);
@@ -675,48 +702,59 @@ p {
   text-transform: none;
   color: var(--ink);
 }
+/* Stages, then slots in routine order: two on each side of the symbol,
+   rising towards it. */
 .story__product--gel {
   --px: 78%;
   --py: 40%;
+  --sx: 7%;
+  --sy: 25%;
 }
 .story__product--serum {
   --px: 51%;
   --py: 46%;
-  --pw: clamp(7.5rem, 12vw, 12.5rem);
+  --pw: clamp(8.5rem, 14vw, 15rem);
+  --sx: 20%;
+  --sy: 15%;
 }
-.story__product--hidratante,
-.story__product--protetor {
-  --pw: clamp(6.5rem, 9.5vw, 10rem);
-  --py: 14%;
+/* The last two arrive straight into their slots. */
+.story__pair .story__product {
+  --px: var(--sx);
+  --py: var(--sy);
+  --pw: var(--sw);
 }
 .story__product--hidratante {
-  --px: 15%;
+  --sx: calc(80% - var(--sw));
+  --sy: 15%;
 }
 .story__product--protetor {
-  --px: calc(85% - var(--pw));
+  --sx: calc(93% - var(--sw));
+  --sy: 25%;
 }
 @media (orientation: portrait) {
   .story__product {
-    --pw: 27vw;
+    --pw: 32vw;
+    --sw: 19vw;
   }
   .story__product--gel {
     --px: 64%;
     --py: 40%;
+    --sx: 3%;
+    --sy: 13%;
   }
   .story__product--serum {
     --px: 7%;
     --py: 40%;
-  }
-  .story__product--hidratante,
-  .story__product--protetor {
-    --pw: 21vw;
-    --py: 17%;
+    --sx: 3%;
+    --sy: 30%;
   }
   .story__product--hidratante {
-    --px: 4%;
+    --sx: calc(97% - var(--sw));
+    --sy: 13%;
   }
   .story__product--protetor {
-    --px: calc(96% - var(--pw));
+    --sx: calc(97% - var(--sw));
+    --sy: 30%;
   }
 }
 @media (orientation: portrait), (max-height: 500px) {
@@ -730,22 +768,141 @@ p {
 @media (orientation: landscape) and (max-height: 500px) {
   .story__product {
     --pw: 10vw;
+    --sw: 6vw;
+  }
+  .story__product figcaption small {
+    display: none;
   }
   .story__product--gel {
     --px: 86%;
     --py: 30%;
+    --sx: 25%;
+    --sy: 23%;
   }
-  .story__product--hidratante,
-  .story__product--protetor {
-    --pw: 8vw;
-    --py: 16%;
+  .story__product--serum {
+    --sx: 35%;
+    --sy: 19%;
   }
   .story__product--hidratante {
-    --px: 24%;
+    --sx: calc(65% - var(--sw));
+    --sy: 19%;
   }
   .story__product--protetor {
-    --px: calc(76% - var(--pw));
+    --sx: calc(75% - var(--sw));
+    --sy: 23%;
   }
+}
+
+/* Notes for the product in focus, beside it. scroll.ts cross-fades them as
+   the turntable brings the next product forward. */
+.story__focus {
+  position: absolute;
+  left: 66%;
+  top: 50%;
+  width: min(17rem, 24vw);
+  display: grid;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+.focus {
+  grid-area: 1 / 1;
+  position: relative;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+/* A hairline reaching back towards the product. */
+.focus::before {
+  content: "";
+  position: absolute;
+  right: calc(100% + 1rem);
+  top: 1.05rem;
+  width: clamp(2rem, 4vw, 4rem);
+  height: 1px;
+  background: color-mix(in srgb, var(--taupe-ink) 60%, transparent);
+}
+.focus__step {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: clamp(1.6rem, 2.4vw, 2.2rem);
+  line-height: 1.1;
+  color: var(--ink);
+}
+.focus__step small {
+  font-family: var(--font-body);
+  font-style: normal;
+  font-size: 0.7rem;
+  letter-spacing: 0.16em;
+  color: var(--taupe-ink);
+}
+.focus__name {
+  margin-top: 0.5rem;
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--taupe-ink);
+}
+.focus__notes {
+  margin: 1.25rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+.focus__notes li {
+  padding: 0.45rem 0;
+  border-top: 1px solid color-mix(in srgb, var(--taupe-ink) 22%, transparent);
+}
+@media (orientation: portrait) {
+  .story__focus {
+    left: var(--edge);
+    right: var(--edge);
+    top: 49%;
+    width: auto;
+    transform: none;
+    text-align: center;
+  }
+  .focus::before {
+    display: none;
+  }
+  .focus__step {
+    justify-content: center;
+    font-size: 1.35rem;
+  }
+  .focus__name {
+    margin-top: 0.3rem;
+    font-size: 0.66rem;
+  }
+  .focus__notes {
+    margin-top: 0.6rem;
+    font-size: 0.78rem;
+  }
+  .focus__notes li {
+    display: inline;
+    padding: 0;
+    border: 0;
+  }
+  .focus__notes li + li::before {
+    content: " · ";
+  }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .story__focus {
+    left: 74%;
+    width: 22vw;
+  }
+  .focus__step {
+    font-size: 1.3rem;
+  }
+  .focus__notes {
+    display: none;
+  }
+}
+.is-static .story__focus {
+  display: none;
 }
 
 /* Out-of-focus pearls: the layer nearest to the viewer. */
@@ -788,8 +945,9 @@ p {
     top: 79%;
     text-align: center;
   }
+  /* Below the notes of the product in focus. */
   .story__beat[data-beat="2"] {
-    top: 66%;
+    top: 76%;
   }
   .story__text {
     max-width: 20rem;
@@ -825,16 +983,6 @@ p {
 /* Sideways phones have no room under the last headline: keep it for screen
    readers only. */
 @media (orientation: landscape) and (max-height: 500px) {
-  .story__beat[data-beat="2"] {
-    top: 64%;
-  }
-  .story__beat[data-beat="2"] .story__text {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
   .story__horizon {
     height: 11vh;
   }
@@ -1658,6 +1806,7 @@ p {
   margin-inline: auto;
 }
 .is-static .story__product {
+  display: block;
   position: static;
   width: min(10rem, 38vw);
   opacity: 1;
@@ -1666,8 +1815,12 @@ p {
   margin: -1.5rem auto 0;
   text-align: center;
 }
+.is-static .story__shadow {
+  opacity: 1;
+}
 .is-static .story__frame,
-.is-static .story__frame img {
+.is-static .story__frame img,
+.is-static .story__product figcaption {
   transform: none;
 }
 .is-static .story__pair {

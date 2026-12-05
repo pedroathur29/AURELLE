@@ -1,6 +1,7 @@
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import gsap from "gsap";
 import type { OrbScene } from "./orb/scene";
+import { focusAt, finaleAt } from "./storyTimeline";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -39,18 +40,6 @@ function splitWords(line: HTMLElement) {
   return spans;
 }
 
-/*
- * Product entrances on one timeline t: -1..0 is the hero scrolling away,
- * 0..1 is the story. [enter from, enter to, leave from, leave to, depth]:
- * nearer layers (higher depth) travel further for the same scroll.
- */
-const PRODUCT_TIMING: Record<string, number[]> = {
-  gel: [-0.3, 0.06, 0.16, 0.3, 1],
-  serum: [0.36, 0.5, 0.58, 0.7, 1.2],
-  hidratante: [0.72, 0.86, 9, 10, 0.8],
-  protetor: [0.76, 0.9, 9, 10, 0.8],
-};
-
 /**
  * Native scrolling plus a sticky panel: nothing is pinned or snapped. Every
  * value is a pure function of the scroll position, so it reverses cleanly.
@@ -65,22 +54,18 @@ export function initScrollytelling(stage: HTMLElement) {
     words: splitWords(el.querySelector<HTMLElement>(".story__title")!),
     after: Array.from(el.querySelectorAll<HTMLElement>(".story__title ~ *")),
   }));
-  const products = Array.from(story.querySelectorAll<HTMLElement>("[data-product-act]")).map((el) => {
-    const id = /story__product--(\w+)/.exec(el.className)![1];
-    return {
-      el,
-      frame: el.querySelector<HTMLElement>(".story__frame")!,
-      photo: el.querySelector<HTMLElement>("img")!,
-      caption: el.querySelector<HTMLElement>("figcaption")!,
-      timing: PRODUCT_TIMING[id],
-    };
-  });
+  // Notes for the product in focus; the products themselves are 3D.
+  const focusNotes = Array.from(story.querySelectorAll<HTMLElement>("[data-focus]"));
   const depth = Array.from(story.querySelectorAll<HTMLElement>("[data-depth]"));
   const horizon = story.querySelector<HTMLElement>("[data-horizon]")!;
   const scenes = Array.from(stage.querySelectorAll<HTMLElement>("[data-scene]"));
   const heroContent = document.querySelector<HTMLElement>(".hero__content")!;
   let orb: OrbScene | null = null;
   let frame = 0;
+  // The page eases towards the scroll position with the same damping as the
+  // 3D symbol, so words, photographs and symbol glide as one.
+  let shown = window.scrollY;
+  let last = 0;
   let start = 1;
   let length = 1;
   let vh = window.innerHeight;
@@ -108,18 +93,26 @@ export function initScrollytelling(stage: HTMLElement) {
     scene.style.setProperty("--turn", turn.toFixed(3));
   };
 
-  const update = () => {
+  const update = (now = performance.now()) => {
     frame = 0;
-    const y = window.scrollY;
+    const target = window.scrollY;
+    // The first frame after a pause steps as if one frame had passed.
+    const dt = last ? Math.min((now - last) / 1000, 0.05) : 1 / 60;
+    last = now;
+    shown += (target - shown) * (REDUCED_MOTION ? 1 : 1 - Math.exp(-dt * 9));
+    if (Math.abs(target - shown) < 0.5) shown = target;
+    else frame = requestAnimationFrame(update);
+    if (shown === target) last = 0;
+    const y = shown;
     const h = clamp(y / start);
     const p = clamp((y - start) / length);
 
     if (!isStatic()) {
       // [fade-in from, fade-in to, fade-out from, fade-out to]
       const windows = [
-        [-1, -0.5, 0.17, 0.26],
-        [0.27, 0.36, 0.6, 0.68],
-        [0.72, 0.8, 2, 3],
+        [-1, -0.5, 0.18, 0.28],
+        [0.26, 0.37, 0.53, 0.62],
+        [0.6, 0.71, 2, 3],
       ];
       beats.forEach(({ el, words, after }, i) => {
         const [a, b, c, d] = windows[i];
@@ -134,26 +127,17 @@ export function initScrollytelling(stage: HTMLElement) {
         after.forEach((node, n) => rise(node, ramp(0.4 + n * 0.15, 0.85 + n * 0.15, enter), 18));
       });
 
-      // One timeline across hero and story for the products.
-      const t = h < 1 ? h - 1 : p;
-      products.forEach(({ el, frame: box, photo, caption, timing }) => {
-        const [a, b, c, d, near] = timing;
-        const enter = ramp(a, b, t);
-        const leave = ramp(c, d, t);
-        const shown = enter * (1 - leave);
-        el.style.visibility = shown > 0.002 ? "visible" : "hidden";
-        if (shown <= 0.002) return;
-        // Arrive from below, drift while on stage, leave upwards: faster
-        // than the page, so the photographs read as the nearest layer.
-        const drift = (t - b) * -0.22;
-        const travel = ((1 - enter) * 0.42 + drift - leave * 0.4) * vh * near;
-        el.style.opacity = (ramp(0, 0.35, enter) * (1 - leave)).toFixed(3);
-        el.style.transform = "translate3d(0," + travel.toFixed(1) + "px,0)";
-        const wipe = 1 - ramp(0.1, 0.9, enter);
-        box.style.transform = "translate3d(0," + (wipe * 100).toFixed(2) + "%,0)";
-        photo.style.transform =
-          "translate3d(0," + (-wipe * 100).toFixed(2) + "%,0) scale(" + (1 + 0.18 * (1 - enter)).toFixed(3) + ")";
-        caption.style.opacity = ramp(0.75, 1, enter).toFixed(3);
+      // The notes follow the turntable: the outgoing ones rise away as the
+      // next product's arrive from below. They make way for the finale.
+      const f = focusAt(p);
+      const finale = finaleAt(p);
+      const arrive = ramp(0.6, 1, h);
+      focusNotes.forEach((note, i) => {
+        const d = i - f;
+        const o = (1 - ramp(0.12, 0.5, Math.abs(d))) * (1 - finale) * arrive;
+        note.style.opacity = o.toFixed(3);
+        note.style.visibility = o > 0.01 ? "visible" : "hidden";
+        note.style.transform = "translate3d(0," + (d * 36).toFixed(1) + "px,0)";
       });
 
       const [nature, science, balance] = scenes;
@@ -163,8 +147,8 @@ export function initScrollytelling(stage: HTMLElement) {
         ramp(0.45, 1, h) * 0.75 + ramp(0, 0.2, p) * 0.25,
         p,
       );
-      paint(science, ramp(0.24, 0.36, p) * (1 - ramp(0.58, 0.68, p)), ramp(0.26, 0.46, p), p);
-      paint(balance, ramp(0.64, 0.78, p), ramp(0.66, 0.9, p), ramp(0.64, 0.92, p));
+      paint(science, ramp(0.24, 0.36, p) * (1 - ramp(0.56, 0.66, p)), ramp(0.26, 0.46, p), p);
+      paint(balance, ramp(0.6, 0.74, p), ramp(0.62, 0.9, p), ramp(0.6, 0.92, p));
 
       // Foreground motes move faster than the page: the nearest layer.
       depth.forEach((mote) => {
@@ -182,12 +166,17 @@ export function initScrollytelling(stage: HTMLElement) {
       heroContent.style.transform = "translate3d(0," + (-h * 60).toFixed(1) + "px,0)";
 
       // Once the story ends, the orb scrolls away together with its panel.
-      const past = Math.max(0, y - start - length);
+      // Follows the real scroll, not the eased one: it moves with the page.
+      const past = Math.max(0, target - start - length);
       stage.style.transform = "translate3d(0, " + -past + "px, 0)";
       stage.style.visibility = past > stageHeight ? "hidden" : "visible";
     }
 
-    orb?.setTimeline(REDUCED_MOTION ? 0 : h, REDUCED_MOTION ? 0 : p);
+    // The symbol damps on its own, at the same rate.
+    orb?.setTimeline(
+      REDUCED_MOTION ? 0 : clamp(target / start),
+      REDUCED_MOTION ? 0 : clamp((target - start) / length),
+    );
   };
 
   const schedule = () => {
