@@ -1107,6 +1107,48 @@ p {
   }
 }
 
+/*
+ * Upright phones and tablets: fixed bands from the bottom up, so nothing can
+ * share space. Narrative at the foot, the product's notes above it, and the
+ * 3D package in what is left (scene.ts reads the top of .story__focus).
+ */
+@media (orientation: portrait) {
+  :root {
+    --beat-h: 9rem;
+    --focus-h: 6.5rem;
+    --foot: 0.75rem;
+  }
+  html:not(.is-static) .story__beat:not([data-beat="3"]),
+  html:not(.is-static) .story__beat:not([data-beat="2"]):not([data-beat="3"]) {
+    top: auto;
+    bottom: var(--foot);
+    height: var(--beat-h);
+    /* Leaving text barely lifts: a full lift would climb into the notes. */
+    transform: translateY(calc(var(--shift, 0px) * 0.1));
+  }
+  html:not(.is-static) .story__focus {
+    top: auto;
+    bottom: calc(var(--foot) + var(--beat-h) + 0.5rem);
+    height: var(--focus-h);
+    align-content: start;
+  }
+  /* The pool of light keeps its ground under the package's base. */
+  .spot {
+    top: calc(100svh - var(--foot) - var(--beat-h) - var(--focus-h) - 1.75rem - 15svh);
+  }
+}
+/* Short phones (browser bars open): the points step out to leave the package
+   room; the collection lists them in full. */
+@media (orientation: portrait) and (max-height: 600px) {
+  :root {
+    --beat-h: 8.25rem;
+    --focus-h: 3rem;
+  }
+  .focus__notes {
+    display: none;
+  }
+}
+
 /* ---------- scenery behind the symbol ---------- */
 
 /* scroll.ts writes --draw (line drawing) and --turn on each layer. The line
@@ -2092,6 +2134,22 @@ p {
   .product--side .product__index,
   .product--third .product__index {
     font-size: 3.5rem;
+  }
+}
+
+/* Phones: the large numeral keeps a free corner of the arch, clear of the
+   package; compact cards drop it, since the step line already numbers them. */
+@media (max-width: 820px) {
+  .product__index,
+  .product--feature .product__index,
+  .product--wide .product__index {
+    font-size: 2.75rem;
+    top: 1rem;
+    left: 1rem;
+  }
+  .product--side .product__index,
+  .product--third .product__index {
+    display: none;
   }
 }
 

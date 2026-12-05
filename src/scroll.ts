@@ -146,7 +146,9 @@ export function initScrollytelling(stage: HTMLElement) {
         const o = (1 - leave) * (enter > 0 ? 1 : 0);
         el.style.opacity = o.toFixed(3);
         el.style.visibility = o > 0.01 && enter > 0 ? "visible" : "hidden";
-        el.style.transform = "translate3d(0," + (-leave * 28).toFixed(1) + "px,0)";
+        // Upright, the package stands right above: barely lift towards it.
+        const lift = window.innerHeight > window.innerWidth ? 6 : 28;
+        el.style.transform = "translate3d(0," + (-leave * lift).toFixed(1) + "px,0)";
         lines.forEach((line, n) => rise(line, ramp(n * 0.14, n * 0.14 + 0.42, enter), 14));
       });
 

@@ -6,6 +6,8 @@ import { createProducts } from "./products";
 import { actAt, ACTS, FINALE, smooth } from "../storyTimeline";
 
 const REDUCED_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+/** Height of the slim fixed header on phones, in pixels. */
+const HEADER = 62;
 
 export interface OrbScene {
   /** hero: 0 at the top, 1 when the story starts. story: 0..1 through it. */
@@ -123,6 +125,19 @@ export function createOrbScene(canvas: HTMLCanvasElement): OrbScene {
   let last = 0;
   let shots: { hero: Shot; nature: Shot; science: Shot; orbit: Shot; balance: Shot };
 
+  /*
+   * Upright screens: the package gets the band between the fixed header and
+   * the notes below it (CSS places those), sized to fit with room for its
+   * gesture, so it never stands on any text.
+   */
+  function uprightStage() {
+    const notes = document.querySelector<HTMLElement>(".story__focus");
+    const floor = (notes?.offsetTop || height * 0.52) - 14;
+    // 1.19: arrival growth, the lifted pipette and the contact shadow.
+    const size = Math.min(0.36, (0.62 * width) / height, (floor - HEADER) / height / 1.19);
+    return { cx: 0.5, cy: floor / height - size * 0.58, size };
+  }
+
   function compose() {
     const wide = width / height >= 1;
     // The hero keeps the 3/4 view of the reference photograph.
@@ -134,7 +149,8 @@ export function createOrbScene(canvas: HTMLCanvasElement): OrbScene {
     const aside: Shot = {
       ...base,
       cx: short ? 0.9 : portrait ? 0.84 : 0.83,
-      cy: short ? 0.3 : portrait ? 0.14 : 0.24,
+      // Upright, the symbol also stays below the header when it comes back.
+      cy: short ? 0.3 : portrait ? Math.max(0.14, (HEADER + Math.min(0.1 * width, 0.05 * height)) / height) : 0.24,
       r: short ? 0.1 * height : portrait ? Math.min(0.1 * width, 0.05 * height) : Math.min(0.085 * height, 0.06 * width),
       light: 0.2,
       shadow: 0,
@@ -149,7 +165,7 @@ export function createOrbScene(canvas: HTMLCanvasElement): OrbScene {
     layout = short
       ? { cx: 0.5, cy: 0.55, size: 0.66 }
       : portrait
-        ? { cx: 0.5, cy: 0.33, size: Math.min(0.34, (0.62 * width) / height) }
+        ? uprightStage()
         : { cx: 0.5, cy: 0.52, size: Math.min(0.58, (0.3 * width) / height) };
     shots = {
       hero: short
@@ -250,7 +266,10 @@ export function createOrbScene(canvas: HTMLCanvasElement): OrbScene {
       const bob = float * Math.sin(elapsed * 0.8 + i * 1.7) * 0.003;
       // Offsets in screen heights: in from the right, out to the left.
       const dx = (1 - arrive) * 0.07 - act.leave * 0.07;
-      const dy = (1 - arrive) * (i === 0 ? 0.35 : 0.025) - act.leave * 0.02 + bob;
+      // Upright, the first package settles in place instead of rising from the
+      // foot of the screen, which would carry it across the words there.
+      const rise = i === 0 && aspect >= 1 ? 0.35 : 0.025;
+      const dy = (1 - arrive) * rise - act.leave * 0.02 + bob;
 
       model.pivot.position.set(
         ((layout.cx - 0.5) * aspect + dx) * VIEW,
