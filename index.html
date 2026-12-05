@@ -22,8 +22,8 @@
     <meta name="twitter:card" content="summary_large_image" />
 
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <script type="module" crossorigin src="./assets/index-DZ0QcF6L.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-CqJzfkqg.css">
+    <script type="module" crossorigin src="./assets/index-DTivLQUU.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-DDYoVW5Z.css">
   </head>
   <body>
     <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
@@ -231,27 +231,35 @@
       </section>
 
       <section id="colecao" class="collection" aria-labelledby="colecao-titulo">
-        <div class="collection__intro">
-          <p class="collection__kicker">Quatro gestos, quatro produtos</p>
-          <h2 id="colecao-titulo">Coleção AURELLE</h2>
-          <p>Uma seleção enxuta para uma rotina completa, na ordem em que ela acontece: do gel de limpeza à proteção solar.</p>
-          <p class="collection__notice">
-            Projeto conceitual de portfólio: os produtos e os preços são ilustrativos e não há loja nem venda.
+        <header class="collection__intro">
+          <p class="collection__kicker">Quatro gestos, uma coleção</p>
+          <h2 id="colecao-titulo">Coleção <em>AURELLE</em></h2>
+          <p class="collection__lede">
+            Uma seleção enxuta para uma rotina completa, organizada pelos gestos em que cada
+            produto entra: limpar, tratar, hidratar e proteger.
           </p>
+          <p class="collection__notice">
+            Projeto conceitual de portfólio: produtos e preços são ilustrativos e não há loja nem venda.
+          </p>
+        </header>
+        
+        <div class="collection__bar">
+          <div class="collection__filters" role="group" aria-label="Filtrar a coleção por passo da rotina">
+            <button type="button" class="collection__filter" data-filter="" aria-pressed="true">Todos <small>4</small></button>
+            <button type="button" class="collection__filter" data-filter="limpar" aria-pressed="false"><span>01</span>Limpar <small>1</small></button>
+            <button type="button" class="collection__filter" data-filter="tratar" aria-pressed="false"><span>02</span>Tratar <small>1</small></button>
+            <button type="button" class="collection__filter" data-filter="hidratar" aria-pressed="false"><span>03</span>Hidratar <small>1</small></button>
+            <button type="button" class="collection__filter" data-filter="proteger" aria-pressed="false"><span>04</span>Proteger <small>1</small></button>
+          </div>
+          <p class="collection__count" data-collection-count aria-live="polite">4 produtos</p>
         </div>
-
-        <ol class="collection__list">
-          <li id="produto-gel" class="product" data-product data-need="equilibrio">
-            <figure class="product__art">
-              <img
-                src="./assets/gel-CZTeTyTD.webp"
-                width="560"
-                height="800"
-                alt="Frasco transparente com válvula pump dourada."
-                loading="lazy"
-                decoding="async"
-              />
-            </figure>
+        <ol class="collection__grid" data-collection-grid>
+          <li id="produto-gel" class="product product--feature" data-product data-step="limpar" data-need="equilibrio">
+            <div class="product__stage">
+              <span class="product__index" aria-hidden="true">01</span>
+              <span class="product__plinth" aria-hidden="true"></span>
+              <img class="product__cutout" src="./assets/gel-CFzKpr3y.webp" width="296" height="760" alt="Frasco transparente com válvula pump dourada." loading="lazy" decoding="async" />
+            </div>
             <div class="product__body">
               <p class="product__step"><span>01</span>Limpar</p>
               <h3 class="product__name">Gel de Limpeza Facial</h3>
@@ -276,17 +284,12 @@
               </div>
             </div>
           </li>
-          <li id="produto-serum" class="product" data-product data-need="luminosidade">
-            <figure class="product__art">
-              <img
-                src="./assets/serum-B3IDDlvV.webp"
-                width="560"
-                height="800"
-                alt="Frasco de vidro fosco com conta-gotas e rótulo taupe."
-                loading="lazy"
-                decoding="async"
-              />
-            </figure>
+          <li id="produto-serum" class="product product--side" data-product data-step="tratar" data-need="luminosidade">
+            <div class="product__stage">
+              <span class="product__index" aria-hidden="true">02</span>
+              <span class="product__plinth" aria-hidden="true"></span>
+              <img class="product__cutout" src="./assets/serum-CsTzydb-.webp" width="266" height="760" alt="Frasco de vidro fosco com conta-gotas e rótulo taupe." loading="lazy" decoding="async" />
+            </div>
             <div class="product__body">
               <p class="product__step"><span>02</span>Tratar</p>
               <h3 class="product__name">Sérum Facial</h3>
@@ -311,17 +314,12 @@
               </div>
             </div>
           </li>
-          <li id="produto-hidratante" class="product" data-product data-need="hidratacao">
-            <figure class="product__art">
-              <img
-                src="./assets/hidratante-DpxLdKqd.webp"
-                width="560"
-                height="800"
-                alt="Pote baixo e fosco com tampa metálica champanhe."
-                loading="lazy"
-                decoding="async"
-              />
-            </figure>
+          <li id="produto-hidratante" class="product product--side" data-product data-step="hidratar" data-need="hidratacao">
+            <div class="product__stage">
+              <span class="product__index" aria-hidden="true">03</span>
+              <span class="product__plinth" aria-hidden="true"></span>
+              <img class="product__cutout" src="./assets/hidratante-DjhdO2i4.webp" width="526" height="515" alt="Pote baixo e fosco com tampa metálica champanhe." loading="lazy" decoding="async" />
+            </div>
             <div class="product__body">
               <p class="product__step"><span>03</span>Hidratar</p>
               <h3 class="product__name">Hidratante Facial</h3>
@@ -346,17 +344,12 @@
               </div>
             </div>
           </li>
-          <li id="produto-protetor" class="product" data-product data-need="protecao-solar">
-            <figure class="product__art">
-              <img
-                src="./assets/protetor-CjgGvFw8.webp"
-                width="560"
-                height="800"
-                alt="Bisnaga creme com tampa champanhe e indicação FPS 50."
-                loading="lazy"
-                decoding="async"
-              />
-            </figure>
+          <li id="produto-protetor" class="product product--wide is-flipped" data-product data-step="proteger" data-need="protecao-solar">
+            <div class="product__stage">
+              <span class="product__index" aria-hidden="true">04</span>
+              <span class="product__plinth" aria-hidden="true"></span>
+              <img class="product__cutout" src="./assets/protetor-CvCfRNaT.webp" width="309" height="760" alt="Bisnaga creme com tampa champanhe e indicação FPS 50." loading="lazy" decoding="async" />
+            </div>
             <div class="product__body">
               <p class="product__step"><span>04</span>Proteger</p>
               <h3 class="product__name">Protetor Solar FPS 50</h3>
@@ -365,11 +358,11 @@
                 <span class="product__price">R$ 99,00</span>
                 <span class="product__price-note">preço ilustrativo</span>
               </p>
-              <button class="product__toggle" type="button" data-product-toggle aria-expanded="false" aria-controls="desc-fps">
+              <button class="product__toggle" type="button" data-product-toggle aria-expanded="false" aria-controls="desc-protetor">
                 <span>Detalhes do produto</span>
                 <i aria-hidden="true"></i>
               </button>
-              <div id="desc-fps" class="product__desc">
+              <div id="desc-protetor" class="product__desc">
                 <div class="product__desc-inner">
                   <dl class="product__facts">
                     <div><dt>Na rotina</dt><dd>Passo 4 de 4: proteger</dd></div>
@@ -384,39 +377,54 @@
         </ol>
       </section>
 
-      <section id="essencia" class="essence" aria-labelledby="essencia-titulo">
-        <div class="essence__head">
-          <svg class="essence__mark" viewBox="0 0 64 48" aria-hidden="true">
-            <circle cx="25" cy="24" r="17" />
-            <circle cx="39" cy="24" r="17" />
+      <section id="essencia" class="essence" aria-labelledby="essencia-titulo" data-essence>
+        <!-- The brand's two rings: nature and science come together as the
+             section scrolls into place (essence.ts writes --meet). -->
+        <div class="essence__meet" aria-hidden="true">
+          <span class="essence__term essence__term--left">Natureza</span>
+          <svg class="essence__rings" viewBox="0 0 240 140">
+            <circle class="essence__ring essence__ring--left" cx="86" cy="70" r="56" />
+            <circle class="essence__ring essence__ring--right" cx="154" cy="70" r="56" />
+            <circle class="essence__core" cx="120" cy="70" r="3" />
           </svg>
-          <p class="essence__kicker">Nossa essência</p>
-          <h2 id="essencia-titulo" class="essence__heading">A ciência<br />do equilíbrio.</h2>
+          <span class="essence__term essence__term--right">Ciência</span>
         </div>
-        <div class="essence__body">
+
+        <div class="essence__intro">
+          <p class="essence__kicker">Nossa essência</p>
+          <h2 id="essencia-titulo" class="essence__heading">A ciência <em>do equilíbrio.</em></h2>
           <p class="essence__lead">
             O símbolo da AURELLE são duas fitas que se entrelaçam. Uma é a cosmética botânica que
             nos inspira; a outra, a ciência cosmética que dá forma a cada fórmula. Nenhuma pesa
             mais que a outra: é esse encontro que chamamos de ciência do equilíbrio.
           </p>
-          <ol class="essence__points">
-            <li>
-              <h3>Quatro gestos, nada a mais</h3>
-              <p>Limpar, tratar, hidratar e proteger. Cada produto tem um papel na rotina, e nenhum repete o outro.</p>
-            </li>
-            <li>
-              <h3>Texturas para todo dia</h3>
-              <p>Gel suave, sérum leve, creme macio e protetor de toque seco: pensados para o uso diário, sem pesar.</p>
-            </li>
-            <li>
-              <h3>Uma paleta que acalma</h3>
-              <p>Vidro fosco, metal champanhe e tons de marfim, areia e rosé, nas embalagens e em cada página da marca.</p>
-            </li>
-          </ol>
-          <p class="essence__narrative">
-            A natureza inspira. <span aria-hidden="true">·</span> A ciência transforma. <span aria-hidden="true">·</span> O equilíbrio revela.
-          </p>
         </div>
+
+        <ol class="essence__points">
+          <li>
+            <span class="essence__numeral" aria-hidden="true">4</span>
+            <h3>Gestos, nada a mais</h3>
+            <p>Limpar, tratar, hidratar e proteger. Cada produto tem um papel na rotina, e nenhum repete o outro.</p>
+          </li>
+          <li>
+            <svg class="essence__texture" viewBox="0 0 96 40" aria-hidden="true">
+              <path d="M2 10C18 2 30 18 48 10S78 2 94 10" />
+              <path d="M2 20C18 12 30 28 48 20S78 12 94 20" />
+              <path d="M2 30C18 22 30 38 48 30S78 22 94 30" />
+            </svg>
+            <h3>Texturas para todo dia</h3>
+            <p>Gel suave, sérum leve, creme macio e protetor de toque seco: pensados para o uso diário, sem pesar.</p>
+          </li>
+          <li>
+            <span class="essence__swatches" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+            <h3>Uma paleta que acalma</h3>
+            <p>Vidro fosco, metal champanhe e tons de marfim, areia e rosé, nas embalagens e em cada página da marca.</p>
+          </li>
+        </ol>
+
+        <p class="essence__narrative">
+          A natureza inspira. <span aria-hidden="true">·</span> A ciência transforma. <span aria-hidden="true">·</span> O equilíbrio revela.
+        </p>
       </section>
 
       <section id="rotina" class="routine" data-view="">
@@ -483,7 +491,7 @@
                   <path pathLength="1" d="M16 318H384" />
                 </g>
               </svg>
-              <img class="routine__photo" data-routine-image src="./assets/gel-CZTeTyTD.webp" alt="" loading="lazy" decoding="async" width="560" height="800" hidden />
+              <img class="routine__photo" data-routine-image src="./assets/gel-CFzKpr3y.webp" alt="" loading="lazy" decoding="async" width="560" height="800" hidden />
             </div>
 
             <p class="sr-only" role="status" data-routine-status></p>
@@ -563,6 +571,6 @@
         <p class="footer__signature">A ciência do equilíbrio.</p>
       </div>
     </footer>
-
+
   </body>
 </html>
