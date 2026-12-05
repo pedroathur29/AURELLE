@@ -6,9 +6,13 @@ import { initNav } from "./nav";
 import { initProducts } from "./products";
 import { initNewsletter } from "./newsletter";
 import { initRoutine } from "./routine";
+import { initCollection } from "./collection";
+import { initEssence } from "./essence";
 
 initNav();
 initProducts();
+initCollection();
+initEssence();
 initRoutine();
 initNewsletter();
 initHeaderScroll();

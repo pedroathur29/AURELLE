@@ -33,7 +33,7 @@ export function initRoutine() {
     find("name").textContent = name;
     find("need").textContent = need.toLowerCase();
     // The collection's photograph, so the recommendation shows the package.
-    const source = card.querySelector<HTMLImageElement>(".product__art img")!;
+    const source = card.querySelector<HTMLImageElement>(".product__cutout")!;
     photo.src = source.currentSrc || source.src;
     photo.alt = source.alt;
     photo.hidden = false;
@@ -68,6 +68,8 @@ export function initRoutine() {
     if (!card) return;
     event.preventDefault();
     const shown = card;
+    // A filter may be hiding the card: show the whole collection first.
+    if (shown.hidden) document.querySelector<HTMLButtonElement>('[data-filter=""]')?.click();
     const toggle = shown.querySelector<HTMLButtonElement>("[data-product-toggle]")!;
     toggle.setAttribute("aria-expanded", "true");
     document
