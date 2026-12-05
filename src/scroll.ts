@@ -1,10 +1,6 @@
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import gsap from "gsap";
 import type { OrbScene } from "./orb/scene";
 import { createGrounds } from "./grounds";
 import { passage, stationAt, wordsAt, smooth, travel } from "./storyTimeline";
-
-gsap.registerPlugin(ScrollTrigger);
 
 const REDUCED_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -16,7 +12,6 @@ export function useStaticStory(stage: HTMLElement) {
   document
     .querySelectorAll<HTMLElement>("[data-rail], .hero__content, .act__copy > *, .finale__title, .shelf__label, .finale__cta, [data-finale]")
     .forEach((el) => el.removeAttribute("style"));
-  ScrollTrigger.refresh();
 }
 
 const isStatic = () => document.documentElement.classList.contains("is-static");
@@ -208,9 +203,7 @@ export function initScrollytelling(stage: HTMLElement) {
 
 export function initHeaderScroll() {
   const header = document.querySelector<HTMLElement>("[data-header]")!;
-  ScrollTrigger.create({
-    start: 40,
-    end: 99999,
-    onUpdate: (self) => header.classList.toggle("is-scrolled", self.scroll() > 40),
-  });
+  const update = () => header.classList.toggle("is-scrolled", window.scrollY > 40);
+  window.addEventListener("scroll", update, { passive: true });
+  update();
 }

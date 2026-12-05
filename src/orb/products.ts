@@ -236,6 +236,11 @@ function prepare(root: THREE.Object3D, height: number, anisotropy: number): Prod
   };
 }
 
+/** Downloads the package file ahead of time, without parsing or drawing it. */
+export function prefetchProducts() {
+  void fetch(modelsUrl).catch(() => {});
+}
+
 /** Starts loading at once; models fill in, in story order, when ready. */
 export function createProducts(onError: () => void, anisotropy = 1) {
   const models: ProductModel[] = [];

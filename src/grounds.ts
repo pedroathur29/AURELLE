@@ -8,72 +8,19 @@
  *   Marca     dusk rises: the symbol on its own
  *   Rotina    day rises onto the surface the four share
  *
- * Textures are drawn once, small, from SVG lighting filters (no image files,
- * nothing per frame). Each ground grows over the last through a moving clip
+ * The textures (water, cream, paper grain) were rendered once from SVG
+ * lighting filters and saved, so no visit pays to compute them again. Each ground grows over the last through a moving clip
  * shape, and everything is a pure function of the scroll position.
  */
+import waterUrl from "./assets/textures/water.webp?url";
+import creamUrl from "./assets/textures/cream.webp?url";
+import grainUrl from "./assets/textures/grain.webp?url";
+import { whenNeeded } from "./idle";
 import { measureStage } from "./storyStage";
 import { passage, smooth, travel } from "./storyTimeline";
 
+const TEXTURES = { water: waterUrl, cream: creamUrl, grain: grainUrl };
 const REDUCED_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-const svg = (w: number, h: number, body: string) =>
-  "data:image/svg+xml;charset=utf-8," +
-  encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${body}</svg>`);
-
-const TEXTURES = {
-  // Glossy liquid: long, low ripples catching a light from the side.
-  water: svg(
-    960,
-    480,
-    `<filter id="f" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
-      <feTurbulence type="fractalNoise" baseFrequency="0.0035 0.028" numOctaves="3" seed="7" result="n"/>
-      <feSpecularLighting in="n" surfaceScale="5" specularConstant="1.15" specularExponent="22" lighting-color="#ffffff" result="s"><feDistantLight azimuth="265" elevation="32"/></feSpecularLighting>
-      <feComposite in="s" in2="SourceGraphic" operator="arithmetic" k1="0" k2="0.75" k3="1" k4="0"/>
-    </filter>
-    <rect width="100%" height="100%" fill="#b9cfb4" filter="url(#f)"/>`,
-  ),
-  // Cream: a soft, folded relief lit from the upper left.
-  cream: svg(
-    900,
-    900,
-    `<filter id="f" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
-      <feTurbulence type="fractalNoise" baseFrequency="0.0042 0.0065" numOctaves="3" seed="11" result="n"/>
-      <feDisplacementMap in="n" in2="n" scale="120" xChannelSelector="R" yChannelSelector="G" result="w"/>
-      <feGaussianBlur in="w" stdDeviation="1.4" result="b"/>
-      <feDiffuseLighting in="b" surfaceScale="16" diffuseConstant="1.12" lighting-color="#ffffff" result="d"><feDistantLight azimuth="225" elevation="48"/></feDiffuseLighting>
-      <feComposite in="d" in2="SourceGraphic" operator="arithmetic" k1="0.74" k2="0" k3="0.3" k4="0"/>
-    </filter>
-    <rect width="100%" height="100%" fill="#ecebdd" filter="url(#f)"/>`,
-  ),
-  // A fine paper grain laid over every ground, so none of them is flat.
-  grain: svg(
-    280,
-    280,
-    `<filter id="f" x="0" y="0" width="100%" height="100%">
-      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="3" stitchTiles="stitch"/>
-      <feColorMatrix values="0 0 0 0 0.24  0 0 0 0 0.18  0 0 0 0 0.13  0 0 0 0.14 0"/>
-    </filter>
-    <rect width="100%" height="100%" filter="url(#f)"/>`,
-  ),
-};
-
-/** Draws an SVG texture once into a bitmap, so the browser never re-runs its filter. */
-async function bake(url: string, w: number, h: number): Promise<string> {
-  const img = new Image();
-  img.src = url;
-  await img.decode();
-  try {
-    const canvas = document.createElement("canvas");
-    canvas.width = w;
-    canvas.height = h;
-    canvas.getContext("2d")!.drawImage(img, 0, 0);
-    const blob = await new Promise<Blob | null>((done) => canvas.toBlob(done, "image/webp", 0.92));
-    return blob ? URL.createObjectURL(blob) : url;
-  } catch {
-    return url;
-  }
-}
 
 export function createGrounds(stage: HTMLElement) {
   const root = stage.querySelector<HTMLElement>("[data-grounds]")!;
@@ -92,13 +39,10 @@ export function createGrounds(stage: HTMLElement) {
   const fps = pick("fps");
   const halo = pick("halo");
 
-  Promise.all([bake(TEXTURES.water, 960, 480), bake(TEXTURES.cream, 900, 900), bake(TEXTURES.grain, 280, 280)])
-    .then(([w, c, g]) => {
-      root.style.setProperty("--tx-water", `url("${w}")`);
-      root.style.setProperty("--tx-cream", `url("${c}")`);
-      root.style.setProperty("--tx-grain", `url("${g}")`);
-    })
-    .catch(() => {});
+  // Only the story shows them, so the first screen does not wait for them.
+  whenNeeded(() => {
+    for (const [name, url] of Object.entries(TEXTURES)) root.style.setProperty(`--tx-${name}`, `url("${url}")`);
+  });
 
   let width = 1;
   let height = 1;

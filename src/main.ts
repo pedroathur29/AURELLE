@@ -1,5 +1,4 @@
 import "./style.css";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { initScrollytelling, initHeaderScroll, useStaticStory } from "./scroll";
 import { initReveal } from "./reveal";
 import { initNav } from "./nav";
@@ -36,8 +35,8 @@ const showPhoto = () => {
 // Three.js is the heaviest dependency on this page: load it in its own chunk
 // after the first paint instead of blocking initial render.
 import("./orb/scene")
-  .then(({ createOrbScene }) => {
-    const orb = createOrbScene(canvas);
+  .then(async ({ createOrbScene }) => {
+    const orb = await createOrbScene(canvas);
     attachOrb(orb);
     canvas.addEventListener("webglcontextlost", () => {
       orb.destroy();
@@ -48,8 +47,5 @@ import("./orb/scene")
       orb.destroy();
       showPhoto();
     });
-    document.fonts?.ready.then(() => ScrollTrigger.refresh());
   })
   .catch(showPhoto);
-
-window.addEventListener("load", () => ScrollTrigger.refresh());

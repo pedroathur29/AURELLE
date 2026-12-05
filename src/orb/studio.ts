@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { breathe } from "../idle";
 
 /*
  * A packshot studio for the product reflections: a dim room in warm daylight tones with a
@@ -6,7 +7,7 @@ import * as THREE from "three";
  * a soft overhead panel. Cylinders pick these up as the long vertical
  * highlights of a product photograph; prefiltered once with PMREM.
  */
-export function studioEnvironment(renderer: THREE.WebGLRenderer) {
+export async function studioEnvironment(renderer: THREE.WebGLRenderer) {
   const scene = new THREE.Scene();
   const disposables: { dispose(): void }[] = [];
 
@@ -33,6 +34,10 @@ export function studioEnvironment(renderer: THREE.WebGLRenderer) {
   panel(6, 3, 2.4, 0xfffaf2, [-1, 4.2, -6], [0, 0, 0]); // behind and above: what flat lids reflect
   panel(0.5, 7, 3.6, 0xfff6ea, [-3.2, 0.4, 8], [0, 0, 0]); // a thin line of light down the front
 
+  await breathe();
+  // The room's shaders first, off the main thread; then the prefilter.
+  await renderer.compileAsync(scene, new THREE.PerspectiveCamera());
+  await breathe();
   const pmrem = new THREE.PMREMGenerator(renderer);
   const texture = pmrem.fromScene(scene, 0.02).texture;
   pmrem.dispose();

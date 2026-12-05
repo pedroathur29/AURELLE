@@ -2,7 +2,8 @@ import * as THREE from "three";
 import { buildSymbolGeometry, SYMBOL_RADIUS } from "./symbolGeometry";
 import { createPearlGlass } from "./pearlGlass";
 import { studioEnvironment } from "./studio";
-import { createProducts, type ProductModel } from "./products";
+import { createProducts, prefetchProducts, type ProductModel } from "./products";
+import { breathe, onFirstMove, whenNeeded } from "../idle";
 import { holdAt, passage, smooth, travel } from "../storyTimeline";
 import { measureStage, type Box, type StageBoxes } from "../storyStage";
 
@@ -107,7 +108,7 @@ function createShadow() {
 }
 
 /** Throws when WebGL is unavailable; the caller shows the photo instead. */
-export function createOrbScene(canvas: HTMLCanvasElement): OrbScene {
+export async function createOrbScene(canvas: HTMLCanvasElement): Promise<OrbScene> {
   const cores = navigator.hardwareConcurrency || 4;
   const memory = (navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 8;
   const lowPower = cores <= 4 || memory <= 4;
@@ -115,14 +116,26 @@ export function createOrbScene(canvas: HTMLCanvasElement): OrbScene {
   const handheld = window.matchMedia("(pointer: coarse)").matches && Math.min(screen.width, screen.height) < 820;
   const light = lowPower || handheld;
 
-  const renderer = new THREE.WebGLRenderer({
-    canvas,
-    antialias: !handheld,
+  // Opening the GL context is the single costliest step: it gets a turn of
+  // its own, apart from setting the renderer up on it.
+  const settings: WebGLContextAttributes = {
     alpha: true,
+    antialias: !handheld,
+    depth: true,
+    stencil: false,
+    premultipliedAlpha: true,
     powerPreference: lowPower ? "default" : "high-performance",
-  });
+  };
+  await breathe();
+  const context = canvas.getContext("webgl2", settings);
+  if (!context) throw new Error("WebGL unavailable");
+  await breathe();
+  const renderer = new THREE.WebGLRenderer({ canvas, context, ...settings });
   let pixelRatio = Math.min(window.devicePixelRatio || 1, lowPower ? 1.25 : handheld ? 1.5 : 1.75);
   renderer.setPixelRatio(pixelRatio);
+  // Asking for compile logs stalls until each shader is done: dev only.
+  renderer.debug.checkShaderErrors = import.meta.env.DEV;
+  await breathe();
   // Two passes: the symbol, then the products in front of it.
   renderer.autoClear = false;
 
@@ -132,6 +145,7 @@ export function createOrbScene(canvas: HTMLCanvasElement): OrbScene {
   const geometry = buildSymbolGeometry(light ? 150 : 240, light ? 10 : 18);
   const glass = createPearlGlass(geometry);
   scene.add(glass.group);
+  await breathe();
 
   const shadow = createShadow();
   scene.add(shadow.sprite);
@@ -139,8 +153,7 @@ export function createOrbScene(canvas: HTMLCanvasElement): OrbScene {
   // The packages have their own scene, lens and studio light, so the pearl
   // symbol's shading stays exactly as it was.
   const productScene = new THREE.Scene();
-  const environment = studioEnvironment(renderer);
-  productScene.environment = environment;
+  let environment: THREE.Texture | null = null;
   productScene.environmentIntensity = 0.85;
   // Key from the upper left as in the photographs, a cool-neutral rim behind.
   const key = new THREE.DirectionalLight(0xfff6ee, 1.15);
@@ -155,12 +168,48 @@ export function createOrbScene(canvas: HTMLCanvasElement): OrbScene {
   const lens = VIEW / 2 / Math.tan(THREE.MathUtils.degToRad(10));
   productCamera.position.set(0, lens * Math.sin(0.09), lens * Math.cos(0.09));
   productCamera.lookAt(0, 0, 0);
-  // If the models cannot load, the page falls back to the still story.
-  const products = createProducts(
-    () => canvas.dispatchEvent(new Event("productsfailed")),
-    renderer.capabilities.getMaxAnisotropy(),
-  );
-  products.ready.then(() => products.models.forEach((m) => productScene.add(m.pivot, m.reflection)));
+  let products: ReturnType<typeof createProducts> | null = null;
+  let staged = false;
+  let destroyed = false;
+
+  /*
+   * The packages are not in the first screen: their studio, files, shaders
+   * and textures are prepared after it, one step at a time, so no single step
+   * holds the page. Nothing is drawn until all of it is ready.
+   */
+  async function loadProducts() {
+    if (destroyed) return;
+    environment = await studioEnvironment(renderer);
+    productScene.environment = environment;
+    await breathe();
+    if (destroyed) return;
+    // If the models cannot load, the page falls back to the still story.
+    products = createProducts(
+      () => canvas.dispatchEvent(new Event("productsfailed")),
+      renderer.capabilities.getMaxAnisotropy(),
+    );
+    await products.ready;
+    for (const model of products.models) {
+      for (const part of [model.pivot, model.reflection]) {
+        await breathe();
+        if (destroyed) return;
+        part.traverse((o) => {
+          const map = ((o as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined)?.map;
+          if (map) renderer.initTexture(map);
+        });
+        // The tone curve is part of the shader that gets compiled.
+        renderer.toneMapping = THREE.NeutralToneMapping;
+        const compiled = renderer.compileAsync(part, productCamera, productScene);
+        renderer.toneMapping = THREE.NoToneMapping;
+        await compiled;
+      }
+    }
+    if (destroyed) return;
+    products.models.forEach((m) => productScene.add(m.pivot, m.reflection));
+    staged = true;
+    // Models can arrive after the only frame of a still page.
+    render();
+  }
   let boxes: StageBoxes | null = null;
 
   const target = { hero: 0, story: 0 };
@@ -256,6 +305,8 @@ export function createOrbScene(canvas: HTMLCanvasElement): OrbScene {
     renderer.render(scene, camera);
     renderer.clearDepth();
     placeProducts(h, p);
+    // Nothing of theirs on screen (the hero, the symbol's pause): no pass.
+    if (!staged || !products?.models.some((m) => m.pivot.visible)) return;
     // Products only: a filmic curve keeps the highlights on glass, metal and
     // white plastic from clipping; the symbol keeps its own tuned shading.
     renderer.toneMapping = THREE.NeutralToneMapping;
@@ -319,7 +370,7 @@ export function createOrbScene(canvas: HTMLCanvasElement): OrbScene {
    */
   function trip(i: number, axis: "x" | "y") {
     const [leaving, coming] = [i, i + 1].map((n) => {
-      const model = products.models[n];
+      const model = products!.models[n];
       const look = POSES[n];
       const pose = fit(model, boxes!.slots[n], look.lean, look.nod);
       const c = Math.cos(look.lean);
@@ -343,7 +394,7 @@ export function createOrbScene(canvas: HTMLCanvasElement): OrbScene {
    */
   function placeProducts(h: number, p: number) {
     // Nothing to place until the models have arrived.
-    if (products.models.length < 4 || !boxes || boxes.slots.length < 4 || boxes.lineup.length < 4) return;
+    if (!staged || !products || products.models.length < 4 || !boxes || boxes.slots.length < 4 || boxes.lineup.length < 4) return;
     const float = REDUCED_MOTION ? 0 : 1;
     const t = [travel(0, p), travel(1, p), travel(2, p)];
     const trips = [trip(0, "x"), trip(1, "y"), trip(2, "x")];
@@ -444,7 +495,9 @@ export function createOrbScene(canvas: HTMLCanvasElement): OrbScene {
       model.setGesture(gather > 0 ? (REDUCED_MOTION ? 0 : Math.sin(call * Math.PI) * 0.8) : hold.gesture);
 
       if (i === 3 && cast && showCast) {
-        const w = pose.size * (cast.offsetWidth / (cast.offsetHeight || 1) || 0.41);
+        // The photograph's own proportions: no layout read per frame.
+        const img = cast as HTMLImageElement;
+        const w = pose.size * (img.naturalWidth / (img.naturalHeight || 1) || 0.41);
         const sun = 0.7 + 0.6 * hold.t;
         cast.style.height = pose.size.toFixed(1) + "px";
         cast.style.transform =
@@ -505,15 +558,23 @@ export function createOrbScene(canvas: HTMLCanvasElement): OrbScene {
     rafId = 0;
   }
 
+  // Compile the symbol's shaders off the main thread before the first frame.
+  await renderer.compileAsync(scene, camera);
+
   const resizeObserver = new ResizeObserver(resize);
   resizeObserver.observe(canvas.parentElement!);
   // The slots move with the panel and with late fonts.
   const panel = document.querySelector(".story__sticky");
   if (panel) resizeObserver.observe(panel);
   document.fonts?.ready.then(() => resize());
-  // Models can arrive after the only frame of a still page.
-  products.ready.then(() => render());
   resize();
+  // Reduced motion keeps the still story, which uses the photographs.
+  // The files come down while the page is quiet; building them waits for the
+  // visitor to move, since nothing of theirs shows before that.
+  if (!REDUCED_MOTION) {
+    whenNeeded(prefetchProducts);
+    onFirstMove(() => void loadProducts());
+  }
 
   const io = new IntersectionObserver((entries) => {
     visible = entries[0]?.isIntersecting ?? true;
@@ -535,6 +596,7 @@ export function createOrbScene(canvas: HTMLCanvasElement): OrbScene {
       target.story = THREE.MathUtils.clamp(story, 0, 1);
     },
     destroy() {
+      destroyed = true;
       stop();
       resizeObserver.disconnect();
       io.disconnect();
@@ -543,8 +605,8 @@ export function createOrbScene(canvas: HTMLCanvasElement): OrbScene {
       glass.dispose();
       shadow.material.map?.dispose();
       shadow.material.dispose();
-      products.dispose();
-      environment.dispose();
+      products?.dispose();
+      environment?.dispose();
       renderer.dispose();
     },
   };

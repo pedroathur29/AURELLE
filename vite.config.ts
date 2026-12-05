@@ -14,9 +14,39 @@ const collection = (): Plugin => ({
   },
 });
 
+/*
+ * First paint: the one stylesheet goes inside the page (no request that
+ * blocks rendering), and the three fonts of the first screen are fetched at
+ * once instead of after the styles ask for them.
+ */
+const firstPaint = (): Plugin => ({
+  name: "aurelle-first-paint",
+  apply: "build",
+  enforce: "post",
+  generateBundle(_, bundle) {
+    const page = bundle["index.html"];
+    if (!page || page.type !== "asset") return;
+    let html = String(page.source);
+    for (const [file, asset] of Object.entries(bundle)) {
+      if (!file.endsWith(".css") || asset.type !== "asset") continue;
+      const link = new RegExp(`<link[^>]+href="\\./${file}"[^>]*>`);
+      if (!link.test(html)) continue;
+      // url()s were relative to assets/; the page sits one level above.
+      const css = String(asset.source).replace(/url\((["']?)\.\//g, "url($1./assets/");
+      html = html.replace(link, () => `<style>${css}</style>`);
+      delete bundle[file];
+    }
+    const fonts = Object.keys(bundle).filter((f) =>
+      /(playfair-display-latin-(600-normal|500-italic)|montserrat-latin-400-normal)-[\w-]+\.woff2$/.test(f),
+    );
+    const preloads = fonts.map((f) => `<link rel="preload" href="./${f}" as="font" type="font/woff2" crossorigin />`);
+    page.source = html.replace("</title>", `</title>\n    ${preloads.join("\n    ")}`);
+  },
+});
+
 export default defineConfig({
   base: "./",
-  plugins: [collection()],
+  plugins: [collection(), firstPaint()],
   server: {
     port: 5180,
     strictPort: true,
