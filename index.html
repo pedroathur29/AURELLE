@@ -22,18 +22,17 @@
     <meta name="twitter:card" content="summary_large_image" />
 
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <script type="module" crossorigin src="./assets/index-D4ke4NzR.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-D8Fi5avy.css">
+    <script type="module" crossorigin src="./assets/index-CPFQovFC.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-CUtYk_Ck.css">
   </head>
   <body>
     <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
 
     <div id="orb-stage" class="orb-stage" aria-hidden="true">
-      <!-- One ground per gesture, each its own scene: water seen at eye
-           level, a dark bench under a raking light, a field of cream seen
-           from above, hard sunlight; then the plinths of the close. Textures
-           are rendered once by grounds.ts; passages wipe one ground over the
-           last, in the direction the packages travel. -->
+      <!-- One continuous journey, a ground per station. Each grows out of the
+           one before with a movement of its own (water rises, a drop opens the
+           dark bench, cream advances, sunlight sweeps in, dusk falls, day
+           opens). grounds.ts drives them from the scroll. -->
       <div class="grounds" data-grounds>
         <div class="ground ground--limpar" data-ground>
           <div class="ground__inner">
@@ -41,49 +40,38 @@
             <svg class="ripples" data-ripples viewBox="0 0 200 200" preserveAspectRatio="none">
               <circle cx="100" cy="100" r="99" /><circle cx="100" cy="100" r="99" /><circle cx="100" cy="100" r="99" />
             </svg>
-            <i class="ground__frame"></i>
-            <span class="ground__index">01 / 04</span>
           </div>
         </div>
         <div class="ground ground--tratar" data-ground>
           <div class="ground__inner">
-            <i class="bench"></i>
-            <i class="focus" data-focus><i class="focus__cross"></i></i>
-            <i class="ground__frame"></i>
-            <span class="ground__index">02 / 04</span>
+            <i class="beam" data-beam></i>
+            <i class="bench" data-bench></i>
           </div>
         </div>
         <div class="ground ground--hidratar" data-ground>
           <div class="ground__inner">
             <i class="cream" data-cream></i>
-            <i class="ground__frame"></i>
-            <span class="ground__index">03 / 04</span>
           </div>
         </div>
         <div class="ground ground--proteger" data-ground>
           <div class="ground__inner">
             <i class="sunlight" data-sunlight></i>
-            <span class="fps"><small>FPS</small>50</span>
-            <i class="ground__frame"></i>
-            <span class="ground__index">04 / 04</span>
+            <span class="fps" data-fps><small>FPS</small>50</span>
+            <img class="cast" data-cast src="./assets/protetor-CvCfRNaT.webp" alt="" decoding="async" />
+          </div>
+        </div>
+        <div class="ground ground--marca" data-ground>
+          <div class="ground__inner">
+            <i class="halo" data-halo></i>
           </div>
         </div>
         <div class="ground ground--rotina" data-ground>
           <div class="ground__inner">
-            <i class="ground__frame"></i>
+            <i class="floor"></i>
           </div>
         </div>
-      </div>
-      <!-- Inside the symbol, while it travels the story as a lens: a close
-           look at each package, cut from its own photograph. scene.ts keeps
-           it centred in the ring. -->
-      <div class="lens" data-lens>
-        <div class="lens__window" data-lens-window>
-          <img src="./assets/gel-CZTeTyTD.webp" alt="" decoding="async" style="--x: 0.5; --y: 0.33; --z: 2.5" />
-          <img src="./assets/serum-B3IDDlvV.webp" alt="" decoding="async" style="--x: 0.5; --y: 0.37; --z: 2.4" />
-          <img src="./assets/hidratante-DpxLdKqd.webp" alt="" decoding="async" style="--x: 0.5; --y: 0.53; --z: 2.6" />
-          <img src="./assets/protetor-CjgGvFw8.webp" alt="" decoding="async" style="--x: 0.5; --y: 0.83; --z: 2.6" />
-        </div>
+        <!-- The drop that carries the water scene into the serum's. -->
+        <i class="drop" data-drop></i>
       </div>
       <canvas id="orb-canvas"></canvas>
     </div>
@@ -140,14 +128,20 @@
 
       <section id="story" class="story" aria-label="A jornada AURELLE">
         <div class="story__sticky">
-          <!-- One act per gesture, each composed its own way. The empty slot is
+          <!-- Where the reader is in the four gestures; each name goes there. -->
+          <nav class="rail" data-rail aria-label="Gestos da rotina">
+            <i class="rail__fill" data-rail-fill aria-hidden="true"></i>
+            <button type="button" data-station="0">Limpar</button>
+            <button type="button" data-station="1">Tratar</button>
+            <button type="button" data-station="2">Hidratar</button>
+            <button type="button" data-station="3">Proteger</button>
+          </nav>
+          <!-- One act per station, each composed its own way. The empty slot is
                where the 3D package stands; its photograph is for the still
                version (reduced motion, no WebGL). -->
           <div class="act act--limpar" data-act="0">
             <div class="act__slot" data-slot aria-hidden="true"><img src="./assets/gel-CFzKpr3y.webp" alt="" loading="lazy" decoding="async" /></div>
-            <i class="act__lens" data-lens-slot aria-hidden="true"></i>
-            <p class="act__note" data-note aria-hidden="true">Válvula pump champanhe</p>
-            <svg class="act__leader" data-leader aria-hidden="true"><line pathLength="1" /><circle r="2.5" /></svg>
+            <p class="sr-only">Frasco de vidro transparente com válvula pump champanhe.</p>
             <div class="act__copy">
               <h2 class="act__gesture">Limpar</h2>
               <p class="act__line">A natureza inspira.</p>
@@ -156,9 +150,7 @@
           </div>
           <div class="act act--tratar" data-act="1">
             <div class="act__slot" data-slot aria-hidden="true"><img src="./assets/serum-CsTzydb-.webp" alt="" loading="lazy" decoding="async" /></div>
-            <i class="act__lens" data-lens-slot aria-hidden="true"></i>
-            <p class="act__note" data-note aria-hidden="true">Conta-gotas</p>
-            <svg class="act__leader" data-leader aria-hidden="true"><line pathLength="1" /><circle r="2.5" /></svg>
+            <p class="sr-only">Frasco de vidro fosco com conta-gotas.</p>
             <div class="act__copy">
               <h2 class="act__gesture">Tratar</h2>
               <p class="act__line">A ciência transforma.</p>
@@ -167,68 +159,35 @@
           </div>
           <div class="act act--hidratar" data-act="2">
             <div class="act__slot" data-slot aria-hidden="true"><img src="./assets/hidratante-DjhdO2i4.webp" alt="" loading="lazy" decoding="async" /></div>
-            <i class="act__lens" data-lens-slot aria-hidden="true"></i>
-            <p class="act__note" data-note aria-hidden="true">Tampa metálica champanhe</p>
-            <svg class="act__leader" data-leader aria-hidden="true"><line pathLength="1" /><circle r="2.5" /></svg>
+            <p class="sr-only">Pote baixo e fosco com tampa metálica champanhe.</p>
             <div class="act__copy">
               <h2 class="act__gesture">Hidratar</h2>
-              <p class="act__line">O equilíbrio revela.</p>
+              <p class="act__line">Textura macia, pele confortável.</p>
               <p class="act__name">Hidratante Facial</p>
             </div>
           </div>
           <div class="act act--proteger" data-act="3">
             <div class="act__slot" data-slot aria-hidden="true"><img src="./assets/protetor-CvCfRNaT.webp" alt="" loading="lazy" decoding="async" /></div>
-            <i class="act__lens" data-lens-slot aria-hidden="true"></i>
-            <p class="act__note" data-note aria-hidden="true">Tampa champanhe</p>
-            <svg class="act__leader" data-leader aria-hidden="true"><line pathLength="1" /><circle r="2.5" /></svg>
+            <p class="sr-only">Bisnaga creme com tampa champanhe.</p>
             <div class="act__copy">
               <h2 class="act__gesture">Proteger</h2>
               <p class="act__line">Toque seco fecha a rotina.</p>
               <p class="act__name">Protetor Solar FPS 50</p>
             </div>
           </div>
-          <!-- The close: the four stand together, and each leads to its card. -->
+          <!-- A pause for the brand: the symbol on its own, nothing in it,
+               behind it or across it. -->
+          <div class="act act--marca" data-act="4">
+            <div class="act__symbol" data-symbol-slot aria-hidden="true"><img src="./assets/symbol-BgMFtAGQ.webp" alt="" loading="lazy" decoding="async" /></div>
+            <p class="sr-only">O símbolo da AURELLE: uma fita em anel, sozinha.</p>
+            <div class="act__copy">
+              <h2 class="act__gesture">O equilíbrio revela.</h2>
+              <p class="act__line">Botânica e ciência, entrelaçadas.</p>
+            </div>
+          </div>
+          <!-- The close: the four together on one surface, each a way to its card. -->
           <div class="finale" data-finale>
-            <span class="finale__mark" data-mark aria-hidden="true"></span>
             <h2 class="finale__title">Quatro gestos, uma rotina.</h2>
-            <ul class="shelf">
-              <li>
-                <a class="shelf__item" href="#produto-gel" data-product-link>
-                  <span class="shelf__slot" data-lineup aria-hidden="true"><img src="./assets/gel-CFzKpr3y.webp" alt="" loading="lazy" decoding="async" /></span>
-                  <span class="shelf__plinth">
-                    <span class="shelf__index" aria-hidden="true">01</span>
-                    <span class="shelf__label">Limpar<span class="sr-only">: ver Gel de Limpeza Facial na coleção</span></span>
-                  </span>
-                </a>
-              </li>
-              <li>
-                <a class="shelf__item" href="#produto-serum" data-product-link>
-                  <span class="shelf__slot" data-lineup aria-hidden="true"><img src="./assets/serum-CsTzydb-.webp" alt="" loading="lazy" decoding="async" /></span>
-                  <span class="shelf__plinth">
-                    <span class="shelf__index" aria-hidden="true">02</span>
-                    <span class="shelf__label">Tratar<span class="sr-only">: ver Sérum Facial na coleção</span></span>
-                  </span>
-                </a>
-              </li>
-              <li>
-                <a class="shelf__item" href="#produto-hidratante" data-product-link>
-                  <span class="shelf__slot" data-lineup aria-hidden="true"><img src="./assets/hidratante-DjhdO2i4.webp" alt="" loading="lazy" decoding="async" /></span>
-                  <span class="shelf__plinth">
-                    <span class="shelf__index" aria-hidden="true">03</span>
-                    <span class="shelf__label">Hidratar<span class="sr-only">: ver Hidratante Facial na coleção</span></span>
-                  </span>
-                </a>
-              </li>
-              <li>
-                <a class="shelf__item" href="#produto-protetor" data-product-link>
-                  <span class="shelf__slot" data-lineup aria-hidden="true"><img src="./assets/protetor-CvCfRNaT.webp" alt="" loading="lazy" decoding="async" /></span>
-                  <span class="shelf__plinth">
-                    <span class="shelf__index" aria-hidden="true">04</span>
-                    <span class="shelf__label">Proteger<span class="sr-only">: ver Protetor Solar FPS 50 na coleção</span></span>
-                  </span>
-                </a>
-              </li>
-            </ul>
             <a class="journey-cta finale__cta" href="#colecao">
               <span class="journey-cta__seal" aria-hidden="true">
                 <svg viewBox="0 0 48 48">
@@ -241,6 +200,32 @@
                 <small>Os quatro produtos</small>
               </span>
             </a>
+            <ul class="shelf">
+              <li>
+                <a class="shelf__item" href="#produto-gel" data-product-link>
+                  <span class="shelf__slot" data-lineup aria-hidden="true"><img src="./assets/gel-CFzKpr3y.webp" alt="" loading="lazy" decoding="async" /></span>
+                  <span class="shelf__label"><span class="shelf__index" aria-hidden="true">1</span>Limpar<span class="sr-only">: ver Gel de Limpeza Facial na coleção</span></span>
+                </a>
+              </li>
+              <li>
+                <a class="shelf__item" href="#produto-serum" data-product-link>
+                  <span class="shelf__slot" data-lineup aria-hidden="true"><img src="./assets/serum-CsTzydb-.webp" alt="" loading="lazy" decoding="async" /></span>
+                  <span class="shelf__label"><span class="shelf__index" aria-hidden="true">2</span>Tratar<span class="sr-only">: ver Sérum Facial na coleção</span></span>
+                </a>
+              </li>
+              <li>
+                <a class="shelf__item" href="#produto-hidratante" data-product-link>
+                  <span class="shelf__slot" data-lineup aria-hidden="true"><img src="./assets/hidratante-DjhdO2i4.webp" alt="" loading="lazy" decoding="async" /></span>
+                  <span class="shelf__label"><span class="shelf__index" aria-hidden="true">3</span>Hidratar<span class="sr-only">: ver Hidratante Facial na coleção</span></span>
+                </a>
+              </li>
+              <li>
+                <a class="shelf__item" href="#produto-protetor" data-product-link>
+                  <span class="shelf__slot" data-lineup aria-hidden="true"><img src="./assets/protetor-CvCfRNaT.webp" alt="" loading="lazy" decoding="async" /></span>
+                  <span class="shelf__label"><span class="shelf__index" aria-hidden="true">4</span>Proteger<span class="sr-only">: ver Protetor Solar FPS 50 na coleção</span></span>
+                </a>
+              </li>
+            </ul>
           </div>
         </div>
       </section>
