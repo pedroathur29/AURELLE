@@ -171,9 +171,6 @@ p {
   opacity: 0;
   transition: opacity 0.5s ease;
   pointer-events: none;
-  background:
-    radial-gradient(ellipse 70% 55% at 68% 64%, rgba(217, 183, 181, 0.16), transparent 60%),
-    linear-gradient(to bottom, transparent 55%, rgba(220, 203, 184, 0.4) 100%);
 }
 .orb-stage.is-visible {
   opacity: 1;
@@ -246,6 +243,17 @@ p {
   box-shadow: 0 1px 0 rgba(var(--espresso-rgb), 0.08);
 }
 
+.site-header {
+  transition: color var(--dur-m) ease;
+}
+.header-dark .site-header {
+  color: var(--ivory);
+}
+.header-dark .site-header.is-scrolled .site-header__inner {
+  background: rgba(21, 38, 27, 0.72);
+  box-shadow: 0 1px 0 rgba(236, 235, 221, 0.1);
+}
+
 .site-header__mark {
   font-family: var(--font-display);
   font-size: 1.15rem;
@@ -303,6 +311,7 @@ p {
   flex-direction: column;
   gap: 1.25rem;
   padding: 1.5rem var(--edge) 2rem;
+  color: var(--ink);
   font-family: var(--font-display);
   font-size: 1.4rem;
 }
@@ -338,7 +347,7 @@ p {
     min-height: 44px;
   }
   .site-header {
-    transition: transform var(--dur-m) var(--ease-out-expo), padding var(--dur-m) ease;
+    transition: transform var(--dur-m) var(--ease-out-expo), padding var(--dur-m) ease, color var(--dur-m) ease;
   }
   .site-header.is-scrolled {
     padding-block: 0;
@@ -560,14 +569,15 @@ p {
 /* ---------- scrollytelling ---------- */
 
 /*
- * Four gestures, one at a time, each composed its own way, then the close.
- * Every act is a pair of boxes: an empty slot for the 3D package (scene.ts
- * fits it inside) and the words, which never share space with it.
+ * One continuous journey: four gestures, each composed its own way, a pause
+ * where the symbol stands alone, then the close. Every act is a pair of
+ * boxes: an empty slot for the 3D package (scene.ts fits it inside) and the
+ * words, which never share space with it.
  */
 .story {
   position: relative;
   z-index: 2;
-  height: 580vh;
+  height: 760vh;
 }
 
 .story__sticky {
@@ -585,11 +595,13 @@ p {
   pointer-events: none;
 }
 .act__slot,
+.act__symbol,
 .act__copy {
   position: absolute;
 }
 /* The photographs are only for the still version. */
 .act__slot img,
+.act__symbol img,
 .shelf__slot img {
   display: none;
 }
@@ -598,7 +610,7 @@ p {
    scroll position: no CSS transition here, or the text would lag behind. */
 .act__copy > *,
 .finale__title,
-.shelf__plinth,
+.shelf__label,
 .finale__cta {
   opacity: 0;
 }
@@ -606,25 +618,11 @@ p {
   font-family: var(--font-display);
   font-style: italic;
   font-weight: 500;
-  font-size: clamp(3.5rem, min(11vw, 17vh), 10rem);
-  line-height: 1.04;
-  letter-spacing: -0.02em;
-  color: var(--ink);
-}
-/* The two gestures of method speak in the laboratory's voice: the sans,
-   upright and measured, where the botanical gestures keep the italic. */
-.act--tratar .act__gesture,
-.act--proteger .act__gesture {
-  font-family: var(--font-body);
-  font-style: normal;
-  font-weight: 500;
-  font-size: clamp(2.6rem, min(7.4vw, 12vh), 7rem);
-  line-height: 1;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  line-height: 1.02;
+  letter-spacing: -0.025em;
 }
 .act__line {
-  margin-top: 0.5rem;
+  margin-top: 0.75rem;
   font-family: var(--font-display);
   font-size: clamp(1.25rem, 2vw, 1.9rem);
   line-height: 1.35;
@@ -633,211 +631,227 @@ p {
 .act__name {
   margin-top: 0.9rem;
   font-size: 0.75rem;
+  font-weight: 500;
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--taupe-ink);
 }
 
-/* Tratar is the one dark scene: ivory words on the bench. */
-.act--tratar,
-.act--tratar .act__gesture {
+/* Where the reader is in the routine. */
+.rail {
+  position: absolute;
+  z-index: 3;
+  top: clamp(5rem, 10.5vh, 6.25rem);
+  left: 50%;
+  translate: -50% 0;
+  width: min(32rem, 100% - 2 * var(--edge));
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  color: var(--ink);
+  opacity: 0;
+  visibility: hidden;
+}
+.rail::before,
+.rail__fill {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: color-mix(in srgb, currentColor 22%, transparent);
+}
+.rail__fill {
+  background: var(--ochre);
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+}
+.rail button {
+  min-height: 2.5rem;
+  padding: 0.35rem 0 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: 500 0.68rem/1 var(--font-body);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.rail button[aria-current] {
+  font-weight: 700;
+}
+.story__sticky[data-tone="dark"] .rail {
   color: var(--ivory);
 }
+.story__sticky[data-tone="dark"] .rail__fill {
+  background: var(--ochre-light);
+}
+
+/* 1. Water, eye level: the word large in the air, the bottle standing in the
+   water line. */
+.act--limpar .act__slot {
+  left: 54%;
+  width: 36%;
+  top: 15%;
+  height: 66%;
+}
+.act--limpar .act__copy {
+  left: var(--edge);
+  top: 29%;
+  width: 46%;
+}
+.act--limpar .act__gesture {
+  font-size: clamp(4rem, min(15vw, 25vh), 15rem);
+}
+
+/* 2. The bench, in the dark: the serum close, the word set on its side up the
+   left edge, the line low on the right. */
+.act--tratar {
+  color: var(--ivory);
+}
+.act--tratar .act__slot {
+  left: 29%;
+  width: 34%;
+  top: 17%;
+  height: 80%;
+}
+.act--tratar .act__copy {
+  inset: 0;
+}
+.act--tratar .act__copy > * {
+  position: absolute;
+}
+.act--tratar .act__gesture {
+  left: var(--edge);
+  top: 20%;
+  writing-mode: vertical-rl;
+  rotate: 180deg;
+  font-family: var(--font-body);
+  font-style: normal;
+  font-weight: 500;
+  font-size: min(14.5vh, 9vw);
+  line-height: 1;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.act--tratar .act__line {
+  right: var(--edge);
+  bottom: 22%;
+  max-width: 26%;
+  font-size: clamp(1.5rem, 2.8vw, 2.75rem);
+  line-height: 1.2;
+  text-align: right;
+}
 .act--tratar .act__name {
-  color: color-mix(in srgb, var(--ivory) 72%, var(--taupe));
+  right: var(--edge);
+  bottom: 15%;
+  color: color-mix(in srgb, var(--ivory) 70%, var(--sage));
+}
+
+/* 3. Cream, from above: the word across the top, the jar sunk in the field. */
+.act--hidratar .act__slot {
+  left: 22%;
+  width: 56%;
+  top: 35%;
+  height: 59%;
+}
+.act--hidratar .act__copy {
+  inset: 0;
+}
+.act--hidratar .act__copy > * {
+  position: absolute;
+}
+.act--hidratar .act__gesture {
+  left: 0;
+  right: 0;
+  top: 16%;
+  font-size: min(16vw, 22vh);
+  text-align: center;
+}
+.act--hidratar .act__line {
+  left: var(--edge);
+  bottom: 14%;
+  max-width: 17%;
+}
+.act--hidratar .act__name {
+  right: var(--edge);
+  bottom: 14%;
+}
+
+/* 4. Sunlight: the tube across the edge of the light with its shadow on the
+   wall, the factor it carries in ochre, the word along the foot. */
+.act--proteger .act__slot {
+  left: 55%;
+  width: 32%;
+  top: 17%;
+  height: 78%;
+}
+.act--proteger .act__copy {
+  left: var(--edge);
+  bottom: 11%;
+  width: 50%;
+}
+.act--proteger .act__gesture {
+  font-family: var(--font-body);
+  font-style: normal;
+  font-weight: 500;
+  font-size: min(8.2vw, 15vh);
+  line-height: 1;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 .act--proteger .act__name {
   color: var(--espresso);
 }
 
-/* Callouts: a packaging fact from the collection's own data, its line drawn
-   to the part it names (scene.ts places the line). */
-.act__note {
-  position: absolute;
-  max-width: 12rem;
-  font-size: 0.7rem;
-  font-weight: 500;
-  line-height: 1.45;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  opacity: 0;
+/* The pause: the symbol, alone, with room all round it. */
+.act--marca {
+  color: var(--ivory);
 }
-.act__leader {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-  pointer-events: none;
+.act__symbol {
+  --side: min(58vh, 70vw);
+  left: calc(50% - var(--side) / 2);
+  top: 13%;
+  width: var(--side);
+  height: var(--side);
 }
-.act__leader line {
-  stroke: currentColor;
-  stroke-width: 1;
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-}
-.act__leader circle {
-  fill: currentColor;
-  opacity: 0;
-}
-
-/* 1. Water. Eye level: the bottle stands in the water line, the words in
-   the air above it, the lens floating on the surface. */
-.act--limpar .act__slot {
-  left: 56%;
-  width: 26%;
-  top: 9%;
-  height: 64%;
-}
-.act--limpar .act__copy {
-  left: var(--edge);
-  top: 17%;
-  width: 42%;
-}
-.act--limpar .act__note {
-  left: 43%;
-  top: 19%;
-}
-
-/* 2. The bench. The serum tipped under a raking light, held in focus marks;
-   the words set high and ranged right. */
-.act--tratar .act__slot {
-  left: 12%;
-  width: 34%;
-  top: 15%;
-  height: 74%;
-}
-.act--tratar .act__copy {
-  right: var(--edge);
-  top: 24%;
-  width: 40%;
-  text-align: right;
-}
-.act--tratar .act__note {
-  left: 50%;
-  top: 15%;
-}
-
-/* 3. Cream, from above: the word over the field, the jar sunk in it. */
-.act--hidratar .act__slot {
-  left: 31%;
-  width: 38%;
-  top: 31%;
-  height: 50%;
-}
-.act--hidratar .act__copy {
+.act--marca .act__copy {
   left: var(--edge);
   right: var(--edge);
-  top: 12%;
-  bottom: 4%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+  bottom: 8%;
   text-align: center;
 }
-.act--hidratar .act__line {
-  margin-top: auto;
+.act--marca .act__gesture {
+  font-size: min(6vw, 9vh);
+  line-height: 1.1;
 }
-.act--hidratar .act__name {
-  margin-top: 0.4rem;
-}
-.act--hidratar .act__note {
-  left: 73%;
-  top: 36%;
-}
-
-/* 4. Sunlight. The tube across the edge of the light, the factor it carries
-   set large on the wall behind, the words along the foot. */
-.act--proteger .act__slot {
-  left: 26%;
-  width: 38%;
-  top: 9%;
-  height: 64%;
-}
-.act--proteger .act__copy {
-  left: var(--edge);
-  right: var(--edge);
-  bottom: 7%;
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: end;
-  column-gap: 2rem;
-}
-.act--proteger .act__gesture {
-  grid-row: 1 / span 2;
-}
-.act--proteger .act__line,
-.act--proteger .act__name {
-  grid-column: 2;
-  justify-self: end;
-  text-align: right;
-}
-.act--proteger .act__name {
-  margin-bottom: 0.4rem;
-}
-.act--proteger .act__note {
-  left: var(--edge);
-  top: 44%;
+.act--marca .act__line {
+  margin-top: 0.5rem;
+  font-family: var(--font-body);
+  font-size: 0.8rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ochre-light);
 }
 
-/* The symbol's place in each act, as a lens beside the package: never on
-   the package, never on the words. Square; scene.ts fits the ring to it. */
-.act__lens {
-  position: absolute;
-  aspect-ratio: 1;
-  width: min(28vh, 17vw);
-}
-.act--limpar .act__lens {
-  left: calc(var(--edge) + 2vw);
-  top: 66%;
-  width: min(22vh, 15vw);
-}
-.act--tratar .act__lens {
-  right: var(--edge);
-  top: 60%;
-}
-.act--hidratar .act__lens {
-  left: 9%;
-  top: 42%;
-}
-.act--proteger .act__lens {
-  right: var(--edge);
-  top: 50%;
-  width: min(20vh, 13vw);
-}
-
-/* The close: the four on a rising flight of plinths, one step per gesture,
-   the line and the way on to the left. Each plinth is a way to its card. */
-.finale {
-  display: grid;
-  grid-template-columns: minmax(0, 0.85fr) minmax(0, 2fr);
-  grid-template-rows: minmax(0, 1fr) auto auto auto minmax(0, 0.35fr);
-  column-gap: clamp(2rem, 5vw, 5rem);
-  justify-items: start;
-  padding: clamp(5.5rem, 13vh, 7.5rem) var(--edge) clamp(1.5rem, 6vh, 3.5rem);
-  text-align: left;
-}
-.finale__mark {
-  grid-column: 1;
-  grid-row: 2;
-  width: 7vh;
-  height: 7vh;
-  margin-bottom: 1rem;
-}
+/* The close: the four on one surface, nearer and further, each name under its
+   package on a single line that leads to the collection. */
 .finale__title {
-  grid-column: 1;
-  grid-row: 3;
+  position: absolute;
+  left: var(--edge);
+  top: 15%;
+  max-width: 62%;
   font-family: var(--font-display);
   font-style: italic;
   font-weight: 500;
-  font-size: clamp(2.2rem, min(4.4vw, 8vh), 4.25rem);
+  font-size: min(4.6vw, 8.5vh);
   line-height: 1.08;
   text-wrap: balance;
 }
 .finale__cta {
-  grid-column: 1;
-  grid-row: 4;
-  margin-top: 2rem;
+  position: absolute;
+  right: var(--edge);
+  top: 15%;
 }
 .finale__cta .journey-cta__seal {
   width: 4rem;
@@ -851,13 +865,13 @@ p {
   font-size: 1.1rem;
 }
 .shelf {
-  grid-column: 2;
-  grid-row: 1 / -1;
-  align-self: stretch;
-  justify-self: stretch;
+  position: absolute;
+  left: calc(var(--edge) + 5vw);
+  right: calc(var(--edge) + 5vw);
+  top: 29%;
+  bottom: 6%;
   display: grid;
-  grid-template-columns: 1fr 1fr 1.3fr 1fr;
-  align-items: end;
+  grid-template-columns: 1fr 1fr 1.4fr 1fr;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -869,233 +883,217 @@ p {
   height: 100%;
   min-height: 0;
 }
-.shelf__item {
-  --rise: 16%;
-}
-/* The plinths rise out of the floor line: nothing shows below it. */
-.shelf li {
-  clip-path: inset(-2rem -2rem 0 -2rem);
-}
-.shelf li:nth-child(2) .shelf__item {
-  --rise: 23%;
-}
-.shelf li:nth-child(3) .shelf__item {
-  --rise: 30%;
-}
-.shelf li:nth-child(4) .shelf__item {
-  --rise: 37%;
-}
 .shelf__slot {
   flex: 1;
   display: block;
   min-height: 0;
-  margin: 0 10% 0.15rem;
+  margin: 0 2% var(--back, 4vh);
 }
-/* Dark stone against the pale wall: the strongest contrast of the close.
-   A lit top edge, the step's number and its gesture on the face. */
-.shelf__plinth {
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
-  height: var(--rise);
-  padding: 0.9rem 0.9rem 0;
-  background:
-    linear-gradient(var(--ochre), var(--ochre)) top / 100% 3px no-repeat,
-    linear-gradient(170deg, var(--forest), var(--espresso) 75%);
-  color: var(--ivory);
-}
-.shelf__item + .shelf__item,
-.shelf li + li .shelf__plinth {
-  box-shadow: -1px 0 0 color-mix(in srgb, var(--ivory) 12%, transparent);
-}
-.shelf__index {
-  font-size: 0.68rem;
-  font-weight: 500;
-  letter-spacing: 0.18em;
-  font-variant-numeric: tabular-nums;
-  color: var(--ochre-light);
-}
+/* Depth: the jar and serum come forward, the bottle and tube stand back. */
+.shelf li:nth-child(1) { --back: 5vh; }
+.shelf li:nth-child(2) { --back: 2vh; }
+.shelf li:nth-child(3) { --back: 3vh; }
+.shelf li:nth-child(4) { --back: 6vh; }
 .shelf__label {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0.6rem;
+  min-height: 2.75rem;
+  padding-top: 0.6rem;
+  border-top: 1px solid color-mix(in srgb, var(--forest) 40%, transparent);
   font-family: var(--font-display);
   font-style: italic;
-  font-size: clamp(1rem, 1.5vw, 1.4rem);
-  line-height: 1.2;
-  text-decoration: underline;
-  text-decoration-color: color-mix(in srgb, var(--ivory) 35%, transparent);
-  text-underline-offset: 0.3em;
+  font-size: clamp(1.1rem, 1.7vw, 1.6rem);
+}
+.shelf__index {
+  font-family: var(--font-body);
+  font-style: normal;
+  font-size: 0.7rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--ochre-ink);
 }
 .shelf__item:hover .shelf__label,
 .shelf__item:focus-visible .shelf__label {
-  text-decoration-color: var(--ivory);
+  border-top-color: var(--ochre);
+  box-shadow: inset 0 2px 0 var(--ochre);
 }
 .shelf__item:focus-visible {
   outline: 2px solid var(--espresso);
-  outline-offset: 3px;
+  outline-offset: -2px;
 }
 
 /*
- * Upright screens: the words keep a band at the foot (or head and foot) and
- * the package gets everything between them and the header.
+ * Upright screens: the words keep a band of their own (head or foot, turn and
+ * turn about) and the package gets everything between them.
  */
 @media (orientation: portrait) {
-  .act__gesture {
-    font-size: clamp(3.25rem, min(18vw, 10vh), 7rem);
+  .rail {
+    top: 4.25rem;
+  }
+  .rail button {
+    font-size: 0.62rem;
+    letter-spacing: 0.08em;
   }
   .act__line {
-    margin-top: 0.25rem;
+    margin-top: 0.35rem;
     font-size: clamp(1.1rem, 4.6vw, 1.6rem);
   }
   .act__name {
     margin-top: 0.5rem;
   }
   .act {
-    --foot: max(1rem, 3vh);
+    --foot: max(1.25rem, 3vh);
   }
+
   .act--limpar .act__slot {
-    left: 24%;
-    width: 72%;
+    left: 14%;
+    width: 80%;
+    top: 7.25rem;
+    height: calc(100% - 7.25rem - 10vh - 8rem);
   }
-  .act--tratar .act__slot {
-    left: 6%;
-    width: 72%;
-  }
-  .act--limpar .act__slot,
-  .act--tratar .act__slot {
-    top: 4.25rem;
-    height: calc(100% - 4.25rem - 10vh - 8.25rem);
-  }
-  .act--limpar .act__copy,
-  .act--tratar .act__copy {
+  .act--limpar .act__copy {
     top: auto;
     left: var(--edge);
     right: var(--edge);
     bottom: var(--foot);
     width: auto;
   }
-  .act--hidratar .act__slot {
-    left: 14%;
-    width: 72%;
-    top: calc(4rem + 11.5vh);
-    /* Room at the foot for the lines and the lens beside them. */
-    height: calc(100% - 4rem - 11.5vh - max(8rem, var(--foot) + 7rem));
+  .act--limpar .act__gesture {
+    font-size: min(26vw, 12vh);
   }
-  .act--hidratar .act__copy {
-    top: 4.25rem;
+
+  .act--tratar .act__gesture {
+    left: auto;
+    right: var(--edge);
+    top: 7.25rem;
+    writing-mode: horizontal-tb;
+    rotate: none;
+    font-size: min(13vw, 8vh);
+  }
+  .act--tratar .act__slot {
+    left: 8%;
+    width: 84%;
+    top: calc(7.5rem + 8vh);
+    height: calc(100% - 7.5rem - 8vh - 7.25rem - var(--foot));
+  }
+  .act--tratar .act__line {
+    right: var(--edge);
+    bottom: calc(var(--foot) + 1.9rem);
+    max-width: 85%;
+    font-size: clamp(1.2rem, 5.4vw, 1.9rem);
+  }
+  .act--tratar .act__name {
     bottom: var(--foot);
   }
+
+  .act--hidratar .act__gesture {
+    top: 7.25rem;
+    font-size: min(21vw, 11vh);
+  }
+  .act--hidratar .act__slot {
+    left: 13%;
+    width: 74%;
+    top: calc(7.5rem + 12vh);
+    height: calc(100% - 7.5rem - 12vh - 7rem - var(--foot));
+  }
+  .act--hidratar .act__line {
+    left: var(--edge);
+    right: var(--edge);
+    bottom: calc(var(--foot) + 1.9rem);
+    max-width: none;
+    text-align: center;
+  }
+  .act--hidratar .act__name {
+    left: var(--edge);
+    right: var(--edge);
+    bottom: var(--foot);
+    text-align: center;
+  }
+
   .act--proteger .act__slot {
-    left: 10%;
-    width: 80%;
-    top: 4.25rem;
-    height: calc(100% - 4.25rem - 10vh - 8.25rem);
+    left: 8%;
+    width: 84%;
+    top: 7.25rem;
+    height: calc(100% - 7.25rem - 10vh - 8rem);
   }
   .act--proteger .act__copy {
-    bottom: var(--foot);
-    display: block;
-    text-align: right;
-  }
-  .act--proteger .act__line,
-  .act--proteger .act__name {
-    text-align: right;
-    margin-bottom: 0;
-  }
-  /* The line under the jar ranges left, leaving the lens its corner. */
-  .act--hidratar .act__line,
-  .act--hidratar .act__name {
-    align-self: flex-start;
-    text-align: left;
-  }
-
-  /* Upright, the lens sits in the band of words, level with the big word,
-     on the side the words leave free. */
-  .act--limpar .act__lens,
-  .act--tratar .act__lens,
-  .act--hidratar .act__lens,
-  .act--proteger .act__lens {
-    top: auto;
-    width: clamp(4.25rem, 24vw, 7.5rem);
-    bottom: calc(var(--foot) + 3.4rem);
-  }
-  .act--limpar .act__lens,
-  .act--hidratar .act__lens {
-    left: auto;
-    right: var(--edge);
-  }
-  .act--tratar .act__lens,
-  .act--proteger .act__lens {
     left: var(--edge);
-    right: auto;
-  }
-  /* Under the jar, and beside the long last word, the lens drops to the
-     short lines at the foot. */
-  .act--hidratar .act__lens,
-  .act--proteger .act__lens {
-    bottom: var(--foot);
-  }
-  .act--hidratar .act__lens {
-    width: clamp(4.25rem, 24vw, 6.5rem);
-  }
-  /* In the shade, above the last word: clear of the long line at the foot. */
-  .act--proteger .act__lens {
-    width: clamp(4rem, 20vw, 6.5rem);
-    left: auto;
     right: var(--edge);
-    bottom: calc(var(--foot) + clamp(6.5rem, 22vw, 9rem));
+    bottom: var(--foot);
+    width: auto;
+    text-align: right;
   }
-
-  .act--tratar .act__gesture,
   .act--proteger .act__gesture {
-    font-size: clamp(2.2rem, 11vw, 4.5rem);
-  }
-  .act__note,
-  .act__leader {
-    display: none;
+    font-size: min(12.4vw, 9vh);
   }
 
-  /* Upright, the close stacks: the line, the flight of plinths across the
-     width, the way on below. */
-  .finale {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: minmax(0, 1fr) auto auto auto auto;
-    padding: clamp(4.25rem, 9vh, 6rem) var(--edge) max(1rem, 3vh);
+  .act__symbol {
+    --side: min(84vw, 46vh);
+    top: 19%;
   }
-  .finale__mark {
-    grid-row: 2;
-    margin-bottom: 0.5rem;
+  .act--marca .act__copy {
+    bottom: 12%;
   }
+  .act--marca .act__gesture {
+    font-size: min(9.5vw, 6vh);
+  }
+  .act--marca .act__line {
+    font-size: 0.68rem;
+  }
+
+  /* Upright, the close is two by two: each package gets room to be read. */
   .finale__title {
-    grid-row: 3;
-    font-size: clamp(1.9rem, 8.6vw, 3.25rem);
+    top: 4.75rem;
+    right: var(--edge);
+    max-width: none;
+    font-size: min(8.4vw, 5.2vh);
+    text-align: center;
   }
   .shelf {
-    grid-column: 1;
-    grid-row: 4;
-    align-self: end;
-    height: min(calc(92vw + 7rem), 50vh);
-    margin: 1rem calc(var(--edge) * -1 + 0.75rem) 0;
-    grid-template-columns: 1fr 1fr 1.4fr 1fr;
+    top: calc(5rem + 13vh);
+    bottom: calc(5.75rem + 1vh);
+    left: 1rem;
+    right: 1rem;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+    row-gap: 0.5rem;
   }
-  .shelf__slot {
-    margin-inline: 4%;
-  }
-  .shelf__plinth {
-    padding: 0.6rem 0.45rem 0;
-    gap: 0.2rem;
+  .shelf li {
+    --back: 0.4rem;
   }
   .shelf__label {
-    font-size: clamp(0.85rem, 3.8vw, 1.1rem);
-  }
-  .shelf__index {
-    font-size: 0.6rem;
+    min-height: 2.75rem;
+    padding-top: 0.45rem;
+    font-size: 1.05rem;
   }
   .finale__cta {
-    grid-row: 5;
-    margin-top: 1rem;
+    top: auto;
+    right: auto;
+    bottom: 1.25rem;
+    left: 50%;
+    translate: -50% 0;
+    white-space: nowrap;
+  }
+  .finale__cta .journey-cta__seal {
+    width: 3.25rem;
+    height: 3.25rem;
+  }
+  .finale__cta .journey-cta__label {
+    font-size: 1rem;
   }
 }
-@media (orientation: portrait) and (max-height: 600px) {
-  .finale__mark {
-    display: none;
+
+@media (max-width: 340px) {
+  .rail {
+    display: flex;
+    justify-content: space-between;
+  }
+  .rail button {
+    padding-inline: 0;
+    font-size: 0.58rem;
+    letter-spacing: 0.03em;
   }
 }
 
@@ -1108,10 +1106,11 @@ p {
   .site-header.is-scrolled .site-header__inner {
     padding-block: 0.5rem;
   }
-  .act__gesture {
-    font-size: clamp(2.75rem, 17vh, 4.5rem);
+  .rail {
+    top: 4rem;
   }
-  .act__line {
+  .act__line,
+  .act--tratar .act__line {
     font-size: 1.15rem;
   }
   .act__name {
@@ -1122,13 +1121,12 @@ p {
   .act--tratar .act__slot,
   .act--hidratar .act__slot,
   .act--proteger .act__slot {
-    top: 3.75rem;
-    height: calc(100% - 4.5rem);
-    width: 38%;
-    left: 56%;
+    top: 5.5rem;
+    height: calc(100% - 6rem);
+    width: 40%;
+    left: 54%;
   }
-  .act--tratar .act__slot,
-  .act--proteger .act__slot {
+  .act--tratar .act__slot {
     left: 6%;
   }
   .act__copy,
@@ -1137,73 +1135,48 @@ p {
   .act--hidratar .act__copy,
   .act--proteger .act__copy {
     display: block;
-    top: auto;
-    bottom: 12%;
-    left: var(--edge);
-    right: auto;
-    width: 44%;
+    inset: auto auto 10% var(--edge);
+    width: 46%;
     text-align: left;
   }
-  .act--tratar .act__copy,
-  .act--proteger .act__copy {
+  .act--tratar .act__copy {
     left: auto;
     right: var(--edge);
     text-align: right;
   }
-  .act--hidratar .act__line {
-    margin-top: 0.5rem;
+  .act--tratar .act__copy > *,
+  .act--hidratar .act__copy > * {
+    position: static;
+    max-width: none;
+    text-align: inherit;
   }
-  .act--proteger .act__line,
-  .act--proteger .act__name {
-    text-align: right;
-    margin-bottom: 0;
+  .act--tratar .act__gesture {
+    writing-mode: horizontal-tb;
+    rotate: none;
   }
-  .act--limpar .act__lens,
-  .act--tratar .act__lens,
-  .act--hidratar .act__lens,
-  .act--proteger .act__lens {
-    top: 4.25rem;
-    bottom: auto;
-    width: min(26vh, 22vw);
-  }
-  .act--limpar .act__lens,
-  .act--hidratar .act__lens {
-    left: var(--edge);
-    right: auto;
-  }
-  .act--tratar .act__lens,
-  .act--proteger .act__lens {
-    left: auto;
-    right: var(--edge);
-  }
-  .act__note,
-  .act__leader {
-    display: none;
+  .act--limpar .act__gesture,
+  .act--hidratar .act__gesture {
+    font-size: min(19vh, 11vw);
   }
   .act--tratar .act__gesture,
   .act--proteger .act__gesture {
-    font-size: clamp(2rem, 11vh, 3rem);
+    font-size: min(12vh, 6.4vw);
   }
-  .finale {
-    padding-top: 3.75rem;
-    padding-bottom: 0.75rem;
+  .act__symbol {
+    --side: 52vh;
+    top: 3.75rem;
   }
-  .finale__mark {
-    display: none;
+  .act--marca .act__copy {
+    inset: auto var(--edge) 6% var(--edge);
+    width: auto;
+    text-align: center;
   }
   .finale__title {
-    font-size: 1.6rem;
-  }
-  .shelf__plinth {
-    padding: 0.4rem 0.5rem 0;
-    gap: 0.1rem;
-  }
-  .shelf__label {
-    font-size: 0.95rem;
+    top: 4.5rem;
+    font-size: 1.5rem;
   }
   .finale__cta {
-    margin-top: 1rem;
-    min-height: 2.5rem;
+    top: 3.9rem;
   }
   .finale__cta .journey-cta__seal {
     width: 2.5rem;
@@ -1213,12 +1186,26 @@ p {
     width: 1.9rem;
     height: 1.9rem;
   }
+  .finale__cta .journey-cta__label small {
+    display: none;
+  }
+  .shelf {
+    top: 6.5rem;
+    bottom: 0.5rem;
+  }
+  .shelf li {
+    --back: 0.5rem;
+  }
+  .shelf__label {
+    min-height: 2rem;
+    padding-top: 0.3rem;
+    font-size: 0.95rem;
+  }
 }
 
 /* ---------- the grounds behind the story ---------- */
 
-/* One scene per gesture (grounds.ts). Every ground carries the same paper
-   grain and the same crop marks, so the five read as plates of one series. */
+/* One scene per station (grounds.ts), all carrying the same paper grain. */
 .grounds {
   position: absolute;
   inset: 0;
@@ -1229,13 +1216,10 @@ p {
   position: absolute;
   inset: 0;
   overflow: hidden;
-  will-change: transform;
-  --mark: color-mix(in srgb, var(--espresso) 38%, transparent);
 }
 .ground__inner {
   position: absolute;
   inset: 0;
-  will-change: transform;
 }
 .ground__inner > * {
   position: absolute;
@@ -1248,47 +1232,24 @@ p {
   background-size: 280px;
   pointer-events: none;
 }
-.ground__frame {
-  inset: clamp(5rem, 11vh, 6.5rem) var(--edge) 1.25rem;
-  --l: 18px;
-  background:
-    linear-gradient(var(--mark), var(--mark)) left top / var(--l) 1px,
-    linear-gradient(var(--mark), var(--mark)) left top / 1px var(--l),
-    linear-gradient(var(--mark), var(--mark)) right top / var(--l) 1px,
-    linear-gradient(var(--mark), var(--mark)) right top / 1px var(--l),
-    linear-gradient(var(--mark), var(--mark)) left bottom / var(--l) 1px,
-    linear-gradient(var(--mark), var(--mark)) left bottom / 1px var(--l),
-    linear-gradient(var(--mark), var(--mark)) right bottom / var(--l) 1px,
-    linear-gradient(var(--mark), var(--mark)) right bottom / 1px var(--l);
-  background-repeat: no-repeat;
-}
-.ground__index {
-  right: calc(var(--edge) + 1.6rem);
-  bottom: 1.55rem;
-  font-size: 0.66rem;
-  font-weight: 500;
-  letter-spacing: 0.2em;
-  font-variant-numeric: tabular-nums;
-  color: var(--mark);
-}
 
-/* 1. Water: cool air above, a glossy surface below the line. */
+/* Water: cool air above, a surface below that deepens towards the reader. */
 .ground--limpar {
-  background: linear-gradient(#e6f0e3, #d9e6d4);
+  background: linear-gradient(#eef4ea, #d5e4d0 80%);
 }
 .water {
   left: 0;
   right: 0;
-  top: var(--horizon, 70%);
+  top: var(--horizon, 76%);
   bottom: -10%;
-  background: var(--tx-water) center top / 100% 100%, #c3d5bf;
+  background: var(--tx-water) center top / 100% 100%, #b9cfb4;
   box-shadow: 0 -1px 0 rgba(255, 255, 255, 0.9);
 }
 .water::after {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(rgba(255, 255, 255, 0.45), transparent 35%, rgba(36, 63, 39, 0.2));
+  background: linear-gradient(rgba(255, 255, 255, 0.4), transparent 30%, rgba(36, 63, 39, 0.5));
 }
 .ripples {
   overflow: visible;
@@ -1300,173 +1261,123 @@ p {
   vector-effect: non-scaling-stroke;
   transform-origin: 100px 100px;
 }
-
-/* 2. The bench: dark, a raking light from the left, a measuring grid, and
-   focus marks around the serum. */
-.ground--tratar {
-  background: radial-gradient(ellipse 70% 85% at 20% 42%, #3d5f3f 0%, #243f27 46%, #15261b 100%);
-  --mark: color-mix(in srgb, var(--ivory) 42%, transparent);
+.drop {
+  position: absolute;
+  top: 0;
+  width: 1.1rem;
+  height: 1.7rem;
+  border-radius: 50% / 66% 66% 34% 34%;
+  background: radial-gradient(circle at 38% 68%, #fff 0 8%, #cfe0c9 22%, #2f5133 68%, #15261b);
+  opacity: 0;
 }
-.ground--tratar .ground__inner::after {
-  opacity: 0.6;
-  filter: invert(1);
+
+/* The bench: deep green, one raking shaft of light, a polished top. */
+.ground--tratar {
+  background: radial-gradient(ellipse 62% 78% at 44% 46%, #3b6040 0%, #22392a 46%, #101e15 100%);
+}
+.beam {
+  top: -30%;
+  left: 36%;
+  width: 20vmax;
+  height: 160%;
+  background: linear-gradient(90deg, transparent, rgba(226, 242, 218, 0.13) 45%, rgba(226, 242, 218, 0.2) 52%, transparent);
 }
 .bench {
-  inset: 0;
-  background-image:
-    linear-gradient(rgba(241, 239, 231, 0.09) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(241, 239, 231, 0.09) 1px, transparent 1px),
-    linear-gradient(rgba(241, 239, 231, 0.045) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(241, 239, 231, 0.045) 1px, transparent 1px);
-  background-size: 160px 160px, 160px 160px, 32px 32px, 32px 32px;
-  mask-image: radial-gradient(ellipse 75% 80% at 30% 45%, #000 30%, transparent 85%);
-}
-.focus {
-  --b: 22px;
-  --c: rgba(241, 239, 231, 0.75);
-  background:
-    linear-gradient(var(--c), var(--c)) left top / var(--b) 1px,
-    linear-gradient(var(--c), var(--c)) left top / 1px var(--b),
-    linear-gradient(var(--c), var(--c)) right top / var(--b) 1px,
-    linear-gradient(var(--c), var(--c)) right top / 1px var(--b),
-    linear-gradient(var(--c), var(--c)) left bottom / var(--b) 1px,
-    linear-gradient(var(--c), var(--c)) left bottom / 1px var(--b),
-    linear-gradient(var(--c), var(--c)) right bottom / var(--b) 1px,
-    linear-gradient(var(--c), var(--c)) right bottom / 1px var(--b);
-  background-repeat: no-repeat;
-}
-/* Cross hairs through the centre of focus, ticked, running to the frame. */
-.focus__cross {
-  position: absolute;
-  inset: 0;
-}
-.focus__cross::before,
-.focus__cross::after {
-  content: "";
-  position: absolute;
-  background: repeating-linear-gradient(var(--dir, 90deg), rgba(241, 239, 231, 0.4) 0 1px, transparent 1px 12px);
-}
-.focus__cross::before {
-  --dir: 180deg;
-  left: 50%;
-  width: 7px;
-  margin-left: -3px;
-  top: -100vh;
-  bottom: -100vh;
-  background:
-    linear-gradient(rgba(241, 239, 231, 0.3), rgba(241, 239, 231, 0.3)) center / 1px 100% no-repeat,
-    repeating-linear-gradient(rgba(241, 239, 231, 0.45) 0 1px, transparent 1px 16px) center / 7px 100%;
-}
-.focus__cross::after {
-  top: 50%;
-  height: 7px;
-  margin-top: -3px;
-  left: -100vw;
-  right: -100vw;
-  background:
-    linear-gradient(rgba(241, 239, 231, 0.3), rgba(241, 239, 231, 0.3)) center / 100% 1px no-repeat,
-    repeating-linear-gradient(90deg, rgba(241, 239, 231, 0.45) 0 1px, transparent 1px 16px) center / 100% 7px;
+  left: -6%;
+  right: -6%;
+  top: 88%;
+  bottom: -6%;
+  background: linear-gradient(rgba(222, 240, 214, 0.18), rgba(8, 18, 12, 0.5) 60%);
+  box-shadow: 0 -1px 0 rgba(222, 240, 214, 0.34);
 }
 
-/* 3. Cream, seen from above: the whole frame is the texture. */
+/* Cream, from above: the whole frame is the texture. */
 .ground--hidratar {
-  background: #e2e4d3;
+  background: #e4e7d6;
 }
 .cream {
-  inset: -4%;
-  background: var(--tx-cream) center / cover, #e2e4d3;
+  inset: -12%;
+  background: var(--tx-cream) center / cover, #e4e7d6;
 }
 .cream::after {
   content: "";
   position: absolute;
   inset: 0;
-  background: radial-gradient(ellipse 60% 55% at 50% 55%, transparent 40%, rgba(36, 63, 39, 0.16));
+  background: radial-gradient(ellipse 55% 50% at 50% 56%, rgba(255, 252, 240, 0.35), rgba(36, 63, 39, 0.17));
 }
 
-/* 4. Sunlight: lit wall and shade, cut by one hard edge that turns. */
+/* Sunlight: a lit wall sliding into deep sage shade along one hard edge. */
 .ground--proteger {
-  background: #a9c3a2;
-  --mark: color-mix(in srgb, var(--espresso) 50%, transparent);
+  background: linear-gradient(160deg, #93ae8b, #6f8e6c);
 }
 .sunlight {
-  left: calc(var(--sun-x, 50%) - 150vmax);
-  top: calc(var(--sun-y, 50%) - 150vmax);
-  width: 300vmax;
-  height: 300vmax;
-  background: linear-gradient(90deg, #f1efe2 50%, transparent 50%);
+  top: -12%;
+  bottom: -12%;
+  left: -30%;
+  width: 94%;
+  background: linear-gradient(100deg, #f3efdb 60%, #efe2b8);
 }
 .fps {
-  right: calc(var(--edge) + 1rem);
-  top: clamp(5.5rem, 13vh, 8rem);
+  left: var(--edge);
+  top: 19%;
   display: flex;
   align-items: flex-start;
-  gap: 0.6rem;
-  font-size: 34vh;
+  gap: 0.75rem;
+  font-size: 27vh;
   font-weight: 500;
-  line-height: 0.74;
+  line-height: 0.76;
   letter-spacing: -0.04em;
-  color: rgba(135, 99, 31, 0.3);
+  color: var(--ochre);
 }
 .fps small {
-  font-size: 0.75rem;
+  font-size: 0.8rem;
   line-height: 1;
   letter-spacing: 0.24em;
-  color: color-mix(in srgb, var(--espresso) 70%, transparent);
+  color: var(--espresso);
+}
+/* The tube's own silhouette, thrown on the wall; scene.ts moves it. */
+.cast {
+  left: 0;
+  top: 0;
+  width: auto;
+  height: 0;
+  filter: brightness(0) blur(7px);
+  opacity: 0.2;
+  visibility: hidden;
 }
 
-/* The close: a pale wall for the dark plinths. */
+/* Dusk: the symbol's pause. */
+.ground--marca {
+  background: radial-gradient(ellipse 80% 75% at 50% 42%, #29462d, #15261b 62%, #0d1810);
+}
+.halo {
+  left: 50%;
+  top: 42%;
+  width: 96vmin;
+  height: 96vmin;
+  background: radial-gradient(closest-side, rgba(207, 174, 106, 0.26), rgba(207, 174, 106, 0.07) 55%, transparent);
+  transform: translate(-50%, -50%);
+}
+
+/* Day: an ivory wall and a sage surface, running on into the collection. */
 .ground--rotina {
-  background: linear-gradient(#edf3e9, #dae6d5);
+  background: linear-gradient(#f3f1e8, #ebeee2 50%, #e1ecdd);
+}
+.floor {
+  left: 0;
+  right: 0;
+  top: var(--floor, 66%);
+  bottom: 0;
+  background: linear-gradient(rgba(157, 180, 148, 0), rgba(157, 180, 148, 0.5) 22%, rgba(225, 236, 221, 1));
 }
 
 @media (orientation: portrait), (orientation: landscape) and (max-height: 500px) {
-  .ground__index,
   .fps {
     display: none;
   }
-  .ground__frame {
-    inset: 4.25rem 0.75rem 0.75rem;
-    --l: 12px;
+  .floor {
+    display: none;
   }
-}
-
-/* The close-up inside the ring: a round window over one detail of the
-   package's own photograph. Placed and sized by scene.ts with transforms. */
-.lens {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 240px;
-  height: 240px;
-  opacity: 0;
-  transform-origin: 0 0;
-  pointer-events: none;
-}
-.lens__window {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  border-radius: 50%;
-  background: var(--ivory);
-  /* A soft inner shade, so the photograph sits behind the glass. */
-  box-shadow: inset 0 3px 10px rgb(60 44 30 / 0.18);
-}
-.lens__window img {
-  position: absolute;
-  width: calc(var(--z) * 100%);
-  max-width: none;
-  height: auto;
-  left: calc(50% - var(--x) * var(--z) * 100%);
-  top: calc(50% - var(--y) * var(--z) * 142.857%);
-  opacity: 0;
-}
-.is-static .lens,
-.is-static .act__lens {
-  display: none;
-}
-
-.is-static .grounds {
-  display: none;
 }
 
 /* ---------- essence ---------- */
@@ -2925,26 +2836,25 @@ p {
   }
 }
 
-/* Reduced motion or no WebGL: no scroll-linked sequence. The story reads as
-   a plain stacked section, each gesture's photograph over its own soft
-   form, and the symbol stays with the hero. */
+/* Reduced motion or no WebGL: no scroll-linked sequence. The story reads as a
+   composed editorial page, one spread per station, and the 3D symbol stays
+   with the hero. */
 .is-static .orb-stage {
   position: absolute;
   bottom: auto;
   height: 100vh;
 }
+.is-static .grounds,
+.is-static .rail {
+  display: none;
+}
 .is-static .story {
   height: auto;
-  background: linear-gradient(transparent 60%, var(--surface-raised));
 }
 .is-static .story__sticky {
   position: static;
   height: auto;
   overflow: visible;
-  display: flex;
-  flex-direction: column;
-  gap: var(--section-space);
-  padding: var(--section-space) var(--edge);
 }
 .is-static .act,
 .is-static .finale {
@@ -2952,121 +2862,136 @@ p {
   pointer-events: auto;
 }
 .is-static .act {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 1.5rem;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 2rem;
+  padding: clamp(3rem, 8vw, 6rem) var(--edge);
   text-align: center;
 }
-/* Two classes deep, so no per-act placement of the moving story applies. */
+/* Three classes deep, so no per-act placement of the moving story applies. */
 .is-static .act .act__slot,
+.is-static .act .act__symbol,
 .is-static .act .act__copy {
   position: static;
   inset: auto;
   width: auto;
   height: auto;
+  translate: none;
 }
-.is-static .act__copy {
+.is-static .act .act__copy {
   display: block;
-  text-align: center;
+  text-align: inherit;
 }
-.is-static .act__copy > *,
-.is-static .finale__title,
-.is-static .shelf__label,
-.is-static .shelf__plinth,
-.is-static .finale__cta {
+.is-static .act .act__copy > * {
+  position: static;
+  max-width: none;
+  writing-mode: horizontal-tb;
+  rotate: none;
+  text-align: inherit;
   opacity: 1;
-  justify-self: center;
-  margin-bottom: 0;
-  text-align: center;
 }
-.is-static .act--hidratar .act__line {
-  margin-top: 0.5rem;
+.is-static .act .act__gesture {
+  font-size: clamp(2.75rem, 10vw, 7.5rem);
 }
-.is-static .act .act__slot {
-  position: relative;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  width: min(20rem, 100%);
-  height: 18rem;
-}
-/* Each gesture keeps its own plate: the colour of its scene, edge to edge. */
-.is-static .act {
-  margin-inline: calc(var(--edge) * -1);
-  padding: clamp(2.5rem, 7vw, 4rem) var(--edge);
-}
-.is-static .act--limpar {
-  background: linear-gradient(#e6f0e3 62%, #c3d5bf 62%);
-}
-.is-static .act--tratar {
-  background: radial-gradient(ellipse 80% 70% at 30% 35%, #3d5f3f, #15261b);
-  color: var(--ivory);
-}
-.is-static .act--hidratar {
-  background: #e2e4d3;
-}
-.is-static .act--proteger {
-  background: linear-gradient(115deg, #f1efe2 50%, #a9c3a2 50%);
-}
-.is-static .act__note,
-.is-static .act__leader {
-  display: none;
-}
-.is-static .act__slot img {
+.is-static .act .act__slot img {
   display: block;
-  width: 78%;
-  height: 16rem;
+  height: min(30rem, 62vh);
+  max-width: 100%;
   object-fit: contain;
-  object-position: 50% 100%;
+  filter: drop-shadow(0 1.25rem 1.25rem rgba(21, 38, 27, 0.22));
 }
 .is-static .act--hidratar .act__slot img {
-  height: 11rem;
-  margin-bottom: 1rem;
+  height: min(18rem, 40vh);
 }
+.is-static .act--limpar {
+  background: linear-gradient(#eef4ea 68%, #b9cfb4 68%, #a2bd9d);
+}
+.is-static .act--tratar {
+  background: radial-gradient(ellipse 80% 70% at 40% 40%, #3b6040, #101e15);
+}
+.is-static .act--hidratar {
+  background: #e4e7d6;
+}
+.is-static .act--proteger {
+  background: linear-gradient(112deg, #f3efdb 56%, #85a17f 56%);
+}
+.is-static .act--marca {
+  background: radial-gradient(ellipse 80% 75% at 50% 40%, #29462d, #0d1810);
+}
+.is-static .act--marca .act__gesture {
+  font-size: clamp(2rem, 6vw, 4.5rem);
+}
+.is-static .act .act__symbol img {
+  display: block;
+  width: min(24rem, 74vw);
+  aspect-ratio: 1;
+  border-radius: 50%;
+}
+@media (min-width: 760px) {
+  .is-static .act:not(.act--marca) {
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    min-height: 40rem;
+    text-align: left;
+  }
+  .is-static .act--tratar .act__slot,
+  .is-static .act--proteger .act__slot {
+    order: 2;
+  }
+}
+
 .is-static .finale {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 1.5rem;
-  padding: 0;
+  gap: 2rem;
+  padding: clamp(3rem, 8vw, 6rem) var(--edge);
+  background: linear-gradient(#f3f1e8, #e1ecdd);
 }
-.is-static .finale__mark {
-  display: none;
+.is-static .finale__title,
+.is-static .finale__cta,
+.is-static .shelf,
+.is-static .shelf__label {
+  position: static;
+  inset: auto;
+  translate: none;
+  opacity: 1;
+}
+.is-static .finale__title {
+  max-width: none;
+  font-size: clamp(2rem, 6vw, 4rem);
+  text-align: center;
+}
+.is-static .finale__cta {
+  order: 3;
 }
 .is-static .shelf {
-  width: min(44rem, 100%);
-  height: auto;
-  max-height: none;
-  align-self: center;
+  width: min(64rem, 100%);
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: auto;
 }
 .is-static .shelf__slot {
   display: flex;
+  flex: none;
   align-items: flex-end;
   justify-content: center;
-  flex: none;
-  height: clamp(8rem, 24vw, 15rem);
-  margin-inline: 4%;
+  height: clamp(12rem, 28vw, 20rem);
+  margin: 0 8% 1rem;
 }
 .is-static .shelf__slot img {
   display: block;
-  width: 88%;
+  width: 100%;
   height: 100%;
   object-fit: contain;
   object-position: 50% 100%;
 }
 .is-static .shelf li:nth-child(3) img {
-  height: 60%;
+  height: 62%;
 }
-.is-static .shelf__item {
-  --rise: 4.5rem;
-}
-.is-static .shelf li:nth-child(2) .shelf__item {
-  --rise: 6rem;
-}
-.is-static .shelf li:nth-child(3) .shelf__item {
-  --rise: 7.5rem;
-}
-.is-static .shelf li:nth-child(4) .shelf__item {
-  --rise: 9rem;
+@media (max-width: 640px) {
+  .is-static .shelf {
+    grid-template-columns: 1fr 1fr;
+    row-gap: 1.5rem;
+  }
 }

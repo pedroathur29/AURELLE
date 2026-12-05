@@ -11,7 +11,7 @@ export function studioEnvironment(renderer: THREE.WebGLRenderer) {
   const disposables: { dispose(): void }[] = [];
 
   const roomGeometry = new THREE.BoxGeometry(20, 12, 20);
-  const roomMaterial = new THREE.MeshBasicMaterial({ color: 0xb4ada5, side: THREE.BackSide });
+  const roomMaterial = new THREE.MeshBasicMaterial({ color: 0x8d877f, side: THREE.BackSide });
   scene.add(new THREE.Mesh(roomGeometry, roomMaterial));
   disposables.push(roomGeometry, roomMaterial);
 
@@ -26,13 +26,15 @@ export function studioEnvironment(renderer: THREE.WebGLRenderer) {
     disposables.push(geometry, material);
   };
   panel(20, 20, 1.1, 0xe4dcd1, [0, -5.9, 0], [0, 0, 0]); // floor bounce
-  panel(3.2, 8, 5.2, 0xfff8f0, [-7, 0.5, 4.5], [0, 0, 0]); // key softbox
-  panel(1.1, 8, 3.4, 0xffffff, [7.5, 0.8, -2.5], [0, 0, 0]); // rim strip
-  panel(8, 4, 2.2, 0xfffaf5, [0, 5.9, 1.5], [0, 0, 0]); // overhead
+  panel(2.6, 9, 6.6, 0xfff8f0, [-7, 0.5, 4.5], [0, 0, 0]); // key softbox
+  panel(0.8, 9, 5.2, 0xffffff, [7.5, 0.8, -2.5], [0, 0, 0]); // rim strip
+  panel(8, 4, 3.2, 0xfffaf5, [0, 5.9, 1.5], [0, 0, 0]); // overhead
   panel(5, 6, 1.4, 0xf7f1ea, [3.5, 0, 9.5], [0, 0, 0]); // fill card in front
+  panel(6, 3, 2.4, 0xfffaf2, [-1, 4.2, -6], [0, 0, 0]); // behind and above: what flat lids reflect
+  panel(0.5, 7, 3.6, 0xfff6ea, [-3.2, 0.4, 8], [0, 0, 0]); // a thin line of light down the front
 
   const pmrem = new THREE.PMREMGenerator(renderer);
-  const texture = pmrem.fromScene(scene, 0.035).texture;
+  const texture = pmrem.fromScene(scene, 0.02).texture;
   pmrem.dispose();
   disposables.forEach((d) => d.dispose());
   return texture;

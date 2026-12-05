@@ -3,61 +3,61 @@ import { buildSymbolGeometry, SYMBOL_RADIUS } from "./symbolGeometry";
 import { createPearlGlass } from "./pearlGlass";
 import { studioEnvironment } from "./studio";
 import { createProducts, type ProductModel } from "./products";
-import { holdAt, smooth, travel } from "../storyTimeline";
+import { holdAt, passage, smooth, travel } from "../storyTimeline";
 import { measureStage, type Box, type StageBoxes } from "../storyStage";
 
 const REDUCED_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /*
- * Each act poses its package differently: leaning, seen from above, laid
- * across like a ray of light; and turns it over its own span of angles,
- * keeping the label towards the reader.
+ * Each act poses its package differently: standing in water, tipped on the
+ * bench, seen from above, laid across the sunlight; and turns it over its own
+ * span of angles, keeping the label towards the reader. `mirror` is how much
+ * the surface under it reflects.
  */
 const POSES = [
-  { lean: 0, nod: 0, from: -0.55, to: 0.2 }, // upright, rising from water
-  { lean: 0.19, nod: 0, from: -0.35, to: 0.3 }, // tipped, as if about to pour
-  { lean: 0, nod: 0.3, from: -0.5, to: 0.15 }, // seen from above, lid first
-  { lean: -0.34, nod: 0, from: -0.3, to: 0.3 }, // a diagonal
+  { lean: 0, nod: 0.02, from: -0.28, to: 0.24, mirror: 0.42 },
+  { lean: 0.16, nod: 0.04, from: -0.4, to: 0.34, mirror: 0.2 },
+  { lean: 0, nod: 0.34, from: -0.5, to: 0.2, mirror: 0 },
+  { lean: -0.3, nod: 0.02, from: -0.34, to: 0.34, mirror: 0 },
 ];
-/** Turns of the four on the closing shelf, each facing in a little. */
-const SHELF_TURNS = [0.18, 0.08, -0.04, -0.16];
+/*
+ * Between scenes that never share the stage (hero to the first package, the
+ * last package to the symbol, the symbol to the group) the screen pans: one
+ * leaves upwards while the next rises right behind it, on the same curve, this
+ * many screen heights apart. So the stage is never empty and they never touch.
+ */
+const PAN = 1.05;
+/** Turns of the four in the closing group, each facing in a little. */
+const SHELF_TURNS = [0.24, 0.1, -0.08, -0.2];
 
 /*
- * Each act has its own light, as a photographer would set it: clear and
- * frontal over the water, a low raking light that draws the serum's glass,
- * soft from straight above for the open jar, and a warm sun from the side the
- * disc sits on. The close returns to the studio light of the photographs.
+ * Each station has its own light, as a photographer would set it: clear over
+ * the water, a low key and a hard green-white rim that draw the serum's glass
+ * out of the dark, soft from above for the cream, a warm sun from the side,
+ * and an even studio light for the close. (The fifth has no package.)
  */
 interface Lighting {
   key: [number, number, number];
   colour: number;
   strength: number;
   rim: number;
+  rimColour: number;
+  /** Studio reflections and exposure of the product pass. */
+  env: number;
+  exposure: number;
 }
+const STUDIO: Lighting = { key: [-4, 6, 5], colour: 0xfff6ee, strength: 1.35, rim: 1.3, rimColour: 0xfffaf4, env: 0.9, exposure: 1.02 };
 const LIGHTS: Lighting[] = [
-  { key: [-1.5, 5, 7], colour: 0xf6f7f6, strength: 1.1, rim: 0.9 },
-  { key: [-7, 1.5, 3.5], colour: 0xfff1e4, strength: 1.4, rim: 1.25 },
-  { key: [0.5, 8, 2.5], colour: 0xfff6f2, strength: 1.05, rim: 0.8 },
-  { key: [6.5, 4.5, 4], colour: 0xffe4c6, strength: 1.45, rim: 0.85 },
-  { key: [-4, 5, 5], colour: 0xfff6ee, strength: 1.15, rim: 1.0 },
+  { key: [-3, 5, 6], colour: 0xf5faf2, strength: 1.2, rim: 1.2, rimColour: 0xe4f2e0, env: 0.92, exposure: 1.0 },
+  { key: [-7, 2.5, 2.5], colour: 0xffeedb, strength: 1.9, rim: 3.2, rimColour: 0xd9f0d4, env: 0.62, exposure: 1.06 },
+  { key: [-1.5, 8, 2.5], colour: 0xfff8ee, strength: 1.45, rim: 0.9, rimColour: 0xf0f6ea, env: 0.98, exposure: 0.98 },
+  { key: [7, 4.5, 3.5], colour: 0xffdcb2, strength: 2.1, rim: 1.1, rimColour: 0xdfeedb, env: 0.72, exposure: 1.0 },
+  STUDIO,
+  STUDIO,
 ];
 
-/*
- * The part of each package a callout points at, in the package's own frame:
- * across and up from its centre, as shares of its height. The pump valve,
- * the dropper's collar, the edge of the jar's lid, the tube's cap.
- */
-const PARTS: [number, number][] = [
-  [0.02, 0.34],
-  [0.0, 0.3],
-  [0.5, 0.2],
-  [0.0, -0.43],
-];
-
-/** The window inside the ring, as a share of the symbol's outer radius. */
-const LENS_OPENING = 0.7;
-/** The lens element's side in CSS pixels (style.css .lens). */
-const LENS_BASE = 240;
+/** The soft shadow the tube throws on the sunlit wall (an element behind). */
+const CAST_OFFSET: [number, number] = [-0.2, 0.05];
 
 export interface OrbScene {
   /** hero: 0 at the top, 1 when the story starts. story: 0..1 through it. */
@@ -160,7 +160,7 @@ export function createOrbScene(canvas: HTMLCanvasElement): OrbScene {
     () => canvas.dispatchEvent(new Event("productsfailed")),
     renderer.capabilities.getMaxAnisotropy(),
   );
-  products.ready.then(() => products.models.forEach((m) => productScene.add(m.pivot)));
+  products.ready.then(() => products.models.forEach((m) => productScene.add(m.pivot, m.reflection)));
   let boxes: StageBoxes | null = null;
 
   const target = { hero: 0, story: 0 };
@@ -173,14 +173,9 @@ export function createOrbScene(canvas: HTMLCanvasElement): OrbScene {
   let elapsed = 0;
   let slowFrames = 0;
   let last = 0;
-  let shots: { hero: Shot; lenses: Shot[]; crown: Shot };
-  const lightParts = LIGHTS.map((l) => ({ ...l, tint: new THREE.Color(l.colour) }));
-  const tint = new THREE.Color();
-
-  // The lens: a window centred in the ring, holding one close-up per act.
-  const loupe = document.querySelector<HTMLElement>("[data-lens]");
-  const lensWindow = loupe?.querySelector<HTMLElement>("[data-lens-window]");
-  const details = lensWindow ? Array.from(lensWindow.querySelectorAll<HTMLElement>("img")) : [];
+  let shots: { hero: Shot; gone: Shot; rising: Shot; alone: Shot; leaving: Shot };
+  const lightParts = LIGHTS.map((l) => ({ ...l, tint: new THREE.Color(l.colour), rimTint: new THREE.Color(l.rimColour) }));
+  const cast = document.querySelector<HTMLElement>("[data-cast]");
 
   function compose() {
     const wide = width / height >= 1;
@@ -196,19 +191,17 @@ export function createOrbScene(canvas: HTMLCanvasElement): OrbScene {
         ? { ...base, cx: side ? 0.72 : 0.7, cy: 0.5, r: Math.min(0.43 * height, 0.27 * width) }
         : // Upright: the symbol owns the top of the screen, the text the rest.
           { ...base, cx: 0.5, cy: 0.29, r: Math.min(0.3 * width, 0.15 * height) };
-    // While the products lead, the symbol stops being the subject and becomes
-    // an instrument: a small lens beside each package, seen face on, that
-    // shows its material up close. It closes the story as the seal over the
-    // four.
-    const away: Shot = { ...base, cx: wide ? 0.82 : 0.6, cy: -0.28, r: 0.06 * height, light: 0.2, shadow: 0 };
-    const at = (box: Box | undefined, turn: number): Shot =>
+    // While the products lead the symbol is not on stage at all. It comes
+    // back once, alone, in its own pause, and leaves before they return.
+    const box = boxes?.symbol;
+    const alone: Shot =
       box && box.h > 0
-        ? { ...base, cx: (box.x + box.w / 2) / width, cy: (box.y + box.h / 2) / height, r: box.h / 2, rx: 0.04, ry: turn, rz: 0.02, light: 0.25, shadow: 0 }
-        : away;
-    const lenses = [0, 1, 2, 3].map((i) => at(boxes?.lenses[i], i % 2 ? 0.16 : -0.16));
-    const mark = boxes?.mark;
-    const crown: Shot = mark && mark.h > 0 ? { ...at(mark, -0.58), light: 0.2 } : away;
-    shots = { hero, lenses, crown };
+        ? { ...base, cx: (box.x + box.w / 2) / width, cy: (box.y + box.h / 2) / height, r: box.h / 2, ry: -0.5, light: 0.15, shadow: 0 }
+        : { ...hero, cx: 0.5, cy: 0.42, shadow: 0 };
+    const gone: Shot = { ...hero, cy: hero.cy - PAN, r: hero.r * 0.8, ry: 0.5, shadow: 0 };
+    const rising: Shot = { ...alone, cy: alone.cy + PAN, r: alone.r * 0.85, ry: -1.6, rx: 0.5 };
+    const leaving: Shot = { ...alone, cy: alone.cy - PAN, r: alone.r * 0.85, ry: 0.7, rx: -0.3 };
+    shots = { hero, gone, rising, alone, leaving };
   }
 
   const ease = (from: number, to: number, v: number) => THREE.MathUtils.smoothstep(v, from, to);
@@ -221,10 +214,13 @@ export function createOrbScene(canvas: HTMLCanvasElement): OrbScene {
   function render() {
     const h = current.hero;
     const p = current.story;
-    const toLens = ease(0.1, 0.95, h);
-    let shot = mix(shots.hero, shots.lenses[0], toLens);
-    for (let i = 0; i < 3; i++) shot = mix(shot, shots.lenses[i + 1], travel(i, p));
-    shot = mix(shot, shots.crown, travel(3, p));
+    // Leaves as the first package rises; comes back as the last one leaves.
+    const away = ease(0, 1, h);
+    const back = travel(3, p);
+    const off = travel(4, p);
+    let shot = mix(shots.hero, shots.gone, away);
+    if (back > 0) shot = mix(mix(shots.rising, shots.alone, back), shots.leaving, off);
+    glass.group.visible = back > 0 ? off < 1 : away < 1;
 
     camera.fov = shot.fov;
     // Shift the window rather than the object, so the orbit stays centred.
@@ -238,12 +234,13 @@ export function createOrbScene(canvas: HTMLCanvasElement): OrbScene {
     );
     camera.lookAt(0, 0, 0);
 
-    // As a lens it holds still, so the close-up stays centred in it.
-    const float = REDUCED_MOTION ? 0 : 1 - toLens;
+    // A slow drift of its own, plus a turn tied to the scroll in its pause.
+    const float = REDUCED_MOTION ? 0 : 1;
+    const turning = back > 0 && !REDUCED_MOTION ? (p - 0.76) * 5 : 0;
     glass.group.position.y = float * Math.sin(elapsed * 0.7) * 0.09;
     glass.group.rotation.set(
       shot.rx + float * Math.sin(elapsed * 0.31) * 0.06,
-      shot.ry + float * Math.sin(elapsed * 0.23) * 0.16,
+      shot.ry + turning + float * Math.sin(elapsed * 0.23) * 0.16,
       shot.rz + float * Math.sin(elapsed * 0.19) * 0.04,
     );
     glass.uniforms.uLight.value = shot.light;
@@ -251,9 +248,9 @@ export function createOrbScene(canvas: HTMLCanvasElement): OrbScene {
     // The contact shadow tightens as the symbol drifts down towards it.
     shadow.sprite.position.set(0.55, -SYMBOL_RADIUS - 0.12, 0);
     shadow.material.opacity = shot.shadow * (1 - float * Math.sin(elapsed * 0.7) * 0.15);
+    shadow.sprite.visible = glass.group.visible;
 
-    paintLens(shot, h, p);
-    setLight(p);
+    const exposure = setLight(p);
 
     renderer.clear();
     renderer.render(scene, camera);
@@ -262,62 +259,36 @@ export function createOrbScene(canvas: HTMLCanvasElement): OrbScene {
     // Products only: a filmic curve keeps the highlights on glass, metal and
     // white plastic from clipping; the symbol keeps its own tuned shading.
     renderer.toneMapping = THREE.NeutralToneMapping;
-    renderer.toneMappingExposure = 1.08;
+    renderer.toneMappingExposure = exposure;
     renderer.render(productScene, productCamera);
     renderer.toneMapping = THREE.NoToneMapping;
   }
 
-  /*
-   * The close-up follows the ring exactly (same damped values). Between acts
-   * the lens closes like an iris and opens on the next package; while an act
-   * holds, the detail drifts slowly across the window.
-   */
-  function paintLens(shot: Shot, h: number, p: number) {
-    if (!loupe || !lensWindow || details.length < 4) return;
-    const t = [travel(0, p), travel(1, p), travel(2, p)];
-    const open = ease(0.78, 1, h) * (1 - ease(0, 0.35, travel(3, p)));
-    loupe.style.opacity = open > 0.01 ? "1" : "0";
-    if (open <= 0.01) return;
-    let showing = 0;
-    let iris = 1;
-    t.forEach((u, i) => {
-      if (u <= 0) return;
-      iris *= 1 - ease(0.05, 0.45, u) * (1 - ease(0.55, 0.95, u));
-      if (u >= 0.5) showing = i + 1;
-    });
-    const side = 2 * shot.r * LENS_OPENING;
-    loupe.style.transform =
-      `translate3d(${(shot.cx * width - side / 2).toFixed(1)}px,${(shot.cy * height - side / 2).toFixed(1)}px,0) ` +
-      `scale(${(side / LENS_BASE).toFixed(4)})`;
-    lensWindow.style.transform = `scale(${(open * iris).toFixed(3)})`;
-    const drift = REDUCED_MOTION ? 0 : holdAt(showing, p).t - 0.5;
-    details.forEach((img, i) => {
-      img.style.opacity = i === showing ? "1" : "0";
-      if (i === showing) img.style.transform = `translate3d(0,${(-drift * 14).toFixed(2)}%,0)`;
-    });
-  }
-
-  /** The key light moves with the story: each passage carries one setup into the next. */
+  /** The lights move with the story: each passage carries one setup into the next. */
   function setLight(p: number) {
     let from = lightParts[0];
-    let k = [...from.key];
-    let strength = from.strength;
-    let rimStrength = from.rim;
-    tint.copy(from.tint);
-    for (let i = 0; i < 4; i++) {
+    const k = [...from.key];
+    let { strength, rim: rimStrength, env, exposure } = from;
+    key.color.copy(from.tint);
+    rim.color.copy(from.rimTint);
+    for (let i = 0; i < lightParts.length - 1; i++) {
       const u = travel(i, p);
       if (u <= 0) break;
       const to = lightParts[i + 1];
-      k = k.map((v, n) => THREE.MathUtils.lerp(v, to.key[n], u));
+      to.key.forEach((v, n) => (k[n] = THREE.MathUtils.lerp(k[n], v, u)));
       strength = THREE.MathUtils.lerp(strength, to.strength, u);
       rimStrength = THREE.MathUtils.lerp(rimStrength, to.rim, u);
-      tint.lerp(to.tint, u);
+      env = THREE.MathUtils.lerp(env, to.env, u);
+      exposure = THREE.MathUtils.lerp(exposure, to.exposure, u);
+      key.color.lerp(to.tint, u);
+      rim.color.lerp(to.rimTint, u);
       from = to;
     }
     key.position.set(k[0], k[1], k[2]);
-    key.color.copy(tint);
     key.intensity = strength;
     rim.intensity = rimStrength;
+    productScene.environmentIntensity = env;
+    return exposure;
   }
 
   interface Pose {
@@ -361,36 +332,30 @@ export function createOrbScene(canvas: HTMLCanvasElement): OrbScene {
   }
 
   const lerp = THREE.MathUtils.lerp;
-  const blend = (a: Pose, b: Pose, t: number): Pose => ({
-    x: lerp(a.x, b.x, t),
-    y: lerp(a.y, b.y, t),
-    size: lerp(a.size, b.size, t),
-    lean: lerp(a.lean, b.lean, t),
-    nod: lerp(a.nod, b.nod, t),
-    turn: lerp(a.turn, b.turn, t),
-  });
 
   /*
    * The packages travel as solid objects, never fading through one another.
    * Each passage moves in its own way: the water carries the first off
-   * sideways, the drop lifts away as the jar surfaces from below, the jar
-   * slides off as the tube swings down from the corner, and at the close the
-   * tube glides to its place while the other three join it on the shelf.
+   * sideways as the second slides in, the second lifts away while the jar
+   * surfaces from below, the jar slides off as the tube swings down from the
+   * corner, the tube rises out of the light with the symbol behind it, and
+   * the four rise together as the symbol leaves.
    */
   function placeProducts(h: number, p: number) {
     // Nothing to place until the models have arrived.
     if (products.models.length < 4 || !boxes || boxes.slots.length < 4 || boxes.lineup.length < 4) return;
-    const upright = width < height;
     const float = REDUCED_MOTION ? 0 : 1;
-    const t = [travel(0, p), travel(1, p), travel(2, p), travel(3, p)];
+    const t = [travel(0, p), travel(1, p), travel(2, p)];
     const trips = [trip(0, "x"), trip(1, "y"), trip(2, "x")];
-    // One scale for the whole shelf, so the four keep their true proportions.
+    const home = passage(4, p);
+    // One scale for the whole group, so the four keep their true proportions.
     const unit = Math.min(
       ...products.models.map((m, i) => {
         const box = boxes!.lineup[i];
         return Math.min(box.w / (m.aspect * m.height), box.h / (m.height * 1.04));
       }),
     );
+    let showCast = false;
 
     products.models.forEach((model, i) => {
       const look = POSES[i];
@@ -398,132 +363,96 @@ export function createOrbScene(canvas: HTMLCanvasElement): OrbScene {
       const box = boxes!.slots[i];
       const turned = lerp(look.from, look.to, smooth(0, 1, hold.t));
       let pose: Pose = { ...fit(model, box, look.lean, look.nod), lean: look.lean, nod: look.nod, turn: turned };
-      pose.size *= 0.96 + 0.04 * smooth(0, 1, hold.t);
-
-      const shelfBox = boxes!.lineup[i];
-      const size = unit * model.height;
-      const shelf: Pose = {
-        x: shelfBox.x + shelfBox.w / 2,
-        y: shelfBox.y + shelfBox.h - size / 2,
-        size,
-        lean: 0,
-        nod: model.height < 0.7 ? 0.1 : 0,
-        turn: SHELF_TURNS[i],
-      };
+      // It keeps coming slightly closer for as long as it is on stage.
+      pose.size *= 0.94 + 0.06 * hold.t;
 
       const into = i === 0 ? 1 : t[i - 1];
-      const out = i < 3 ? t[i] : 0;
-      const gathered = t[3];
-      let opacity = 1;
+      const out = i < 3 ? t[i] : travel(3, p);
+      let shown = i === 0 ? out < 1 : into > 0 && out < 1;
+      let mirror = look.mirror;
 
-      // Arrivals.
       if (i === 0) {
-        // Rises as the hero lifts; upright it stays put, clear of the words.
-        const arrive = ease(upright ? 0.6 : 0.2, 1, h);
-        pose.y += (1 - arrive) * height * (upright ? 0.03 : 0.6);
-        pose.turn -= (1 - arrive) * 0.8;
-        opacity = ease(upright ? 0.55 : 0.2, upright ? 0.9 : 0.5, h);
+        // Rises out of the water right behind the departing symbol.
+        const arrive = ease(0, 1, h);
+        pose.y += (1 - arrive) * height * PAN;
+        pose.turn -= (1 - arrive) * 0.9;
+        pose.x -= out * trips[0];
+        pose.lean += out * 0.4;
+        pose.turn -= out * 1.2;
+        mirror *= ease(0.8, 1, h);
+        shown &&= arrive > 0;
       } else if (i === 1) {
         pose.x += (1 - into) * trips[0];
-        pose.lean += (1 - into) * 0.55;
+        pose.lean += (1 - into) * 0.5;
         pose.turn += (1 - into) * 1.2;
+        pose.y -= out * trips[1];
+        pose.turn += out * 1.6;
       } else if (i === 2) {
         pose.y += (1 - into) * trips[1];
         pose.turn -= (1 - into) * 1.6;
+        pose.x -= out * trips[2];
+        pose.turn -= out * 1.4;
       } else {
         pose.x += (1 - into) * trips[2];
         pose.y -= (1 - into) * height * 0.28;
         pose.lean -= (1 - into) * 0.8;
         pose.turn += (1 - into) * 1.4;
+        pose.y -= out * height * PAN;
+        pose.lean += out * 0.35;
+        pose.turn += out * 0.9;
+        showCast = shown;
       }
 
-      // Departures.
-      if (i === 0) {
-        pose.x -= out * trips[0];
-        pose.lean += out * 0.45;
-        pose.turn -= out * 1.2;
-      } else if (i === 1) {
-        pose.y -= out * trips[1];
-        pose.turn += out * 1.6;
-      } else if (i === 2) {
-        pose.x -= out * trips[2];
-        pose.size *= 1 - out * 0.3;
-        pose.turn -= out * 1.4;
-      }
-
-      let shown = (i === 0 || into > 0) && out < 1;
-      if (i === 3) {
-        pose = blend(pose, shelf, gathered);
-      } else if (gathered > 0 && out >= 1) {
-        // The first three return together from the left, keeping their order.
-        pose = { ...shelf, x: shelf.x - (1 - gathered) * width * 1.1, turn: shelf.turn - (1 - gathered) * 1.2 };
+      // The close: all four rise from below, one a beat after the other,
+      // following the symbol out of the top.
+      const gather = ease(0.1 + i * 0.05, 0.72 + i * 0.05, home);
+      if (gather > 0) {
+        const shelfBox = boxes!.lineup[i];
+        const size = unit * model.height;
+        const rest = 1 - gather;
+        const side = i === 0 ? -1 : i === 3 ? 1 : 0;
+        pose = {
+          x: shelfBox.x + shelfBox.w / 2 + side * rest * width * 0.1,
+          y: shelfBox.y + shelfBox.h - size / 2 + rest * height * PAN,
+          size,
+          lean: side * rest * 0.35,
+          nod: model.height < 0.7 ? 0.12 : 0.03,
+          turn: SHELF_TURNS[i] + rest * (i % 2 ? 1.5 : -1.5),
+        };
+        mirror = 0.28 * gather;
         shown = true;
       }
 
-      model.setOpacity(shown ? opacity : 0);
-      if (!shown || opacity <= 0.01) return;
-      const bob = float * Math.sin(elapsed * 0.8 + i * 1.7) * 0.004 * (1 - gathered);
-      model.pivot.position.set(
-        (pose.x / width - 0.5) * (width / height) * VIEW,
-        (0.5 - pose.y / height - bob) * VIEW,
-        0,
-      );
-      model.pivot.scale.setScalar((pose.size / height) * VIEW);
-      model.pivot.rotation.set(pose.nod, pose.turn, pose.lean);
-      // Settled on the shelf, the four answer one after another: the pump
-      // presses, the pipette lifts, the lid rises, then rest.
-      const call = smooth(0, 1, (p - 0.91 - i * 0.017) / 0.035);
-      model.setGesture(hold.gesture * (1 - gathered) + (REDUCED_MOTION ? 0 : Math.sin(call * Math.PI) * 0.8));
-    });
-  }
-
-  /*
-   * Measuring marks drawn to the packages as they hold: the serum's focus
-   * brackets, and each callout's line from its label to the part it names.
-   * Worked out once per layout, from the same fit the packages stand in.
-   */
-  function annotate() {
-    if (products.models.length < 4 || !boxes || boxes.slots.length < 4) return;
-    const panel = document.querySelector<HTMLElement>(".story__sticky");
-    if (!panel) return;
-    const origin = panel.getBoundingClientRect();
-    const acts = panel.querySelectorAll<HTMLElement>("[data-act]");
-    products.models.forEach((model, i) => {
-      const look = POSES[i];
-      const pose = fit(model, boxes!.slots[i], look.lean, look.nod);
-      const c = Math.cos(look.lean);
-      const s = Math.sin(look.lean);
-      if (i === 1) {
-        const focus = document.querySelector<HTMLElement>("[data-focus]");
-        const w = pose.size * (model.aspect * c + Math.abs(s)) * 1.08;
-        const h = pose.size * (c + model.aspect * Math.abs(s)) * 1.06;
-        if (focus) {
-          focus.style.left = pose.x - w / 2 + "px";
-          focus.style.top = pose.y - h / 2 + "px";
-          focus.style.width = w + "px";
-          focus.style.height = h + "px";
-        }
+      model.setOpacity(shown ? 1 : 0);
+      if (!shown) {
+        model.setReflection(0, 0);
+        return;
       }
-      const act = acts[i];
-      const note = act?.querySelector<HTMLElement>("[data-note]");
-      const line = act?.querySelector<SVGLineElement>("[data-leader] line");
-      const dot = act?.querySelector<SVGCircleElement>("[data-leader] circle");
-      if (!note || !line || !dot || note.offsetParent === null) return;
-      const [across, up] = PARTS[i];
-      const ax = pose.x + (across * c - up * s) * pose.size;
-      const ay = pose.y - (across * s + up * c) * Math.cos(look.nod) * pose.size;
-      const label = note.getBoundingClientRect();
-      const lx = label.left - origin.left;
-      const right = ax > lx + label.width / 2;
-      const sx = right ? lx + label.width + 10 : lx - 10;
-      const sy = label.top - origin.top + label.height / 2;
-      line.setAttribute("x1", sx.toFixed(1));
-      line.setAttribute("y1", sy.toFixed(1));
-      line.setAttribute("x2", ax.toFixed(1));
-      line.setAttribute("y2", ay.toFixed(1));
-      dot.setAttribute("cx", ax.toFixed(1));
-      dot.setAttribute("cy", ay.toFixed(1));
+      const bob = float * Math.sin(elapsed * 0.8 + i * 1.7) * 0.003 * (1 - gather);
+      const unitsX = (pose.x / width - 0.5) * (width / height) * VIEW;
+      const unitsY = (0.5 - pose.y / height - bob) * VIEW;
+      const scale = (pose.size / height) * VIEW;
+      model.pivot.position.set(unitsX, unitsY, 0);
+      model.pivot.scale.setScalar(scale);
+      model.pivot.rotation.set(pose.nod, pose.turn, pose.lean);
+      // The surface meets the lowest point of the (possibly tipped) package.
+      const low = (Math.cos(pose.lean) + model.aspect * Math.abs(Math.sin(pose.lean))) / 2;
+      model.setReflection(mirror, unitsY - low * scale);
+      // Settled together, the four answer one after another: the pump
+      // presses, the pipette lifts, the lid rises, then rest.
+      const call = smooth(0, 1, (p - 0.945 - i * 0.012) / 0.03);
+      model.setGesture(gather > 0 ? (REDUCED_MOTION ? 0 : Math.sin(call * Math.PI) * 0.8) : hold.gesture);
+
+      if (i === 3 && cast && showCast) {
+        const w = pose.size * (cast.offsetWidth / (cast.offsetHeight || 1) || 0.41);
+        const sun = 0.7 + 0.6 * hold.t;
+        cast.style.height = pose.size.toFixed(1) + "px";
+        cast.style.transform =
+          `translate3d(${(pose.x - w / 2 + CAST_OFFSET[0] * pose.size * sun).toFixed(1)}px,` +
+          `${(pose.y - pose.size / 2 + CAST_OFFSET[1] * pose.size).toFixed(1)}px,0) rotate(${(-pose.lean).toFixed(3)}rad)`;
+      }
     });
+    if (cast) cast.style.visibility = showCast ? "visible" : "hidden";
   }
 
   function resize() {
@@ -537,7 +466,6 @@ export function createOrbScene(canvas: HTMLCanvasElement): OrbScene {
     productCamera.aspect = width / height;
     productCamera.updateProjectionMatrix();
     compose();
-    annotate();
     render();
   }
 
@@ -549,7 +477,7 @@ export function createOrbScene(canvas: HTMLCanvasElement): OrbScene {
     elapsed += dt;
 
     // Light damping hides wheel steps without detaching from the scroll.
-    const k = started ? 1 - Math.exp(-dt * 9) : 1;
+    const k = started ? 1 - Math.exp(-dt * 7.5) : 1;
     started = true;
     current.hero += (target.hero - current.hero) * k;
     current.story += (target.story - current.story) * k;
@@ -584,10 +512,7 @@ export function createOrbScene(canvas: HTMLCanvasElement): OrbScene {
   if (panel) resizeObserver.observe(panel);
   document.fonts?.ready.then(() => resize());
   // Models can arrive after the only frame of a still page.
-  products.ready.then(() => {
-    annotate();
-    render();
-  });
+  products.ready.then(() => render());
   resize();
 
   const io = new IntersectionObserver((entries) => {

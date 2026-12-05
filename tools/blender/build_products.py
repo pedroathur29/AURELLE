@@ -22,7 +22,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
 LABELS = os.path.join(HERE, "labels")
 OUT = os.path.join(ROOT, "src", "assets", "products", "aurelle-products.glb")
-SEG = 48
+SEG = 64
 
 
 # ---------------------------------------------------------------- helpers
@@ -261,12 +261,17 @@ lathe("serum_pipette", bulb, clear_glass("serum_bulb", 0.34), p, seg=36)
 
 # ---- Hidratante: frosted cream jar, printed wordmark, brushed lid -------
 p = root("hidratante", 3.0)
-jar = [(0.0, 0.0), (0.44, 0.0)] + fillet(0.44, 0.058, 0.058, -90, 0)[1:]
-jar += [(0.498, 0.662)] + fillet(0.49, 0.662, 0.008, 0, 90)[1:] + [(0.478, 0.672), (0.474, 0.7), (0.0, 0.7)]
+# The photograph shows the thick glass foot below the cream: its own glossier,
+# cooler material.
+foot = [(0.0, 0.0), (0.44, 0.0)] + fillet(0.44, 0.058, 0.058, -90, 0)[1:] + [(0.498, 0.098)]
+lathe("hidratante_foot", foot, material("hidratante_foot", "#dcd8cb", 0.16, coat=1.0, coat_rough=0.04), p)
+jar = [(0.498, 0.098), (0.4965, 0.103), (0.498, 0.108), (0.498, 0.662)] + fillet(0.49, 0.662, 0.008, 0, 90)[1:] + [(0.478, 0.672), (0.474, 0.7), (0.0, 0.7)]
 lathe("hidratante_jar", jar, material("hidratante_glass", "#f2ebde", 0.42, coat=0.5, coat_rough=0.25,
       image="hidratante.png", rough_map="matte.png"), p, v_of=lambda z: min(1.0, z / 0.66))
 lid = [(0.0, 0.69), (0.497, 0.69), (0.504, 0.694), (0.507, 0.702)]
-lid += fillet(0.487, 0.98, 0.02, 0, 90) + [(0.0, 1.0)]
+lid += fillet(0.487, 0.98, 0.02, 0, 90)
+# A fine groove inside the rim and a slight crown, so the top catches light.
+lid += [(0.452, 1.0), (0.447, 0.996), (0.436, 0.996), (0.431, 1.0), (0.3, 1.004), (0.15, 1.0065), (0.0, 1.0072)]
 lathe("hidratante_lid", lid, gold_brushed, p, u_scale=10.0, seg=64)
 
 # ---- Protetor: soft tube standing on its gold flip cap -------------------

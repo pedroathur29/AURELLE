@@ -1,11 +1,13 @@
 /*
- * The story's timeline, shared by the 3D scene, the material behind it and
- * the words, so all three agree on what is happening. p runs 0..1 through
- * the story: four holds, three passages between products and a last passage
- * that gathers the four into the closing line-up.
+ * The story's timeline, shared by the 3D scene, the grounds behind it and the
+ * words, so all three agree on what is happening. p runs 0..1 through the
+ * story: six stations (the four gestures, the symbol on its own, the close)
+ * joined by five passages. Passages are long and holds short, so the page is
+ * nearly always moving with the finger and never cuts from frame to frame.
  *
- * Inside a passage the order is fixed: the words leave, then the packages
- * travel (opaque, never through one another), then the next words arrive.
+ * Inside a passage the order is fixed: the words leave, the next ground grows
+ * over the last while the packages travel (opaque, never through one
+ * another), then the next words arrive.
  */
 const clamp = (v: number) => Math.min(1, Math.max(0, v));
 export const smooth = (from: number, to: number, v: number) => {
@@ -14,22 +16,32 @@ export const smooth = (from: number, to: number, v: number) => {
 };
 
 export const PASSAGES: [number, number][] = [
-  [0.12, 0.23], // water to drop
-  [0.34, 0.45], // drop to cream
-  [0.56, 0.67], // cream to sunlight
-  [0.78, 0.92], // sunlight to the line-up
+  [0.09, 0.21], // water to the drop
+  [0.27, 0.39], // drop to cream
+  [0.45, 0.57], // cream to sunlight
+  [0.63, 0.76], // sunlight to dusk: the symbol, alone
+  [0.82, 0.95], // the symbol leaves, the four gather
 ];
+
+/** Station i's resting point, for the progress rail. */
+export const stationAt = (i: number) => (i === 0 ? 0.04 : (PASSAGES[i - 1][1] + (PASSAGES[i]?.[0] ?? 1)) / 2);
 
 /** Linear 0..1 progress of a passage. */
 export const passage = (i: number, p: number) => clamp((p - PASSAGES[i][0]) / (PASSAGES[i][1] - PASSAGES[i][0]));
 
-/** How far the packages and the material have travelled in a passage. */
-export const travel = (i: number, p: number) => smooth(0.14, 0.86, passage(i, p));
+/** How far the packages and grounds have travelled in a passage. */
+export const travel = (i: number, p: number) => smooth(0.06, 0.94, passage(i, p));
 
-/** Words of act i (0..3; 4 is the close). h: 0..1 as the hero scrolls away. */
+/**
+ * Words of station i (0..4; 5 is the close). h: 0..1 as the hero scrolls
+ * away.
+ */
 export function wordsAt(i: number, h: number, p: number) {
-  const enter = i === 0 ? smooth(0.7, 1, h) : smooth(0.82, 1, passage(i - 1, p));
-  const leave = i < 4 ? smooth(0, 0.2, passage(i, p)) : 0;
+  // Where the scene pans vertically (symbol and close), the words wait until
+  // what rises from below has passed their place, and leave early.
+  const from = i === 4 ? 0.72 : i === 5 ? 0.76 : 0.6;
+  const enter = i === 0 ? smooth(0.65, 1, h) : smooth(from, 0.99, passage(i - 1, p));
+  const leave = i === 4 ? smooth(0, 0.24, passage(i, p)) : i < 5 ? smooth(0.02, 0.4, passage(i, p)) : 0;
   return { enter, leave };
 }
 
@@ -42,6 +54,6 @@ export function holdAt(i: number, p: number) {
   const mid = settled + (leaving - settled) * 0.6;
   return {
     t: clamp((p - from) / (to - from)),
-    gesture: smooth(settled - 0.03, mid, p) * (1 - smooth(leaving, leaving + 0.05, p)),
+    gesture: smooth(settled - 0.04, mid, p) * (1 - smooth(leaving, leaving + 0.06, p)),
   };
 }

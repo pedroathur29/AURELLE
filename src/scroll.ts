@@ -2,7 +2,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import gsap from "gsap";
 import type { OrbScene } from "./orb/scene";
 import { createGrounds } from "./grounds";
-import { passage, smooth, wordsAt } from "./storyTimeline";
+import { passage, stationAt, wordsAt, smooth, travel } from "./storyTimeline";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -11,9 +11,10 @@ const REDUCED_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)").mat
 /** Plain stacked story: reduced motion, or no WebGL. */
 export function useStaticStory(stage: HTMLElement) {
   document.documentElement.classList.add("is-static");
+  document.documentElement.classList.remove("header-dark");
   stage.style.transform = stage.style.visibility = "";
   document
-    .querySelectorAll<HTMLElement>(".hero__content, .act__copy > *, .act__note, .finale__title, .shelf__plinth, .finale__cta, [data-finale]")
+    .querySelectorAll<HTMLElement>("[data-rail], .hero__content, .act__copy > *, .finale__title, .shelf__label, .finale__cta, [data-finale]")
     .forEach((el) => el.removeAttribute("style"));
   ScrollTrigger.refresh();
 }
@@ -35,20 +36,16 @@ const ramp = (from: number, to: number, v: number) => {
 export function initScrollytelling(stage: HTMLElement) {
   const story = document.getElementById("story")!;
   const sticky = story.querySelector<HTMLElement>(".story__sticky")!;
-  const acts = Array.from(story.querySelectorAll<HTMLElement>("[data-act]")).map((el) => ({
-    el,
-    words: Array.from(el.querySelector<HTMLElement>(".act__copy")!.children) as HTMLElement[],
-    note: el.querySelector<HTMLElement>("[data-note]"),
-    leader: el.querySelector<SVGLineElement>("[data-leader] line"),
-    dot: el.querySelector<SVGCircleElement>("[data-leader] circle"),
-  }));
+  const acts = Array.from(story.querySelectorAll<HTMLElement>("[data-act] .act__copy"), (el) => Array.from(el.children) as HTMLElement[]);
   const finale = story.querySelector<HTMLElement>("[data-finale]")!;
   const closing = [
     finale.querySelector<HTMLElement>(".finale__title")!,
     finale.querySelector<HTMLElement>(".finale__cta")!,
+    ...finale.querySelectorAll<HTMLElement>(".shelf__label"),
   ];
-  // The plinths are built step by step, from the lowest up.
-  const plinths = Array.from(finale.querySelectorAll<HTMLElement>(".shelf__plinth"));
+  const rail = story.querySelector<HTMLElement>("[data-rail]")!;
+  const railFill = rail.querySelector<HTMLElement>("[data-rail-fill]")!;
+  const stations = Array.from(rail.querySelectorAll<HTMLButtonElement>("[data-station]"));
   const grounds = createGrounds(stage);
   const heroContent = document.querySelector<HTMLElement>(".hero__content")!;
   let orb: OrbScene | null = null;
@@ -71,16 +68,32 @@ export function initScrollytelling(stage: HTMLElement) {
   };
 
   /*
-   * Each act's words move their own way: sliding in from the side the
-   * package leaves free, falling like a drop, or surfacing from below.
-   * [x, y] in pixels, per line, at the start of the entrance.
+   * Each act's words travel their own way, as part of the scene: carried in on
+   * the water, falling like the drop, surfacing through the cream, sliding with
+   * the light. [x, y] as shares of the screen: where they come from, where they
+   * go.
    */
-  const FROM: [number, number][][] = [
-    [[-60, 0], [-40, 0], [-24, 0]],
-    [[60, 0], [40, 0], [24, 0]],
-    [[0, -44], [0, 28], [0, 20]],
-    [[0, 56], [36, 0], [24, 0]],
+  const PATHS: { from: [number, number]; to: [number, number] }[] = [
+    { from: [0, 0.1], to: [0, -0.14] },
+    { from: [0, -0.2], to: [0, -0.16] },
+    { from: [0, 0.18], to: [0, -0.18] },
+    { from: [0.14, 0], to: [0, -0.12] },
+    { from: [0, 0.14], to: [0, -0.14] },
   ];
+
+  // Which station fills the screen, for the rail and for ink colour.
+  let current = -1;
+  const setStation = (n: number) => {
+    if (n === current) return;
+    current = n;
+    stations.forEach((b, i) => (i === n ? b.setAttribute("aria-current", "step") : b.removeAttribute("aria-current")));
+    sticky.dataset.tone = n === 1 || n === 4 ? "dark" : "light";
+  };
+  stations.forEach((button, i) =>
+    button.addEventListener("click", () => {
+      window.scrollTo({ top: start + length * stationAt(i), behavior: "smooth" });
+    }),
+  );
 
   const move = (el: HTMLElement, shown: number, x: number, y: number) => {
     el.style.opacity = shown.toFixed(3);
@@ -93,7 +106,7 @@ export function initScrollytelling(stage: HTMLElement) {
     // The first frame after a pause steps as if one frame had passed.
     const dt = last ? Math.min((now - last) / 1000, 0.05) : 1 / 60;
     last = now;
-    shown += (target - shown) * (REDUCED_MOTION ? 1 : 1 - Math.exp(-dt * 9));
+    shown += (target - shown) * (REDUCED_MOTION ? 1 : 1 - Math.exp(-dt * 7.5));
     if (Math.abs(target - shown) < 0.5) shown = target;
     else frame = requestAnimationFrame(update);
     if (shown === target) last = 0;
@@ -103,34 +116,44 @@ export function initScrollytelling(stage: HTMLElement) {
 
     if (!isStatic()) {
       // Opacity only, so screen readers can always read the narrative.
-      acts.forEach(({ words, note, leader, dot }, i) => {
+      const w = sticky.clientWidth;
+      acts.forEach((words, i) => {
         const { enter, leave } = wordsAt(i, h, p);
-        // The callout draws its line from the label to the part it names.
-        const drawn = smooth(0.35, 1, enter) * (1 - leave);
-        if (note) note.style.opacity = drawn.toFixed(3);
-        if (leader) leader.style.strokeDashoffset = (1 - drawn).toFixed(3);
-        if (dot) dot.style.opacity = smooth(0.85, 1, drawn).toFixed(3);
+        const { from, to } = PATHS[i];
         words.forEach((line, n) => {
-          const t = smooth(n * 0.18, n * 0.18 + 0.64, enter);
-          const [x, dy] = FROM[i][n];
-          move(line, t * (1 - leave), x * (1 - t), dy * (1 - t) - leave * 12);
+          const t = smooth(n * 0.16, n * 0.16 + 0.68, enter);
+          const gone = smooth(n * 0.08, n * 0.08 + 0.84, leave);
+          const deep = 1 + n * 0.35;
+          const x = (from[0] * (1 - t) + to[0] * gone) * w * deep;
+          const y = (from[1] * (1 - t) + to[1] * gone) * stageHeight * deep;
+          move(line, t * (1 - gone), x, y);
         });
       });
 
-      const close = wordsAt(4, h, p).enter;
+      const close = wordsAt(5, h, p).enter;
       closing.forEach((el, n) => {
         const t = smooth(n * 0.08, n * 0.08 + 0.55, close);
-        move(el, t, 0, (1 - t) * 18);
+        move(el, t, 0, (1 - t) * 28);
       });
-      plinths.forEach((el, n) => {
-        const t = smooth(n * 0.1, n * 0.1 + 0.5, close);
-        el.style.opacity = smooth(0, 0.3, t).toFixed(3);
-        el.style.transform = "translate3d(0," + ((1 - t) * 100).toFixed(1) + "%,0)";
-      });
+
+      // The rail: present through the four gestures, filling as they pass.
+      let station = 0;
+      for (let i = 0; i < 5; i++) if (passage(i, p) > 0.5) station = i + 1;
+      setStation(station);
+      const present = smooth(0.8, 1, h) * (1 - smooth(0.2, 0.6, passage(3, p)));
+      rail.style.opacity = present.toFixed(3);
+      rail.style.visibility = present > 0.01 ? "visible" : "hidden";
+      railFill.style.transform = `scaleX(${smooth(-0.04, 0.66, p).toFixed(4)})`;
+
       // Not clickable until it can be seen.
-      finale.style.pointerEvents = passage(3, p) > 0.9 ? "auto" : "";
+      finale.style.pointerEvents = passage(4, p) > 0.9 ? "auto" : "";
 
       grounds.paint(h, p);
+
+      // The header takes the tone of the ground that has reached it.
+      const dusk = travel(3, p) > 0.78 && travel(4, p) < 0.78;
+      const bench = smooth(0.36, 0.9, passage(0, p)) > 0.7 && travel(1, p) < 0.8;
+      document.documentElement.classList.toggle("header-dark", (bench || dusk) && target < start + length + 40);
 
       heroContent.style.opacity = (1 - ramp(0.08, 0.55, h)).toFixed(3);
       heroContent.style.transform = "translate3d(0," + (-h * 60).toFixed(1) + "px,0)";

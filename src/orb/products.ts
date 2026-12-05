@@ -20,6 +20,10 @@ export interface ProductModel {
   height: number;
   /** Widest side over height, to fit the package into a box. */
   aspect: number;
+  /** The package seen again in the surface under it; added to the scene. */
+  reflection: THREE.Group;
+  /** strength 0..1; floor: the surface's height in scene units. */
+  setReflection(strength: number, floor: number): void;
   setOpacity(o: number): void;
   /** 0..1: the package's own small gesture (pump, pipette, lid). */
   setGesture(g: number): void;
@@ -80,6 +84,38 @@ function contactShadow() {
   return new THREE.Sprite(new THREE.SpriteMaterial({ map, transparent: true, depthWrite: false }));
 }
 
+const isFrosted = (name: string) => /_glass$/.test(name);
+const isClear = (name: string) => /_(dip|rod|bulb)$/.test(name);
+
+/*
+ * A copy of a material for the mirror image: the same look, fading out with
+ * the distance below the surface.
+ */
+function mirrored(source: THREE.Material, uniforms: Record<string, THREE.IUniform>) {
+  const m = source.clone() as THREE.MeshStandardMaterial;
+  if (isFrosted(m.name)) glassShading(m, FROSTED_GLOW, 2.6);
+  else if (isClear(m.name)) glassShading(m, CLEAR_GLOW, 3.2);
+  const shade = m.onBeforeCompile;
+  const key = m.customProgramCacheKey();
+  m.onBeforeCompile = (shader, renderer) => {
+    shade.call(m, shader, renderer);
+    Object.assign(shader.uniforms, uniforms);
+    shader.vertexShader = shader.vertexShader
+      .replace("void main() {", "varying float vWorldY;\nvoid main() {")
+      .replace("#include <project_vertex>", "#include <project_vertex>\nvWorldY = (modelMatrix * vec4(transformed, 1.0)).y;");
+    shader.fragmentShader = shader.fragmentShader
+      .replace("void main() {", "uniform float uFloor;\nuniform float uFade;\nuniform float uStrength;\nvarying float vWorldY;\nvoid main() {")
+      .replace(
+        "#include <dithering_fragment>",
+        "gl_FragColor.a *= uStrength * pow(smoothstep(uFloor - uFade, uFloor, vWorldY), 1.6);\n#include <dithering_fragment>",
+      );
+  };
+  m.customProgramCacheKey = () => "aurelle-mirror-" + key;
+  m.transparent = true;
+  m.depthWrite = false;
+  return m;
+}
+
 function prepare(root: THREE.Object3D, height: number, anisotropy: number): ProductModel {
   root.position.set(0, 0, 0);
   root.updateMatrixWorld(true);
@@ -112,8 +148,8 @@ function prepare(root: THREE.Object3D, height: number, anisotropy: number): Prod
     // Labels are read at an angle as the products turn: keep them crisp.
     const map = (m as THREE.MeshStandardMaterial).map;
     if (map) map.anisotropy = Math.min(8, anisotropy);
-    if (/_glass$/.test(m.name)) glassShading(m, FROSTED_GLOW, 2.6);
-    else if (/_(dip|rod|bulb)$/.test(m.name)) glassShading(m, CLEAR_GLOW, 3.2);
+    if (isFrosted(m.name)) glassShading(m, FROSTED_GLOW, 2.6);
+    else if (isClear(m.name)) glassShading(m, CLEAR_GLOW, 3.2);
     if (m.transparent && mesh.isMesh) {
       // Glass over liquid: draw the liquid and inner parts first, the glass
       // shell on top, and let neither hide what is behind it.
@@ -122,6 +158,24 @@ function prepare(root: THREE.Object3D, height: number, anisotropy: number): Prod
     }
     materials.push({ m, opacity: m.opacity, transparent: m.transparent });
   });
+
+  // The mirror image: a flipped copy of the package alone (no ground shadow),
+  // drawn before everything else.
+  const mirrorUniforms = { uFloor: { value: 0 }, uFade: { value: 1 }, uStrength: { value: 0 } };
+  const image = pivot.clone(true);
+  const sprites: THREE.Object3D[] = [];
+  image.traverse((o) => {
+    if ((o as THREE.Sprite).isSprite) sprites.push(o);
+    const mesh = o as THREE.Mesh;
+    if (!mesh.isMesh) return;
+    mesh.material = mirrored(mesh.material as THREE.Material, mirrorUniforms);
+    mesh.renderOrder = -1;
+  });
+  sprites.forEach((o) => o.removeFromParent());
+  const reflection = new THREE.Group();
+  reflection.add(image);
+  reflection.scale.y = -1;
+  reflection.visible = false;
 
   /*
    * Each package's gesture, in its own units (the file's, before the scale
@@ -157,9 +211,21 @@ function prepare(root: THREE.Object3D, height: number, anisotropy: number): Prod
 
   return {
     pivot,
+    reflection,
     height,
     aspect: width,
     setGesture,
+    setReflection(strength: number, floor: number) {
+      reflection.visible = strength > 0.01;
+      if (!reflection.visible) return;
+      reflection.position.y = floor;
+      image.position.set(pivot.position.x, pivot.position.y - floor, pivot.position.z);
+      image.rotation.copy(pivot.rotation);
+      image.scale.copy(pivot.scale);
+      mirrorUniforms.uFloor.value = floor;
+      mirrorUniforms.uFade.value = pivot.scale.y * 0.46;
+      mirrorUniforms.uStrength.value = strength;
+    },
     setOpacity(o: number) {
       pivot.visible = o > 0.01;
       materials.forEach(({ m, opacity, transparent }) => {
@@ -213,7 +279,10 @@ export function createProducts(onError: () => void, anisotropy = 1) {
         }
       };
       loaded?.traverse(free);
-      models.forEach((model) => model.pivot.traverse(free));
+      models.forEach((model) => {
+        model.pivot.traverse(free);
+        model.reflection.traverse((o) => ((o as THREE.Mesh).material as THREE.Material | undefined)?.dispose());
+      });
     },
   };
 }
