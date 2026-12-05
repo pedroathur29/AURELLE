@@ -8,7 +8,7 @@
       name="description"
       content="AURELLE combina cosmética botânica e ciência cosmética moderna em uma rotina de skincare premium e acessível. Sua pele, em equilíbrio."
     />
-    <meta name="theme-color" content="#F5F0E8" />
+    <meta name="theme-color" content="#E1ECDD" />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
 
     <meta property="og:type" content="website" />
@@ -27,18 +27,50 @@
     <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
 
     <div id="orb-stage" class="orb-stage" aria-hidden="true">
-      <!-- One material that changes state with the scroll: a pool of water, a
-           drop, a swirl of cream, a low sun, and at last the arch the four
-           packages stand in. scroll.ts moves it with transforms. -->
-      <div class="matter" data-matter>
-        <i class="matter__wash" data-wash></i>
-        <i class="matter__shape" data-shape></i>
-        <svg class="matter__ripples" data-ripples viewBox="0 0 200 200" preserveAspectRatio="none">
-          <circle cx="100" cy="100" r="99" /><circle cx="100" cy="100" r="99" /><circle cx="100" cy="100" r="99" />
-        </svg>
-        <svg class="matter__swirl" data-swirl viewBox="0 0 200 200"><path pathLength="1" /></svg>
-        <svg class="matter__rays" data-rays viewBox="0 0 200 200"><line x1="100" y1="4" x2="100" y2="26" transform="rotate(0 100 100)" /><line x1="100" y1="14" x2="100" y2="26" transform="rotate(15 100 100)" /><line x1="100" y1="4" x2="100" y2="26" transform="rotate(30 100 100)" /><line x1="100" y1="14" x2="100" y2="26" transform="rotate(45 100 100)" /><line x1="100" y1="4" x2="100" y2="26" transform="rotate(60 100 100)" /><line x1="100" y1="14" x2="100" y2="26" transform="rotate(75 100 100)" /><line x1="100" y1="4" x2="100" y2="26" transform="rotate(90 100 100)" /><line x1="100" y1="14" x2="100" y2="26" transform="rotate(105 100 100)" /><line x1="100" y1="4" x2="100" y2="26" transform="rotate(120 100 100)" /><line x1="100" y1="14" x2="100" y2="26" transform="rotate(135 100 100)" /><line x1="100" y1="4" x2="100" y2="26" transform="rotate(150 100 100)" /><line x1="100" y1="14" x2="100" y2="26" transform="rotate(165 100 100)" /><line x1="100" y1="4" x2="100" y2="26" transform="rotate(180 100 100)" /><line x1="100" y1="14" x2="100" y2="26" transform="rotate(195 100 100)" /><line x1="100" y1="4" x2="100" y2="26" transform="rotate(210 100 100)" /><line x1="100" y1="14" x2="100" y2="26" transform="rotate(225 100 100)" /><line x1="100" y1="4" x2="100" y2="26" transform="rotate(240 100 100)" /><line x1="100" y1="14" x2="100" y2="26" transform="rotate(255 100 100)" /><line x1="100" y1="4" x2="100" y2="26" transform="rotate(270 100 100)" /><line x1="100" y1="14" x2="100" y2="26" transform="rotate(285 100 100)" /><line x1="100" y1="4" x2="100" y2="26" transform="rotate(300 100 100)" /><line x1="100" y1="14" x2="100" y2="26" transform="rotate(315 100 100)" /><line x1="100" y1="4" x2="100" y2="26" transform="rotate(330 100 100)" /><line x1="100" y1="14" x2="100" y2="26" transform="rotate(345 100 100)" /></svg>
-        <i class="matter__ledge" data-ledge></i>
+      <!-- One ground per gesture, each its own scene: water seen at eye
+           level, a dark bench under a raking light, a field of cream seen
+           from above, hard sunlight; then the plinths of the close. Textures
+           are rendered once by grounds.ts; passages wipe one ground over the
+           last, in the direction the packages travel. -->
+      <div class="grounds" data-grounds>
+        <div class="ground ground--limpar" data-ground>
+          <div class="ground__inner">
+            <i class="water" data-water></i>
+            <svg class="ripples" data-ripples viewBox="0 0 200 200" preserveAspectRatio="none">
+              <circle cx="100" cy="100" r="99" /><circle cx="100" cy="100" r="99" /><circle cx="100" cy="100" r="99" />
+            </svg>
+            <i class="ground__frame"></i>
+            <span class="ground__index">01 / 04</span>
+          </div>
+        </div>
+        <div class="ground ground--tratar" data-ground>
+          <div class="ground__inner">
+            <i class="bench"></i>
+            <i class="focus" data-focus><i class="focus__cross"></i></i>
+            <i class="ground__frame"></i>
+            <span class="ground__index">02 / 04</span>
+          </div>
+        </div>
+        <div class="ground ground--hidratar" data-ground>
+          <div class="ground__inner">
+            <i class="cream" data-cream></i>
+            <i class="ground__frame"></i>
+            <span class="ground__index">03 / 04</span>
+          </div>
+        </div>
+        <div class="ground ground--proteger" data-ground>
+          <div class="ground__inner">
+            <i class="sunlight" data-sunlight></i>
+            <span class="fps"><small>FPS</small>50</span>
+            <i class="ground__frame"></i>
+            <span class="ground__index">04 / 04</span>
+          </div>
+        </div>
+        <div class="ground ground--rotina" data-ground>
+          <div class="ground__inner">
+            <i class="ground__frame"></i>
+          </div>
+        </div>
       </div>
       <!-- Inside the symbol, while it travels the story as a lens: a close
            look at each package, cut from its own photograph. scene.ts keeps
@@ -112,6 +144,8 @@
           <div class="act act--limpar" data-act="0">
             <div class="act__slot" data-slot aria-hidden="true"><img src="/src/assets/products/cutout/gel.webp" alt="" loading="lazy" decoding="async" /></div>
             <i class="act__lens" data-lens-slot aria-hidden="true"></i>
+            <p class="act__note" data-note aria-hidden="true">Válvula pump champanhe</p>
+            <svg class="act__leader" data-leader aria-hidden="true"><line pathLength="1" /><circle r="2.5" /></svg>
             <div class="act__copy">
               <h2 class="act__gesture">Limpar</h2>
               <p class="act__line">A natureza inspira.</p>
@@ -121,6 +155,8 @@
           <div class="act act--tratar" data-act="1">
             <div class="act__slot" data-slot aria-hidden="true"><img src="/src/assets/products/cutout/serum.webp" alt="" loading="lazy" decoding="async" /></div>
             <i class="act__lens" data-lens-slot aria-hidden="true"></i>
+            <p class="act__note" data-note aria-hidden="true">Conta-gotas</p>
+            <svg class="act__leader" data-leader aria-hidden="true"><line pathLength="1" /><circle r="2.5" /></svg>
             <div class="act__copy">
               <h2 class="act__gesture">Tratar</h2>
               <p class="act__line">A ciência transforma.</p>
@@ -130,6 +166,8 @@
           <div class="act act--hidratar" data-act="2">
             <div class="act__slot" data-slot aria-hidden="true"><img src="/src/assets/products/cutout/hidratante.webp" alt="" loading="lazy" decoding="async" /></div>
             <i class="act__lens" data-lens-slot aria-hidden="true"></i>
+            <p class="act__note" data-note aria-hidden="true">Tampa metálica champanhe</p>
+            <svg class="act__leader" data-leader aria-hidden="true"><line pathLength="1" /><circle r="2.5" /></svg>
             <div class="act__copy">
               <h2 class="act__gesture">Hidratar</h2>
               <p class="act__line">O equilíbrio revela.</p>
@@ -139,6 +177,8 @@
           <div class="act act--proteger" data-act="3">
             <div class="act__slot" data-slot aria-hidden="true"><img src="/src/assets/products/cutout/protetor.webp" alt="" loading="lazy" decoding="async" /></div>
             <i class="act__lens" data-lens-slot aria-hidden="true"></i>
+            <p class="act__note" data-note aria-hidden="true">Tampa champanhe</p>
+            <svg class="act__leader" data-leader aria-hidden="true"><line pathLength="1" /><circle r="2.5" /></svg>
             <div class="act__copy">
               <h2 class="act__gesture">Proteger</h2>
               <p class="act__line">Toque seco fecha a rotina.</p>
@@ -153,25 +193,37 @@
               <li>
                 <a class="shelf__item" href="#produto-gel" data-product-link>
                   <span class="shelf__slot" data-lineup aria-hidden="true"><img src="/src/assets/products/cutout/gel.webp" alt="" loading="lazy" decoding="async" /></span>
-                  <span class="shelf__label">Limpar<span class="sr-only">: ver Gel de Limpeza Facial na coleção</span></span>
+                  <span class="shelf__plinth">
+                    <span class="shelf__index" aria-hidden="true">01</span>
+                    <span class="shelf__label">Limpar<span class="sr-only">: ver Gel de Limpeza Facial na coleção</span></span>
+                  </span>
                 </a>
               </li>
               <li>
                 <a class="shelf__item" href="#produto-serum" data-product-link>
                   <span class="shelf__slot" data-lineup aria-hidden="true"><img src="/src/assets/products/cutout/serum.webp" alt="" loading="lazy" decoding="async" /></span>
-                  <span class="shelf__label">Tratar<span class="sr-only">: ver Sérum Facial na coleção</span></span>
+                  <span class="shelf__plinth">
+                    <span class="shelf__index" aria-hidden="true">02</span>
+                    <span class="shelf__label">Tratar<span class="sr-only">: ver Sérum Facial na coleção</span></span>
+                  </span>
                 </a>
               </li>
               <li>
                 <a class="shelf__item" href="#produto-hidratante" data-product-link>
                   <span class="shelf__slot" data-lineup aria-hidden="true"><img src="/src/assets/products/cutout/hidratante.webp" alt="" loading="lazy" decoding="async" /></span>
-                  <span class="shelf__label">Hidratar<span class="sr-only">: ver Hidratante Facial na coleção</span></span>
+                  <span class="shelf__plinth">
+                    <span class="shelf__index" aria-hidden="true">03</span>
+                    <span class="shelf__label">Hidratar<span class="sr-only">: ver Hidratante Facial na coleção</span></span>
+                  </span>
                 </a>
               </li>
               <li>
                 <a class="shelf__item" href="#produto-protetor" data-product-link>
                   <span class="shelf__slot" data-lineup aria-hidden="true"><img src="/src/assets/products/cutout/protetor.webp" alt="" loading="lazy" decoding="async" /></span>
-                  <span class="shelf__label">Proteger<span class="sr-only">: ver Protetor Solar FPS 50 na coleção</span></span>
+                  <span class="shelf__plinth">
+                    <span class="shelf__index" aria-hidden="true">04</span>
+                    <span class="shelf__label">Proteger<span class="sr-only">: ver Protetor Solar FPS 50 na coleção</span></span>
+                  </span>
                 </a>
               </li>
             </ul>
@@ -247,7 +299,7 @@
           <li>
             <span class="essence__swatches" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
             <h3>Uma paleta que acalma</h3>
-            <p>Vidro fosco, metal champanhe e tons de marfim, areia e rosé, nas embalagens e em cada página da marca.</p>
+            <p>Vidro fosco, metal champanhe e tons de marfim, areia e rosé nas embalagens.</p>
           </li>
         </ol>
 

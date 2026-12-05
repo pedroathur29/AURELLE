@@ -1,7 +1,7 @@
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import gsap from "gsap";
 import type { OrbScene } from "./orb/scene";
-import { createMatter } from "./matter";
+import { createGrounds } from "./grounds";
 import { passage, smooth, wordsAt } from "./storyTimeline";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -13,7 +13,7 @@ export function useStaticStory(stage: HTMLElement) {
   document.documentElement.classList.add("is-static");
   stage.style.transform = stage.style.visibility = "";
   document
-    .querySelectorAll<HTMLElement>(".hero__content, .act__copy > *, .finale__title, .shelf__label, .finale__cta, [data-finale]")
+    .querySelectorAll<HTMLElement>(".hero__content, .act__copy > *, .act__note, .finale__title, .shelf__plinth, .finale__cta, [data-finale]")
     .forEach((el) => el.removeAttribute("style"));
   ScrollTrigger.refresh();
 }
@@ -38,14 +38,18 @@ export function initScrollytelling(stage: HTMLElement) {
   const acts = Array.from(story.querySelectorAll<HTMLElement>("[data-act]")).map((el) => ({
     el,
     words: Array.from(el.querySelector<HTMLElement>(".act__copy")!.children) as HTMLElement[],
+    note: el.querySelector<HTMLElement>("[data-note]"),
+    leader: el.querySelector<SVGLineElement>("[data-leader] line"),
+    dot: el.querySelector<SVGCircleElement>("[data-leader] circle"),
   }));
   const finale = story.querySelector<HTMLElement>("[data-finale]")!;
   const closing = [
     finale.querySelector<HTMLElement>(".finale__title")!,
-    ...finale.querySelectorAll<HTMLElement>(".shelf__label"),
     finale.querySelector<HTMLElement>(".finale__cta")!,
   ];
-  const matter = createMatter(stage);
+  // The plinths are built step by step, from the lowest up.
+  const plinths = Array.from(finale.querySelectorAll<HTMLElement>(".shelf__plinth"));
+  const grounds = createGrounds(stage);
   const heroContent = document.querySelector<HTMLElement>(".hero__content")!;
   let orb: OrbScene | null = null;
   let frame = 0;
@@ -63,7 +67,7 @@ export function initScrollytelling(stage: HTMLElement) {
     start = Math.max(1, story.offsetTop);
     length = Math.max(1, story.offsetHeight - sticky.offsetHeight);
     stageHeight = stage.offsetHeight;
-    matter.measure();
+    grounds.measure();
   };
 
   /*
@@ -99,8 +103,13 @@ export function initScrollytelling(stage: HTMLElement) {
 
     if (!isStatic()) {
       // Opacity only, so screen readers can always read the narrative.
-      acts.forEach(({ words }, i) => {
+      acts.forEach(({ words, note, leader, dot }, i) => {
         const { enter, leave } = wordsAt(i, h, p);
+        // The callout draws its line from the label to the part it names.
+        const drawn = smooth(0.35, 1, enter) * (1 - leave);
+        if (note) note.style.opacity = drawn.toFixed(3);
+        if (leader) leader.style.strokeDashoffset = (1 - drawn).toFixed(3);
+        if (dot) dot.style.opacity = smooth(0.85, 1, drawn).toFixed(3);
         words.forEach((line, n) => {
           const t = smooth(n * 0.18, n * 0.18 + 0.64, enter);
           const [x, dy] = FROM[i][n];
@@ -113,10 +122,15 @@ export function initScrollytelling(stage: HTMLElement) {
         const t = smooth(n * 0.08, n * 0.08 + 0.55, close);
         move(el, t, 0, (1 - t) * 18);
       });
+      plinths.forEach((el, n) => {
+        const t = smooth(n * 0.1, n * 0.1 + 0.5, close);
+        el.style.opacity = smooth(0, 0.3, t).toFixed(3);
+        el.style.transform = "translate3d(0," + ((1 - t) * 100).toFixed(1) + "%,0)";
+      });
       // Not clickable until it can be seen.
       finale.style.pointerEvents = passage(3, p) > 0.9 ? "auto" : "";
 
-      matter.paint(h, p);
+      grounds.paint(h, p);
 
       heroContent.style.opacity = (1 - ramp(0.08, 0.55, h)).toFixed(3);
       heroContent.style.transform = "translate3d(0," + (-h * 60).toFixed(1) + "px,0)";

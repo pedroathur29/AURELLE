@@ -42,6 +42,18 @@ const LIGHTS: Lighting[] = [
   { key: [-4, 5, 5], colour: 0xfff6ee, strength: 1.15, rim: 1.0 },
 ];
 
+/*
+ * The part of each package a callout points at, in the package's own frame:
+ * across and up from its centre, as shares of its height. The pump valve,
+ * the dropper's collar, the edge of the jar's lid, the tube's cap.
+ */
+const PARTS: [number, number][] = [
+  [0.02, 0.34],
+  [0.0, 0.3],
+  [0.5, 0.2],
+  [0.0, -0.43],
+];
+
 /** The window inside the ring, as a share of the symbol's outer radius. */
 const LENS_OPENING = 0.7;
 /** The lens element's side in CSS pixels (style.css .lens). */
@@ -465,6 +477,55 @@ export function createOrbScene(canvas: HTMLCanvasElement): OrbScene {
     });
   }
 
+  /*
+   * Measuring marks drawn to the packages as they hold: the serum's focus
+   * brackets, and each callout's line from its label to the part it names.
+   * Worked out once per layout, from the same fit the packages stand in.
+   */
+  function annotate() {
+    if (products.models.length < 4 || !boxes || boxes.slots.length < 4) return;
+    const panel = document.querySelector<HTMLElement>(".story__sticky");
+    if (!panel) return;
+    const origin = panel.getBoundingClientRect();
+    const acts = panel.querySelectorAll<HTMLElement>("[data-act]");
+    products.models.forEach((model, i) => {
+      const look = POSES[i];
+      const pose = fit(model, boxes!.slots[i], look.lean, look.nod);
+      const c = Math.cos(look.lean);
+      const s = Math.sin(look.lean);
+      if (i === 1) {
+        const focus = document.querySelector<HTMLElement>("[data-focus]");
+        const w = pose.size * (model.aspect * c + Math.abs(s)) * 1.08;
+        const h = pose.size * (c + model.aspect * Math.abs(s)) * 1.06;
+        if (focus) {
+          focus.style.left = pose.x - w / 2 + "px";
+          focus.style.top = pose.y - h / 2 + "px";
+          focus.style.width = w + "px";
+          focus.style.height = h + "px";
+        }
+      }
+      const act = acts[i];
+      const note = act?.querySelector<HTMLElement>("[data-note]");
+      const line = act?.querySelector<SVGLineElement>("[data-leader] line");
+      const dot = act?.querySelector<SVGCircleElement>("[data-leader] circle");
+      if (!note || !line || !dot || note.offsetParent === null) return;
+      const [across, up] = PARTS[i];
+      const ax = pose.x + (across * c - up * s) * pose.size;
+      const ay = pose.y - (across * s + up * c) * Math.cos(look.nod) * pose.size;
+      const label = note.getBoundingClientRect();
+      const lx = label.left - origin.left;
+      const right = ax > lx + label.width / 2;
+      const sx = right ? lx + label.width + 10 : lx - 10;
+      const sy = label.top - origin.top + label.height / 2;
+      line.setAttribute("x1", sx.toFixed(1));
+      line.setAttribute("y1", sy.toFixed(1));
+      line.setAttribute("x2", ax.toFixed(1));
+      line.setAttribute("y2", ay.toFixed(1));
+      dot.setAttribute("cx", ax.toFixed(1));
+      dot.setAttribute("cy", ay.toFixed(1));
+    });
+  }
+
   function resize() {
     const stage = canvas.parentElement;
     // Fonts can settle after the fallback has removed the canvas.
@@ -476,6 +537,7 @@ export function createOrbScene(canvas: HTMLCanvasElement): OrbScene {
     productCamera.aspect = width / height;
     productCamera.updateProjectionMatrix();
     compose();
+    annotate();
     render();
   }
 
@@ -522,7 +584,10 @@ export function createOrbScene(canvas: HTMLCanvasElement): OrbScene {
   if (panel) resizeObserver.observe(panel);
   document.fonts?.ready.then(() => resize());
   // Models can arrive after the only frame of a still page.
-  products.ready.then(() => render());
+  products.ready.then(() => {
+    annotate();
+    render();
+  });
   resize();
 
   const io = new IntersectionObserver((entries) => {

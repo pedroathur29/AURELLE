@@ -6,22 +6,30 @@
 @import "@fontsource/montserrat/600.css";
 
 :root {
-  --ivory: #f5f0e8;
-  --ivory-rgb: 245, 240, 232;
-  --sand: #dccbb8;
-  --blush: #d9b7b5;
-  --blush-rgb: 217, 183, 181;
-  --taupe: #a58b75;
-  --espresso: #39332f;
-  --espresso-rgb: 57, 51, 47;
+  /* Palette: very dark green, forest, ivory, ochre, taupe, on pale sage.
+     --espresso keeps its name but is now the very dark green of ink and dark
+     surfaces; --blush is the soft sage tint that took the old rosé's place. */
+  --ivory: #f1efe7;
+  --ivory-rgb: 241, 239, 231;
+  --sage: #e1ecdd;
+  --sage-rgb: 225, 236, 221;
+  --sand: #cbdac5;
+  --blush: #c2d3bc;
+  --blush-rgb: 194, 211, 188;
+  --taupe: #9d8365;
+  --ochre: #87631f;
+  --ochre-light: #cfae6a;
+  --forest: #243f27;
+  --espresso: #15261b;
+  --espresso-rgb: 21, 38, 27;
 
   --ink: var(--espresso);
-  --ink-soft: color-mix(in srgb, var(--espresso) 72%, var(--ivory));
-  /* Taupe darkened just enough to carry small text at AA contrast while
-     still reading as warm taupe rather than plain ink. */
-  --taupe-ink: color-mix(in srgb, var(--taupe) 55%, var(--espresso));
-  --surface: var(--ivory);
-  --surface-raised: color-mix(in srgb, var(--ivory) 70%, var(--sand));
+  --ink-soft: color-mix(in srgb, var(--forest) 90%, var(--ivory));
+  /* Secondary text: taupe pulled into forest to hold AA on sage and ivory. */
+  --taupe-ink: color-mix(in srgb, var(--taupe) 35%, var(--forest));
+  --ochre-ink: color-mix(in srgb, var(--ochre) 82%, var(--espresso));
+  --surface: var(--sage);
+  --surface-raised: var(--ivory);
 
   --font-display: "Playfair Display", "Iowan Old Style", "Georgia", serif;
   --font-body: "Montserrat", "Helvetica Neue", Arial, sans-serif;
@@ -231,7 +239,7 @@ p {
 }
 
 .site-header.is-scrolled .site-header__inner {
-  background: rgba(var(--ivory-rgb), 0.86);
+  background: rgba(var(--sage-rgb), 0.88);
   backdrop-filter: blur(10px);
   margin: 0 calc(var(--edge) * -1);
   padding: 0.65rem var(--edge);
@@ -308,7 +316,7 @@ p {
   }
   .mobile-nav.is-open {
     display: flex;
-    background: rgba(var(--ivory-rgb), 0.97);
+    background: rgba(var(--sage-rgb), 0.97);
     backdrop-filter: blur(10px);
   }
   .mobile-nav a {
@@ -458,7 +466,7 @@ p {
   stroke-width: 1.2;
 }
 .journey-cta__seal circle {
-  stroke: color-mix(in srgb, var(--ivory) 45%, var(--espresso));
+  stroke: var(--ochre-light);
 }
 .journey-cta__label {
   display: flex;
@@ -590,7 +598,7 @@ p {
    scroll position: no CSS transition here, or the text would lag behind. */
 .act__copy > *,
 .finale__title,
-.shelf__label,
+.shelf__plinth,
 .finale__cta {
   opacity: 0;
 }
@@ -602,6 +610,18 @@ p {
   line-height: 1.04;
   letter-spacing: -0.02em;
   color: var(--ink);
+}
+/* The two gestures of method speak in the laboratory's voice: the sans,
+   upright and measured, where the botanical gestures keep the italic. */
+.act--tratar .act__gesture,
+.act--proteger .act__gesture {
+  font-family: var(--font-body);
+  font-style: normal;
+  font-weight: 500;
+  font-size: clamp(2.6rem, min(7.4vw, 12vh), 7rem);
+  line-height: 1;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 .act__line {
   margin-top: 0.5rem;
@@ -618,20 +638,69 @@ p {
   color: var(--taupe-ink);
 }
 
-/* 1. Water: the word fills the left, the bottle rises on the right. */
+/* Tratar is the one dark scene: ivory words on the bench. */
+.act--tratar,
+.act--tratar .act__gesture {
+  color: var(--ivory);
+}
+.act--tratar .act__name {
+  color: color-mix(in srgb, var(--ivory) 72%, var(--taupe));
+}
+.act--proteger .act__name {
+  color: var(--espresso);
+}
+
+/* Callouts: a packaging fact from the collection's own data, its line drawn
+   to the part it names (scene.ts places the line). */
+.act__note {
+  position: absolute;
+  max-width: 12rem;
+  font-size: 0.7rem;
+  font-weight: 500;
+  line-height: 1.45;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  opacity: 0;
+}
+.act__leader {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.act__leader line {
+  stroke: currentColor;
+  stroke-width: 1;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+.act__leader circle {
+  fill: currentColor;
+  opacity: 0;
+}
+
+/* 1. Water. Eye level: the bottle stands in the water line, the words in
+   the air above it, the lens floating on the surface. */
 .act--limpar .act__slot {
-  left: 55%;
-  width: 30%;
-  top: 14%;
-  height: 74%;
+  left: 56%;
+  width: 26%;
+  top: 9%;
+  height: 64%;
 }
 .act--limpar .act__copy {
   left: var(--edge);
-  bottom: 11%;
-  width: 40%;
+  top: 17%;
+  width: 42%;
+}
+.act--limpar .act__note {
+  left: 43%;
+  top: 19%;
 }
 
-/* 2. Drop: mirrored, the package tipped, the words set high and ranged right. */
+/* 2. The bench. The serum tipped under a raking light, held in focus marks;
+   the words set high and ranged right. */
 .act--tratar .act__slot {
   left: 12%;
   width: 34%;
@@ -640,12 +709,16 @@ p {
 }
 .act--tratar .act__copy {
   right: var(--edge);
-  top: 22%;
+  top: 24%;
   width: 40%;
   text-align: right;
 }
+.act--tratar .act__note {
+  left: 50%;
+  top: 15%;
+}
 
-/* 3. Cream: symmetrical; the word above, the jar in the middle, the line below. */
+/* 3. Cream, from above: the word over the field, the jar sunk in it. */
 .act--hidratar .act__slot {
   left: 31%;
   width: 38%;
@@ -668,13 +741,18 @@ p {
 .act--hidratar .act__name {
   margin-top: 0.4rem;
 }
+.act--hidratar .act__note {
+  left: 73%;
+  top: 36%;
+}
 
-/* 4. Sunlight: the tube crosses diagonally above a wide band of words. */
+/* 4. Sunlight. The tube across the edge of the light, the factor it carries
+   set large on the wall behind, the words along the foot. */
 .act--proteger .act__slot {
-  left: 32%;
-  width: 40%;
-  top: 12%;
-  height: 60%;
+  left: 26%;
+  width: 38%;
+  top: 9%;
+  height: 64%;
 }
 .act--proteger .act__copy {
   left: var(--edge);
@@ -695,7 +773,11 @@ p {
   text-align: right;
 }
 .act--proteger .act__name {
-  margin-bottom: 1.2rem;
+  margin-bottom: 0.4rem;
+}
+.act--proteger .act__note {
+  left: var(--edge);
+  top: 44%;
 }
 
 /* The symbol's place in each act, as a lens beside the package: never on
@@ -707,7 +789,8 @@ p {
 }
 .act--limpar .act__lens {
   left: calc(var(--edge) + 2vw);
-  top: 18%;
+  top: 66%;
+  width: min(22vh, 15vw);
 }
 .act--tratar .act__lens {
   right: var(--edge);
@@ -719,91 +802,42 @@ p {
 }
 .act--proteger .act__lens {
   right: var(--edge);
-  top: 15%;
-  width: min(24vh, 15vw);
+  top: 50%;
+  width: min(20vh, 13vw);
 }
 
-/* The close: one line, the four standing together, each a way into the
-   collection. */
+/* The close: the four on a rising flight of plinths, one step per gesture,
+   the line and the way on to the left. Each plinth is a way to its card. */
 .finale {
   display: grid;
-  grid-template-rows: auto auto minmax(0, 1fr) auto;
-  justify-items: center;
-  gap: 1rem;
-  padding: clamp(4.5rem, 10vh, 6.5rem) var(--edge) clamp(1.25rem, 5vh, 3rem);
-  text-align: center;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 2fr);
+  grid-template-rows: minmax(0, 1fr) auto auto auto minmax(0, 0.35fr);
+  column-gap: clamp(2rem, 5vw, 5rem);
+  justify-items: start;
+  padding: clamp(5.5rem, 13vh, 7.5rem) var(--edge) clamp(1.5rem, 6vh, 3.5rem);
+  text-align: left;
 }
-/* Fixed rows: where the symbol is hidden, the shelf must still take the
-   flexible one. */
 .finale__mark {
-  grid-row: 1;
+  grid-column: 1;
+  grid-row: 2;
   width: 7vh;
   height: 7vh;
+  margin-bottom: 1rem;
 }
 .finale__title {
-  grid-row: 2;
-}
-.shelf {
+  grid-column: 1;
   grid-row: 3;
-}
-.finale__title {
   font-family: var(--font-display);
   font-style: italic;
   font-weight: 500;
-  font-size: clamp(1.9rem, min(4.2vw, 7vh), 3.75rem);
-  line-height: 1.2;
+  font-size: clamp(2.2rem, min(4.4vw, 8vh), 4.25rem);
+  line-height: 1.08;
   text-wrap: balance;
 }
-.shelf {
-  align-self: stretch;
-  display: grid;
-  grid-template-columns: 1fr 1fr 1.35fr 1fr;
-  width: min(60rem, 100%);
-  margin: 5vh 0 0;
-  padding: 0;
-  list-style: none;
-}
-.shelf li,
-.shelf__item {
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-}
-.shelf__item {
-  flex: 1;
-}
-.shelf__slot {
-  flex: 1;
-  display: block;
-  min-height: 0;
-  margin-inline: 6%;
-}
-.shelf__label {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 3rem;
-  margin-top: 1.1rem;
-  font-family: var(--font-display);
-  font-style: italic;
-  font-size: clamp(0.95rem, 1.5vw, 1.35rem);
-  text-decoration: underline;
-  text-decoration-color: color-mix(in srgb, var(--espresso) 35%, transparent);
-  text-underline-offset: 0.35em;
-}
-.shelf__item:hover .shelf__label,
-.shelf__item:focus-visible .shelf__label {
-  text-decoration-color: var(--espresso);
-}
-.shelf__item:focus-visible {
-  outline: 2px solid var(--espresso);
-  outline-offset: -2px;
-}
-/* The way on is the strongest mark of the close: the same sealed rings as
-   the hero's way in, now pointing ahead. */
 .finale__cta {
+  grid-column: 1;
   grid-row: 4;
-  margin-top: 0.25rem;
+  margin-top: 2rem;
 }
 .finale__cta .journey-cta__seal {
   width: 4rem;
@@ -815,6 +849,88 @@ p {
 }
 .finale__cta .journey-cta__label {
   font-size: 1.1rem;
+}
+.shelf {
+  grid-column: 2;
+  grid-row: 1 / -1;
+  align-self: stretch;
+  justify-self: stretch;
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.3fr 1fr;
+  align-items: end;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.shelf li,
+.shelf__item {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+.shelf__item {
+  --rise: 16%;
+}
+/* The plinths rise out of the floor line: nothing shows below it. */
+.shelf li {
+  clip-path: inset(-2rem -2rem 0 -2rem);
+}
+.shelf li:nth-child(2) .shelf__item {
+  --rise: 23%;
+}
+.shelf li:nth-child(3) .shelf__item {
+  --rise: 30%;
+}
+.shelf li:nth-child(4) .shelf__item {
+  --rise: 37%;
+}
+.shelf__slot {
+  flex: 1;
+  display: block;
+  min-height: 0;
+  margin: 0 10% 0.15rem;
+}
+/* Dark stone against the pale wall: the strongest contrast of the close.
+   A lit top edge, the step's number and its gesture on the face. */
+.shelf__plinth {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  height: var(--rise);
+  padding: 0.9rem 0.9rem 0;
+  background:
+    linear-gradient(var(--ochre), var(--ochre)) top / 100% 3px no-repeat,
+    linear-gradient(170deg, var(--forest), var(--espresso) 75%);
+  color: var(--ivory);
+}
+.shelf__item + .shelf__item,
+.shelf li + li .shelf__plinth {
+  box-shadow: -1px 0 0 color-mix(in srgb, var(--ivory) 12%, transparent);
+}
+.shelf__index {
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  font-variant-numeric: tabular-nums;
+  color: var(--ochre-light);
+}
+.shelf__label {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: clamp(1rem, 1.5vw, 1.4rem);
+  line-height: 1.2;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--ivory) 35%, transparent);
+  text-underline-offset: 0.3em;
+}
+.shelf__item:hover .shelf__label,
+.shelf__item:focus-visible .shelf__label {
+  text-decoration-color: var(--ivory);
+}
+.shelf__item:focus-visible {
+  outline: 2px solid var(--espresso);
+  outline-offset: 3px;
 }
 
 /*
@@ -919,23 +1035,62 @@ p {
   .act--hidratar .act__lens {
     width: clamp(4.25rem, 24vw, 6.5rem);
   }
+  /* In the shade, above the last word: clear of the long line at the foot. */
   .act--proteger .act__lens {
     width: clamp(4rem, 20vw, 6.5rem);
+    left: auto;
+    right: var(--edge);
+    bottom: calc(var(--foot) + clamp(6.5rem, 22vw, 9rem));
   }
 
+  .act--tratar .act__gesture,
+  .act--proteger .act__gesture {
+    font-size: clamp(2.2rem, 11vw, 4.5rem);
+  }
+  .act__note,
+  .act__leader {
+    display: none;
+  }
+
+  /* Upright, the close stacks: the line, the flight of plinths across the
+     width, the way on below. */
   .finale {
-    grid-template-rows: auto auto minmax(0, 1fr) auto;
-    padding-inline: 0.75rem;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto auto auto auto;
+    padding: clamp(4.25rem, 9vh, 6rem) var(--edge) max(1rem, 3vh);
+  }
+  .finale__mark {
+    grid-row: 2;
+    margin-bottom: 0.5rem;
+  }
+  .finale__title {
+    grid-row: 3;
+    font-size: clamp(1.9rem, 8.6vw, 3.25rem);
   }
   .shelf {
-    margin-top: 0;
-    align-self: center;
-    height: 100%;
-    max-height: calc(60vw + 4.5rem);
-    grid-template-columns: 1fr 1fr 1.45fr 1fr;
+    grid-column: 1;
+    grid-row: 4;
+    align-self: end;
+    height: min(calc(92vw + 7rem), 50vh);
+    margin: 1rem calc(var(--edge) * -1 + 0.75rem) 0;
+    grid-template-columns: 1fr 1fr 1.4fr 1fr;
   }
   .shelf__slot {
-    margin-inline: 2%;
+    margin-inline: 4%;
+  }
+  .shelf__plinth {
+    padding: 0.6rem 0.45rem 0;
+    gap: 0.2rem;
+  }
+  .shelf__label {
+    font-size: clamp(0.85rem, 3.8vw, 1.1rem);
+  }
+  .shelf__index {
+    font-size: 0.6rem;
+  }
+  .finale__cta {
+    grid-row: 5;
+    margin-top: 1rem;
   }
 }
 @media (orientation: portrait) and (max-height: 600px) {
@@ -1021,9 +1176,17 @@ p {
     left: auto;
     right: var(--edge);
   }
+  .act__note,
+  .act__leader {
+    display: none;
+  }
+  .act--tratar .act__gesture,
+  .act--proteger .act__gesture {
+    font-size: clamp(2rem, 11vh, 3rem);
+  }
   .finale {
     padding-top: 3.75rem;
-    gap: 0.25rem;
+    padding-bottom: 0.75rem;
   }
   .finale__mark {
     display: none;
@@ -1031,15 +1194,15 @@ p {
   .finale__title {
     font-size: 1.6rem;
   }
-  .shelf {
-    margin-top: 0.5rem;
+  .shelf__plinth {
+    padding: 0.4rem 0.5rem 0;
+    gap: 0.1rem;
   }
   .shelf__label {
-    min-height: 2rem;
-    margin-top: 0.25rem;
+    font-size: 0.95rem;
   }
   .finale__cta {
-    margin-top: 0;
+    margin-top: 1rem;
     min-height: 2.5rem;
   }
   .finale__cta .journey-cta__seal {
@@ -1052,54 +1215,221 @@ p {
   }
 }
 
-/* ---------- the material behind the story ---------- */
+/* ---------- the grounds behind the story ---------- */
 
-/* Placed and shaped by matter.ts. Everything starts invisible. */
-.matter {
+/* One scene per gesture (grounds.ts). Every ground carries the same paper
+   grain and the same crop marks, so the five read as plates of one series. */
+.grounds {
   position: absolute;
   inset: 0;
   overflow: hidden;
-}
-.matter > * {
-  position: absolute;
   opacity: 0;
 }
-.matter__wash {
+.ground {
+  position: absolute;
   inset: 0;
+  overflow: hidden;
+  will-change: transform;
+  --mark: color-mix(in srgb, var(--espresso) 38%, transparent);
 }
-.matter__shape {
+.ground__inner {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+}
+.ground__inner > * {
+  position: absolute;
+}
+.ground__inner::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: var(--tx-grain);
+  background-size: 280px;
+  pointer-events: none;
+}
+.ground__frame {
+  inset: clamp(5rem, 11vh, 6.5rem) var(--edge) 1.25rem;
+  --l: 18px;
+  background:
+    linear-gradient(var(--mark), var(--mark)) left top / var(--l) 1px,
+    linear-gradient(var(--mark), var(--mark)) left top / 1px var(--l),
+    linear-gradient(var(--mark), var(--mark)) right top / var(--l) 1px,
+    linear-gradient(var(--mark), var(--mark)) right top / 1px var(--l),
+    linear-gradient(var(--mark), var(--mark)) left bottom / var(--l) 1px,
+    linear-gradient(var(--mark), var(--mark)) left bottom / 1px var(--l),
+    linear-gradient(var(--mark), var(--mark)) right bottom / var(--l) 1px,
+    linear-gradient(var(--mark), var(--mark)) right bottom / 1px var(--l);
+  background-repeat: no-repeat;
+}
+.ground__index {
+  right: calc(var(--edge) + 1.6rem);
+  bottom: 1.55rem;
+  font-size: 0.66rem;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  font-variant-numeric: tabular-nums;
+  color: var(--mark);
+}
+
+/* 1. Water: cool air above, a glossy surface below the line. */
+.ground--limpar {
+  background: linear-gradient(#e6f0e3, #d9e6d4);
+}
+.water {
   left: 0;
-  top: 0;
-  width: 600px;
-  height: 600px;
+  right: 0;
+  top: var(--horizon, 70%);
+  bottom: -10%;
+  background: var(--tx-water) center top / 100% 100%, #c3d5bf;
+  box-shadow: 0 -1px 0 rgba(255, 255, 255, 0.9);
 }
-.matter svg {
+.water::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(rgba(255, 255, 255, 0.45), transparent 35%, rgba(36, 63, 39, 0.2));
+}
+.ripples {
   overflow: visible;
   fill: none;
 }
-.matter__ripples circle {
-  stroke: color-mix(in srgb, var(--taupe) 75%, transparent);
-  stroke-width: 1.2;
+.ripples circle {
+  stroke: rgba(255, 255, 255, 0.95);
+  stroke-width: 1.4;
   vector-effect: non-scaling-stroke;
   transform-origin: 100px 100px;
 }
-.matter__swirl path {
-  stroke: rgba(255, 250, 246, 0.85);
-  stroke-width: 11;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
+
+/* 2. The bench: dark, a raking light from the left, a measuring grid, and
+   focus marks around the serum. */
+.ground--tratar {
+  background: radial-gradient(ellipse 70% 85% at 20% 42%, #3d5f3f 0%, #243f27 46%, #15261b 100%);
+  --mark: color-mix(in srgb, var(--ivory) 42%, transparent);
 }
-.matter__rays line {
-  stroke: color-mix(in srgb, var(--taupe) 70%, #e8b98c);
-  stroke-width: 1.2;
-  stroke-linecap: round;
-  vector-effect: non-scaling-stroke;
+.ground--tratar .ground__inner::after {
+  opacity: 0.6;
+  filter: invert(1);
 }
-.matter__ledge {
-  background: color-mix(in srgb, var(--espresso) 28%, transparent);
+.bench {
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(241, 239, 231, 0.09) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(241, 239, 231, 0.09) 1px, transparent 1px),
+    linear-gradient(rgba(241, 239, 231, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(241, 239, 231, 0.045) 1px, transparent 1px);
+  background-size: 160px 160px, 160px 160px, 32px 32px, 32px 32px;
+  mask-image: radial-gradient(ellipse 75% 80% at 30% 45%, #000 30%, transparent 85%);
 }
+.focus {
+  --b: 22px;
+  --c: rgba(241, 239, 231, 0.75);
+  background:
+    linear-gradient(var(--c), var(--c)) left top / var(--b) 1px,
+    linear-gradient(var(--c), var(--c)) left top / 1px var(--b),
+    linear-gradient(var(--c), var(--c)) right top / var(--b) 1px,
+    linear-gradient(var(--c), var(--c)) right top / 1px var(--b),
+    linear-gradient(var(--c), var(--c)) left bottom / var(--b) 1px,
+    linear-gradient(var(--c), var(--c)) left bottom / 1px var(--b),
+    linear-gradient(var(--c), var(--c)) right bottom / var(--b) 1px,
+    linear-gradient(var(--c), var(--c)) right bottom / 1px var(--b);
+  background-repeat: no-repeat;
+}
+/* Cross hairs through the centre of focus, ticked, running to the frame. */
+.focus__cross {
+  position: absolute;
+  inset: 0;
+}
+.focus__cross::before,
+.focus__cross::after {
+  content: "";
+  position: absolute;
+  background: repeating-linear-gradient(var(--dir, 90deg), rgba(241, 239, 231, 0.4) 0 1px, transparent 1px 12px);
+}
+.focus__cross::before {
+  --dir: 180deg;
+  left: 50%;
+  width: 7px;
+  margin-left: -3px;
+  top: -100vh;
+  bottom: -100vh;
+  background:
+    linear-gradient(rgba(241, 239, 231, 0.3), rgba(241, 239, 231, 0.3)) center / 1px 100% no-repeat,
+    repeating-linear-gradient(rgba(241, 239, 231, 0.45) 0 1px, transparent 1px 16px) center / 7px 100%;
+}
+.focus__cross::after {
+  top: 50%;
+  height: 7px;
+  margin-top: -3px;
+  left: -100vw;
+  right: -100vw;
+  background:
+    linear-gradient(rgba(241, 239, 231, 0.3), rgba(241, 239, 231, 0.3)) center / 100% 1px no-repeat,
+    repeating-linear-gradient(90deg, rgba(241, 239, 231, 0.45) 0 1px, transparent 1px 16px) center / 100% 7px;
+}
+
+/* 3. Cream, seen from above: the whole frame is the texture. */
+.ground--hidratar {
+  background: #e2e4d3;
+}
+.cream {
+  inset: -4%;
+  background: var(--tx-cream) center / cover, #e2e4d3;
+}
+.cream::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 60% 55% at 50% 55%, transparent 40%, rgba(36, 63, 39, 0.16));
+}
+
+/* 4. Sunlight: lit wall and shade, cut by one hard edge that turns. */
+.ground--proteger {
+  background: #a9c3a2;
+  --mark: color-mix(in srgb, var(--espresso) 50%, transparent);
+}
+.sunlight {
+  left: calc(var(--sun-x, 50%) - 150vmax);
+  top: calc(var(--sun-y, 50%) - 150vmax);
+  width: 300vmax;
+  height: 300vmax;
+  background: linear-gradient(90deg, #f1efe2 50%, transparent 50%);
+}
+.fps {
+  right: calc(var(--edge) + 1rem);
+  top: clamp(5.5rem, 13vh, 8rem);
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  font-size: 34vh;
+  font-weight: 500;
+  line-height: 0.74;
+  letter-spacing: -0.04em;
+  color: rgba(135, 99, 31, 0.3);
+}
+.fps small {
+  font-size: 0.75rem;
+  line-height: 1;
+  letter-spacing: 0.24em;
+  color: color-mix(in srgb, var(--espresso) 70%, transparent);
+}
+
+/* The close: a pale wall for the dark plinths. */
+.ground--rotina {
+  background: linear-gradient(#edf3e9, #dae6d5);
+}
+
+@media (orientation: portrait), (orientation: landscape) and (max-height: 500px) {
+  .ground__index,
+  .fps {
+    display: none;
+  }
+  .ground__frame {
+    inset: 4.25rem 0.75rem 0.75rem;
+    --l: 12px;
+  }
+}
+
 /* The close-up inside the ring: a round window over one detail of the
    package's own photograph. Placed and sized by scene.ts with transforms. */
 .lens {
@@ -1117,7 +1447,7 @@ p {
   inset: 0;
   overflow: hidden;
   border-radius: 50%;
-  background: #eee4d8;
+  background: var(--ivory);
   /* A soft inner shade, so the photograph sits behind the glass. */
   box-shadow: inset 0 3px 10px rgb(60 44 30 / 0.18);
 }
@@ -1135,7 +1465,7 @@ p {
   display: none;
 }
 
-.is-static .matter {
+.is-static .grounds {
   display: none;
 }
 
@@ -1213,7 +1543,7 @@ p {
 .collection__intro h2 em {
   font-style: italic;
   font-weight: 500;
-  color: var(--taupe-ink);
+  color: var(--forest);
 }
 .essence__lead {
   margin: 1.75rem auto 0;
@@ -1251,6 +1581,7 @@ p {
   transform-origin: left;
 }
 .essence__numeral {
+  /* ochre accent */
   display: block;
   height: 3.25rem;
   font-family: var(--font-display);
@@ -1258,7 +1589,7 @@ p {
   font-weight: 500;
   font-size: 3.6rem;
   line-height: 0.9;
-  color: var(--taupe);
+  color: var(--ochre);
 }
 .essence__texture {
   display: block;
@@ -1285,13 +1616,13 @@ p {
   margin-left: -0.55rem;
 }
 .essence__swatches i:nth-child(1) {
-  background: var(--ivory);
+  background: #f5f0e8;
 }
 .essence__swatches i:nth-child(2) {
-  background: var(--sand);
+  background: #dccbb8;
 }
 .essence__swatches i:nth-child(3) {
-  background: var(--blush);
+  background: #d9b7b5;
 }
 .essence__swatches i:nth-child(4) {
   background: linear-gradient(135deg, #efe3cf, #b9a387 60%, #e8dccb);
@@ -1333,7 +1664,7 @@ p {
   color: var(--taupe-ink);
 }
 .essence__narrative span {
-  color: var(--blush);
+  color: var(--ochre);
 }
 
 @media (max-width: 480px) {
@@ -1378,10 +1709,10 @@ p {
    three thirds; short runs close with halves or one wide card. Each step
    of the routine has its own tint on the arch behind the package. */
 .collection {
-  --tint-limpar: color-mix(in srgb, var(--ivory) 52%, var(--sand));
-  --tint-tratar: color-mix(in srgb, var(--ivory) 58%, #ecd3ad);
-  --tint-hidratar: color-mix(in srgb, var(--ivory) 58%, var(--blush));
-  --tint-proteger: color-mix(in srgb, var(--ivory) 62%, #e6bfa4);
+  --tint-limpar: color-mix(in srgb, var(--ivory) 45%, var(--sand));
+  --tint-tratar: color-mix(in srgb, var(--sage) 82%, var(--ochre-light));
+  --tint-hidratar: color-mix(in srgb, var(--ivory) 20%, var(--blush));
+  --tint-proteger: color-mix(in srgb, var(--sage) 82%, var(--taupe));
   position: relative;
   z-index: 2;
   background: var(--surface);
@@ -1479,7 +1810,7 @@ p {
   right: 0;
   bottom: 0.15rem;
   height: 1px;
-  background: var(--espresso);
+  background: var(--ochre);
   transform: scaleX(0);
   transform-origin: left;
   transition: transform var(--dur-m) var(--ease-out-expo);
@@ -1613,7 +1944,7 @@ p {
   font-size: 0.72rem;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--taupe-ink);
+  color: var(--ochre-ink);
 }
 .product__step span {
   font-family: var(--font-display);
@@ -2047,7 +2378,7 @@ p {
 .routine {
   --tint: var(--ivory);
   /* A shade darker: small text must stay at AA on every tint. */
-  --taupe-ink: color-mix(in srgb, var(--taupe) 42%, var(--espresso));
+  --taupe-ink: color-mix(in srgb, var(--taupe) 25%, var(--forest));
   position: relative;
   z-index: 2;
   padding: var(--section-space) var(--edge);
@@ -2056,16 +2387,16 @@ p {
   transition: background-color var(--dur-l) ease;
 }
 .routine[data-view="hidratacao"] {
-  --tint: color-mix(in srgb, var(--ivory) 70%, var(--blush));
+  --tint: color-mix(in srgb, var(--ivory) 30%, var(--blush));
 }
 .routine[data-view="luminosidade"] {
-  --tint: color-mix(in srgb, var(--ivory) 76%, #ecd3ad);
+  --tint: color-mix(in srgb, var(--sage) 82%, var(--ochre-light));
 }
 .routine[data-view="equilibrio"] {
   --tint: color-mix(in srgb, var(--ivory) 66%, var(--sand));
 }
 .routine[data-view="protecao-solar"] {
-  --tint: color-mix(in srgb, var(--ivory) 76%, #e6bfa4);
+  --tint: color-mix(in srgb, var(--sage) 82%, var(--taupe));
 }
 
 .routine__inner {
@@ -2122,7 +2453,7 @@ p {
 }
 .need:has(input:checked)::before {
   scale: 1.25;
-  background: radial-gradient(circle at 34% 30%, #fffdf9, var(--blush) 55%, var(--taupe));
+  background: radial-gradient(circle at 34% 30%, #fffdf9, var(--ochre-light) 55%, var(--ochre));
 }
 .need__word {
   font-family: var(--font-display);
@@ -2371,7 +2702,7 @@ p {
   font-size: 0.7rem;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--blush);
+  color: var(--ochre-light);
 }
 .footer__nav {
   display: flex;
@@ -2471,7 +2802,7 @@ p {
   margin-top: 0.75rem;
   font-size: 0.8rem;
   min-height: 1.2em;
-  color: var(--blush);
+  color: var(--ochre-light);
 }
 .footer__newsletter-msg[data-state="error"] {
   color: #e4a2a0;
@@ -2642,6 +2973,7 @@ p {
 .is-static .act__copy > *,
 .is-static .finale__title,
 .is-static .shelf__label,
+.is-static .shelf__plinth,
 .is-static .finale__cta {
   opacity: 1;
   justify-self: center;
@@ -2653,41 +2985,33 @@ p {
 }
 .is-static .act .act__slot {
   position: relative;
-  isolation: isolate;
   display: flex;
   align-items: flex-end;
   justify-content: center;
   width: min(20rem, 100%);
   height: 18rem;
 }
-.is-static .act__slot::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: auto 8% 0;
-  height: 22%;
-  border-radius: 50%;
-  background: #ded4c6;
+/* Each gesture keeps its own plate: the colour of its scene, edge to edge. */
+.is-static .act {
+  margin-inline: calc(var(--edge) * -1);
+  padding: clamp(2.5rem, 7vw, 4rem) var(--edge);
 }
-.is-static .act--tratar .act__slot::before {
-  inset: auto auto 0 calc(50% - 5.5rem);
-  width: 11rem;
-  height: 11rem;
-  border-radius: 4% 50% 50% 50%;
-  rotate: 45deg;
-  background: #e9d2b5;
+.is-static .act--limpar {
+  background: linear-gradient(#e6f0e3 62%, #c3d5bf 62%);
 }
-.is-static .act--hidratar .act__slot::before {
-  inset: 12% 8% 0;
-  height: auto;
-  border-radius: 44% 56% 52% 48% / 54% 46% 50% 50%;
-  background: #e9d4d2;
+.is-static .act--tratar {
+  background: radial-gradient(ellipse 80% 70% at 30% 35%, #3d5f3f, #15261b);
+  color: var(--ivory);
 }
-.is-static .act--proteger .act__slot::before {
-  inset: 0 6% auto auto;
-  width: 12rem;
-  height: 12rem;
-  background: #ecc399;
+.is-static .act--hidratar {
+  background: #e2e4d3;
+}
+.is-static .act--proteger {
+  background: linear-gradient(115deg, #f1efe2 50%, #a9c3a2 50%);
+}
+.is-static .act__note,
+.is-static .act__leader {
+  display: none;
 }
 .is-static .act__slot img {
   display: block;
@@ -2704,13 +3028,14 @@ p {
   display: flex;
   flex-direction: column;
   align-items: center;
+  gap: 1.5rem;
   padding: 0;
 }
 .is-static .finale__mark {
   display: none;
 }
 .is-static .shelf {
-  flex: none;
+  width: min(44rem, 100%);
   height: auto;
   max-height: none;
   align-self: center;
@@ -2719,9 +3044,9 @@ p {
   display: flex;
   align-items: flex-end;
   justify-content: center;
+  flex: none;
   height: clamp(8rem, 24vw, 15rem);
-  border-bottom: 1px solid color-mix(in srgb, var(--espresso) 28%, transparent);
-  margin-inline: 0;
+  margin-inline: 4%;
 }
 .is-static .shelf__slot img {
   display: block;
@@ -2732,4 +3057,16 @@ p {
 }
 .is-static .shelf li:nth-child(3) img {
   height: 60%;
+}
+.is-static .shelf__item {
+  --rise: 4.5rem;
+}
+.is-static .shelf li:nth-child(2) .shelf__item {
+  --rise: 6rem;
+}
+.is-static .shelf li:nth-child(3) .shelf__item {
+  --rise: 7.5rem;
+}
+.is-static .shelf li:nth-child(4) .shelf__item {
+  --rise: 9rem;
 }
