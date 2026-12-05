@@ -14,6 +14,8 @@ export interface Box {
 export interface StageBoxes {
   /** One per act. */
   slots: Box[];
+  /** One per act: where the symbol, as a lens, shows a detail of the package. */
+  lenses: Box[];
   /** One per product on the closing shelf. */
   lineup: Box[];
   /** The symbol's small place over the closing title (h = 0 when hidden). */
@@ -33,6 +35,7 @@ export function measureStage(): StageBoxes | null {
   const mark = panel.querySelector("[data-mark]");
   return {
     slots: all("[data-slot]"),
+    lenses: all("[data-lens-slot]"),
     lineup: all("[data-lineup]"),
     mark: mark ? box(mark) : { x: 0, y: 0, w: 0, h: 0 },
   };

@@ -22,6 +22,31 @@ const POSES = [
 /** Turns of the four on the closing shelf, each facing in a little. */
 const SHELF_TURNS = [0.18, 0.08, -0.04, -0.16];
 
+/*
+ * Each act has its own light, as a photographer would set it: clear and
+ * frontal over the water, a low raking light that draws the serum's glass,
+ * soft from straight above for the open jar, and a warm sun from the side the
+ * disc sits on. The close returns to the studio light of the photographs.
+ */
+interface Lighting {
+  key: [number, number, number];
+  colour: number;
+  strength: number;
+  rim: number;
+}
+const LIGHTS: Lighting[] = [
+  { key: [-1.5, 5, 7], colour: 0xf6f7f6, strength: 1.1, rim: 0.9 },
+  { key: [-7, 1.5, 3.5], colour: 0xfff1e4, strength: 1.4, rim: 1.25 },
+  { key: [0.5, 8, 2.5], colour: 0xfff6f2, strength: 1.05, rim: 0.8 },
+  { key: [6.5, 4.5, 4], colour: 0xffe4c6, strength: 1.45, rim: 0.85 },
+  { key: [-4, 5, 5], colour: 0xfff6ee, strength: 1.15, rim: 1.0 },
+];
+
+/** The window inside the ring, as a share of the symbol's outer radius. */
+const LENS_OPENING = 0.7;
+/** The lens element's side in CSS pixels (style.css .lens). */
+const LENS_BASE = 240;
+
 export interface OrbScene {
   /** hero: 0 at the top, 1 when the story starts. story: 0..1 through it. */
   setTimeline(hero: number, story: number): void;
@@ -136,7 +161,14 @@ export function createOrbScene(canvas: HTMLCanvasElement): OrbScene {
   let elapsed = 0;
   let slowFrames = 0;
   let last = 0;
-  let shots: { hero: Shot; away: Shot; crown: Shot };
+  let shots: { hero: Shot; lenses: Shot[]; crown: Shot };
+  const lightParts = LIGHTS.map((l) => ({ ...l, tint: new THREE.Color(l.colour) }));
+  const tint = new THREE.Color();
+
+  // The lens: a window centred in the ring, holding one close-up per act.
+  const loupe = document.querySelector<HTMLElement>("[data-lens]");
+  const lensWindow = loupe?.querySelector<HTMLElement>("[data-lens-window]");
+  const details = lensWindow ? Array.from(lensWindow.querySelectorAll<HTMLElement>("img")) : [];
 
   function compose() {
     const wide = width / height >= 1;
@@ -152,15 +184,19 @@ export function createOrbScene(canvas: HTMLCanvasElement): OrbScene {
         ? { ...base, cx: side ? 0.72 : 0.7, cy: 0.5, r: Math.min(0.43 * height, 0.27 * width) }
         : // Upright: the symbol owns the top of the screen, the text the rest.
           { ...base, cx: 0.5, cy: 0.29, r: Math.min(0.3 * width, 0.15 * height) };
-    // The products lead the story, so the symbol leaves the stage upwards and
-    // only returns, small, to crown the close.
+    // While the products lead, the symbol stops being the subject and becomes
+    // an instrument: a small lens beside each package, seen face on, that
+    // shows its material up close. It closes the story as the seal over the
+    // four.
     const away: Shot = { ...base, cx: wide ? 0.82 : 0.6, cy: -0.28, r: 0.06 * height, light: 0.2, shadow: 0 };
-    const mark = boxes?.mark;
-    const crown: Shot =
-      mark && mark.h > 0
-        ? { ...away, cx: (mark.x + mark.w / 2) / width, cy: (mark.y + mark.h / 2) / height, r: mark.h / 2, ry: -0.58 }
+    const at = (box: Box | undefined, turn: number): Shot =>
+      box && box.h > 0
+        ? { ...base, cx: (box.x + box.w / 2) / width, cy: (box.y + box.h / 2) / height, r: box.h / 2, rx: 0.04, ry: turn, rz: 0.02, light: 0.25, shadow: 0 }
         : away;
-    shots = { hero, away, crown };
+    const lenses = [0, 1, 2, 3].map((i) => at(boxes?.lenses[i], i % 2 ? 0.16 : -0.16));
+    const mark = boxes?.mark;
+    const crown: Shot = mark && mark.h > 0 ? { ...at(mark, -0.58), light: 0.2 } : away;
+    shots = { hero, lenses, crown };
   }
 
   const ease = (from: number, to: number, v: number) => THREE.MathUtils.smoothstep(v, from, to);
@@ -173,7 +209,9 @@ export function createOrbScene(canvas: HTMLCanvasElement): OrbScene {
   function render() {
     const h = current.hero;
     const p = current.story;
-    let shot = mix(shots.hero, shots.away, ease(0, 0.85, h));
+    const toLens = ease(0.1, 0.95, h);
+    let shot = mix(shots.hero, shots.lenses[0], toLens);
+    for (let i = 0; i < 3; i++) shot = mix(shot, shots.lenses[i + 1], travel(i, p));
     shot = mix(shot, shots.crown, travel(3, p));
 
     camera.fov = shot.fov;
@@ -188,8 +226,8 @@ export function createOrbScene(canvas: HTMLCanvasElement): OrbScene {
     );
     camera.lookAt(0, 0, 0);
 
-    // Once aside, the symbol floats less: it accompanies, it does not lead.
-    const float = REDUCED_MOTION ? 0 : 1 - 0.6 * h;
+    // As a lens it holds still, so the close-up stays centred in it.
+    const float = REDUCED_MOTION ? 0 : 1 - toLens;
     glass.group.position.y = float * Math.sin(elapsed * 0.7) * 0.09;
     glass.group.rotation.set(
       shot.rx + float * Math.sin(elapsed * 0.31) * 0.06,
@@ -202,6 +240,9 @@ export function createOrbScene(canvas: HTMLCanvasElement): OrbScene {
     shadow.sprite.position.set(0.55, -SYMBOL_RADIUS - 0.12, 0);
     shadow.material.opacity = shot.shadow * (1 - float * Math.sin(elapsed * 0.7) * 0.15);
 
+    paintLens(shot, h, p);
+    setLight(p);
+
     renderer.clear();
     renderer.render(scene, camera);
     renderer.clearDepth();
@@ -212,6 +253,59 @@ export function createOrbScene(canvas: HTMLCanvasElement): OrbScene {
     renderer.toneMappingExposure = 1.08;
     renderer.render(productScene, productCamera);
     renderer.toneMapping = THREE.NoToneMapping;
+  }
+
+  /*
+   * The close-up follows the ring exactly (same damped values). Between acts
+   * the lens closes like an iris and opens on the next package; while an act
+   * holds, the detail drifts slowly across the window.
+   */
+  function paintLens(shot: Shot, h: number, p: number) {
+    if (!loupe || !lensWindow || details.length < 4) return;
+    const t = [travel(0, p), travel(1, p), travel(2, p)];
+    const open = ease(0.78, 1, h) * (1 - ease(0, 0.35, travel(3, p)));
+    loupe.style.opacity = open > 0.01 ? "1" : "0";
+    if (open <= 0.01) return;
+    let showing = 0;
+    let iris = 1;
+    t.forEach((u, i) => {
+      if (u <= 0) return;
+      iris *= 1 - ease(0.05, 0.45, u) * (1 - ease(0.55, 0.95, u));
+      if (u >= 0.5) showing = i + 1;
+    });
+    const side = 2 * shot.r * LENS_OPENING;
+    loupe.style.transform =
+      `translate3d(${(shot.cx * width - side / 2).toFixed(1)}px,${(shot.cy * height - side / 2).toFixed(1)}px,0) ` +
+      `scale(${(side / LENS_BASE).toFixed(4)})`;
+    lensWindow.style.transform = `scale(${(open * iris).toFixed(3)})`;
+    const drift = REDUCED_MOTION ? 0 : holdAt(showing, p).t - 0.5;
+    details.forEach((img, i) => {
+      img.style.opacity = i === showing ? "1" : "0";
+      if (i === showing) img.style.transform = `translate3d(0,${(-drift * 14).toFixed(2)}%,0)`;
+    });
+  }
+
+  /** The key light moves with the story: each passage carries one setup into the next. */
+  function setLight(p: number) {
+    let from = lightParts[0];
+    let k = [...from.key];
+    let strength = from.strength;
+    let rimStrength = from.rim;
+    tint.copy(from.tint);
+    for (let i = 0; i < 4; i++) {
+      const u = travel(i, p);
+      if (u <= 0) break;
+      const to = lightParts[i + 1];
+      k = k.map((v, n) => THREE.MathUtils.lerp(v, to.key[n], u));
+      strength = THREE.MathUtils.lerp(strength, to.strength, u);
+      rimStrength = THREE.MathUtils.lerp(rimStrength, to.rim, u);
+      tint.lerp(to.tint, u);
+      from = to;
+    }
+    key.position.set(k[0], k[1], k[2]);
+    key.color.copy(tint);
+    key.intensity = strength;
+    rim.intensity = rimStrength;
   }
 
   interface Pose {
@@ -364,7 +458,10 @@ export function createOrbScene(canvas: HTMLCanvasElement): OrbScene {
       );
       model.pivot.scale.setScalar((pose.size / height) * VIEW);
       model.pivot.rotation.set(pose.nod, pose.turn, pose.lean);
-      model.setGesture(hold.gesture * (1 - gathered));
+      // Settled on the shelf, the four answer one after another: the pump
+      // presses, the pipette lifts, the lid rises, then rest.
+      const call = smooth(0, 1, (p - 0.91 - i * 0.017) / 0.035);
+      model.setGesture(hold.gesture * (1 - gathered) + (REDUCED_MOTION ? 0 : Math.sin(call * Math.PI) * 0.8));
     });
   }
 

@@ -494,6 +494,10 @@ p {
   .journey-cta:focus-visible .journey-cta__arrow {
     translate: 0 3px;
   }
+  .journey-cta:hover .journey-cta__arrow--ahead,
+  .journey-cta:focus-visible .journey-cta__arrow--ahead {
+    translate: 3px 0;
+  }
 }
 
 .hero__scrollcue {
@@ -694,6 +698,31 @@ p {
   margin-bottom: 1.2rem;
 }
 
+/* The symbol's place in each act, as a lens beside the package: never on
+   the package, never on the words. Square; scene.ts fits the ring to it. */
+.act__lens {
+  position: absolute;
+  aspect-ratio: 1;
+  width: min(28vh, 17vw);
+}
+.act--limpar .act__lens {
+  left: calc(var(--edge) + 2vw);
+  top: 18%;
+}
+.act--tratar .act__lens {
+  right: var(--edge);
+  top: 60%;
+}
+.act--hidratar .act__lens {
+  left: 9%;
+  top: 42%;
+}
+.act--proteger .act__lens {
+  right: var(--edge);
+  top: 15%;
+  width: min(24vh, 15vw);
+}
+
 /* The close: one line, the four standing together, each a way into the
    collection. */
 .finale {
@@ -716,9 +745,6 @@ p {
 }
 .shelf {
   grid-row: 3;
-}
-.finale__cta {
-  grid-row: 4;
 }
 .finale__title {
   font-family: var(--font-display);
@@ -773,10 +799,22 @@ p {
   outline: 2px solid var(--espresso);
   outline-offset: -2px;
 }
+/* The way on is the strongest mark of the close: the same sealed rings as
+   the hero's way in, now pointing ahead. */
 .finale__cta {
-  margin-top: 0.5rem;
-  min-height: 2.75rem;
-  align-items: flex-end;
+  grid-row: 4;
+  margin-top: 0.25rem;
+}
+.finale__cta .journey-cta__seal {
+  width: 4rem;
+  height: 4rem;
+}
+.finale__cta .journey-cta__seal svg {
+  width: 3rem;
+  height: 3rem;
+}
+.finale__cta .journey-cta__label {
+  font-size: 1.1rem;
 }
 
 /*
@@ -794,7 +832,7 @@ p {
   .act__name {
     margin-top: 0.5rem;
   }
-  .act__copy {
+  .act {
     --foot: max(1rem, 3vh);
   }
   .act--limpar .act__slot {
@@ -822,7 +860,8 @@ p {
     left: 14%;
     width: 72%;
     top: calc(4rem + 11.5vh);
-    height: calc(100% - 4rem - 11.5vh - 8rem);
+    /* Room at the foot for the lines and the lens beside them. */
+    height: calc(100% - 4rem - 11.5vh - max(8rem, var(--foot) + 7rem));
   }
   .act--hidratar .act__copy {
     top: 4.25rem;
@@ -837,13 +876,51 @@ p {
   .act--proteger .act__copy {
     bottom: var(--foot);
     display: block;
-    text-align: center;
+    text-align: right;
   }
   .act--proteger .act__line,
   .act--proteger .act__name {
-    justify-self: center;
-    text-align: center;
+    text-align: right;
     margin-bottom: 0;
+  }
+  /* The line under the jar ranges left, leaving the lens its corner. */
+  .act--hidratar .act__line,
+  .act--hidratar .act__name {
+    align-self: flex-start;
+    text-align: left;
+  }
+
+  /* Upright, the lens sits in the band of words, level with the big word,
+     on the side the words leave free. */
+  .act--limpar .act__lens,
+  .act--tratar .act__lens,
+  .act--hidratar .act__lens,
+  .act--proteger .act__lens {
+    top: auto;
+    width: clamp(4.25rem, 24vw, 7.5rem);
+    bottom: calc(var(--foot) + 3.4rem);
+  }
+  .act--limpar .act__lens,
+  .act--hidratar .act__lens {
+    left: auto;
+    right: var(--edge);
+  }
+  .act--tratar .act__lens,
+  .act--proteger .act__lens {
+    left: var(--edge);
+    right: auto;
+  }
+  /* Under the jar, and beside the long last word, the lens drops to the
+     short lines at the foot. */
+  .act--hidratar .act__lens,
+  .act--proteger .act__lens {
+    bottom: var(--foot);
+  }
+  .act--hidratar .act__lens {
+    width: clamp(4.25rem, 24vw, 6.5rem);
+  }
+  .act--proteger .act__lens {
+    width: clamp(4rem, 20vw, 6.5rem);
   }
 
   .finale {
@@ -926,6 +1003,24 @@ p {
     text-align: right;
     margin-bottom: 0;
   }
+  .act--limpar .act__lens,
+  .act--tratar .act__lens,
+  .act--hidratar .act__lens,
+  .act--proteger .act__lens {
+    top: 4.25rem;
+    bottom: auto;
+    width: min(26vh, 22vw);
+  }
+  .act--limpar .act__lens,
+  .act--hidratar .act__lens {
+    left: var(--edge);
+    right: auto;
+  }
+  .act--tratar .act__lens,
+  .act--proteger .act__lens {
+    left: auto;
+    right: var(--edge);
+  }
   .finale {
     padding-top: 3.75rem;
     gap: 0.25rem;
@@ -945,7 +1040,15 @@ p {
   }
   .finale__cta {
     margin-top: 0;
-    min-height: 2rem;
+    min-height: 2.5rem;
+  }
+  .finale__cta .journey-cta__seal {
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+  .finale__cta .journey-cta__seal svg {
+    width: 1.9rem;
+    height: 1.9rem;
   }
 }
 
@@ -997,6 +1100,41 @@ p {
 .matter__ledge {
   background: color-mix(in srgb, var(--espresso) 28%, transparent);
 }
+/* The close-up inside the ring: a round window over one detail of the
+   package's own photograph. Placed and sized by scene.ts with transforms. */
+.lens {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 240px;
+  height: 240px;
+  opacity: 0;
+  transform-origin: 0 0;
+  pointer-events: none;
+}
+.lens__window {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 50%;
+  background: #eee4d8;
+  /* A soft inner shade, so the photograph sits behind the glass. */
+  box-shadow: inset 0 3px 10px rgb(60 44 30 / 0.18);
+}
+.lens__window img {
+  position: absolute;
+  width: calc(var(--z) * 100%);
+  max-width: none;
+  height: auto;
+  left: calc(50% - var(--x) * var(--z) * 100%);
+  top: calc(50% - var(--y) * var(--z) * 142.857%);
+  opacity: 0;
+}
+.is-static .lens,
+.is-static .act__lens {
+  display: none;
+}
+
 .is-static .matter {
   display: none;
 }
