@@ -51,6 +51,15 @@ export function initCollection() {
     });
   });
 
+  // The story's closing shelf links to the cards: a filter must not hide the
+  // one asked for.
+  document.querySelectorAll<HTMLAnchorElement>("[data-product-link]").forEach((link) =>
+    link.addEventListener("click", () => {
+      const card = document.getElementById(link.hash.slice(1));
+      if (card?.hidden) filters.find((b) => !b.dataset.filter)?.click();
+    }),
+  );
+
   // Tells the CSS which edge of the filter rail has more to show.
   const rail = filters[0]?.parentElement;
   if (rail) {

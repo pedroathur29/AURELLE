@@ -1,10 +1,11 @@
 /*
- * The story's timeline, shared by the 3D scene and the text around it so both
- * agree on which product is in focus. p runs 0..1 through the story.
+ * The story's timeline, shared by the 3D scene, the material behind it and
+ * the words, so all three agree on what is happening. p runs 0..1 through
+ * the story: four holds, three passages between products and a last passage
+ * that gathers the four into the closing line-up.
  *
- * One product at a time: each one arrives, holds while it turns and shows its
- * gesture, then leaves before the next arrives, so two packages never overlap.
- * After the fourth, the stage clears for the brand's closing invitation.
+ * Inside a passage the order is fixed: the words leave, then the packages
+ * travel (opaque, never through one another), then the next words arrive.
  */
 const clamp = (v: number) => Math.min(1, Math.max(0, v));
 export const smooth = (from: number, to: number, v: number) => {
@@ -12,36 +13,35 @@ export const smooth = (from: number, to: number, v: number) => {
   return t * t * (3 - 2 * t);
 };
 
-/** [arrive from, arrive to, leave from, leave to] for each product. */
-export const ACTS: [number, number, number, number][] = [
-  [-0.12, 0, 0.16, 0.195], // cleanser: already there as the hero lifts
-  [0.2, 0.235, 0.405, 0.44], // serum
-  [0.445, 0.48, 0.645, 0.68], // moisturiser
-  [0.685, 0.72, 0.85, 0.885], // sunscreen
+export const PASSAGES: [number, number][] = [
+  [0.12, 0.23], // water to drop
+  [0.34, 0.45], // drop to cream
+  [0.56, 0.67], // cream to sunlight
+  [0.78, 0.92], // sunlight to the line-up
 ];
 
-/** The brand's closing invitation fades in over this span. */
-export const FINALE: [number, number] = [0.89, 0.95];
+/** Linear 0..1 progress of a passage. */
+export const passage = (i: number, p: number) => clamp((p - PASSAGES[i][0]) / (PASSAGES[i][1] - PASSAGES[i][0]));
 
-export interface ActState {
-  /** 0..1 arrival and departure, eased. */
-  enter: number;
-  leave: number;
-  /** 0..1 across the product's whole stay: drives its continuous turn. */
-  t: number;
-  /** 0 → 1 → 0 within the hold: drives the product's own gesture. */
-  gesture: number;
+/** How far the packages and the material have travelled in a passage. */
+export const travel = (i: number, p: number) => smooth(0.14, 0.86, passage(i, p));
+
+/** Words of act i (0..3; 4 is the close). h: 0..1 as the hero scrolls away. */
+export function wordsAt(i: number, h: number, p: number) {
+  const enter = i === 0 ? smooth(0.7, 1, h) : smooth(0.82, 1, passage(i - 1, p));
+  const leave = i < 4 ? smooth(0, 0.2, passage(i, p)) : 0;
+  return { enter, leave };
 }
 
-export function actAt(i: number, p: number): ActState {
-  const [a, b, c, d] = ACTS[i];
-  const mid = b + (c - b) * 0.45;
+/** Across product i's whole stay, and its own gesture while it holds. */
+export function holdAt(i: number, p: number) {
+  const from = i === 0 ? -0.06 : PASSAGES[i - 1][0];
+  const to = PASSAGES[i][1];
+  const settled = i === 0 ? 0 : PASSAGES[i - 1][1];
+  const leaving = PASSAGES[i][0];
+  const mid = settled + (leaving - settled) * 0.6;
   return {
-    enter: smooth(a, b, p),
-    leave: smooth(c, d, p),
-    t: clamp((p - a) / (d - a)),
-    gesture: smooth(b, mid, p) * (1 - smooth(c - (c - b) * 0.2, d, p)),
+    t: clamp((p - from) / (to - from)),
+    gesture: smooth(settled - 0.03, mid, p) * (1 - smooth(leaving, leaving + 0.05, p)),
   };
 }
-
-export const finaleAt = (p: number) => smooth(FINALE[0], FINALE[1], p);

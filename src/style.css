@@ -547,11 +547,15 @@ p {
 
 /* ---------- scrollytelling ---------- */
 
+/*
+ * Four gestures, one at a time, each composed its own way, then the close.
+ * Every act is a pair of boxes: an empty slot for the 3D package (scene.ts
+ * fits it inside) and the words, which never share space with it.
+ */
 .story {
   position: relative;
   z-index: 2;
-  /* Four products, one at a time, then the close. */
-  height: 460vh;
+  height: 580vh;
 }
 
 .story__sticky {
@@ -562,692 +566,439 @@ p {
   overflow: hidden;
 }
 
+.act,
+.finale {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.act__slot,
+.act__copy {
+  position: absolute;
+}
+/* The photographs are only for the still version. */
+.act__slot img,
+.shelf__slot img {
+  display: none;
+}
+
 /* Opacity and offset are written by scroll.ts, frame by frame, from the
    scroll position: no CSS transition here, or the text would lag behind. */
-.story__beat {
-  position: absolute;
-  left: var(--edge);
-  top: 50%;
-  width: clamp(13rem, 24vw, 24rem);
-  transform: translateY(calc(-50% + var(--shift, 0px)));
+.act__copy > *,
+.finale__title,
+.shelf__label,
+.finale__cta {
   opacity: 0;
 }
-.story__title {
-  font-family: var(--font-display);
-  font-style: italic;
-  font-size: clamp(1.9rem, 3.8vw, 3.5rem);
-  line-height: 1.2;
-  text-wrap: balance;
-}
-.word {
-  display: inline-block;
-}
-.story__beat .cta {
-  margin-top: 1.75rem;
-}
-.story__text {
-  margin-top: 1rem;
-  max-width: 22rem;
-  font-size: clamp(0.85rem, 1.1vw, 1rem);
-  line-height: 1.65;
-  color: var(--ink-soft);
-}
-
-/* Lab annotations under the second act, on screens with room for them. */
-.story__notes {
-  margin: 1.75rem 0 0;
-  padding: 0;
-  list-style: none;
-}
-.story__notes li {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  padding: 0.3rem 0;
-  font-size: 0.72rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--taupe-ink);
-}
-.story__notes li::before {
-  content: "";
-  width: 2.25rem;
-  height: 1px;
-  background: currentColor;
-}
-@media (orientation: portrait), (max-height: 500px) {
-  .story__notes {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
-}
-
-/* The words keep to the left; the product in focus stands in the middle and
-   its notes answer on the right. */
-
-/* The collection's ground, rising to receive the reader. */
-.story__horizon {
-  position: absolute;
-  left: -30%;
-  right: -30%;
-  bottom: 0;
-  height: 13vh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding-top: 2vh;
-  background: var(--surface-raised);
-  border-radius: 50% 50% 0 0 / 70% 70% 0 0;
-  visibility: hidden;
-  font-family: var(--font-display);
-  font-style: italic;
-  font-size: clamp(1rem, 1.6vw, 1.35rem);
-  color: var(--taupe-ink);
-}
-
-/* The close: the stage is clear, the brand speaks once, centred under the
-   small symbol, and points on to the collection. */
-.story__beat--finale {
-  left: 50%;
-  top: 36%;
-  width: min(34rem, 86vw);
-  transform: translate(-50%, var(--shift, 0px));
-  text-align: center;
-}
-.story__eyebrow {
-  font-size: 0.72rem;
-  letter-spacing: 0.42em;
-  text-indent: 0.42em;
-  color: var(--taupe-ink);
-}
-.story__beat--finale .story__title {
-  margin-top: 0.9rem;
-  font-size: clamp(1.9rem, 3.4vw, 3.1rem);
-}
-.story__gestures {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0.4rem 0.9rem;
-  margin-top: 1.25rem;
-  font-size: 0.72rem;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--ink-soft);
-}
-.story__gestures i {
-  width: 0.3rem;
-  height: 0.3rem;
-  border-radius: 50%;
-  background: var(--blush);
-}
-.story__beat--finale .cta {
-  margin-top: 2rem;
-}
-
-/* The pool of light behind the product in focus (see index.html). Centred
-   where scene.ts stands the product; scroll.ts sets its opacity. */
-.spot {
-  position: absolute;
-  left: 50%;
-  top: 52%;
-  width: min(62vh, 44vw);
-  height: 78vh;
-  translate: -50% -50%;
-  opacity: 0;
-  background:
-    radial-gradient(closest-side at 50% 84%, rgba(150, 120, 96, 0.2), rgba(150, 120, 96, 0) 70%),
-    radial-gradient(closest-side, rgba(206, 186, 166, 0.42), rgba(214, 196, 178, 0.2) 55%, rgba(220, 203, 184, 0));
-}
-@media (orientation: portrait) {
-  .spot {
-    top: 33%;
-    width: min(86vw, 44vh);
-    height: 44vh;
-  }
-}
-@media (orientation: landscape) and (max-height: 500px) {
-  .spot {
-    top: 55%;
-    width: 60vh;
-    height: 80vh;
-  }
-}
-
-/* The routine assembles itself. Each product arrives at its own act (its
-   stage: --px, --py, --pw), then settles into its place around the symbol
-   (its slot: --sx, --sy, --sw) and stays, so the last act gathers all four.
-   scroll.ts measures both boxes on resize and moves between them with
-   transforms only; the frame wipes up while its photo settles from a zoom. */
-.story__pair {
-  display: contents;
-}
-.story__product {
-  --pw: clamp(8.5rem, 13vw, 14rem);
-  --sw: clamp(7rem, 10.5vw, 11rem);
-  /* The moving story shows the 3D packages; these photographs are for the
-     still version (reduced motion, no WebGL). */
-  display: none;
-  position: absolute;
-  left: var(--px);
-  top: var(--py);
-  width: var(--pw);
-  margin: 0;
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-  transform-origin: 0 0;
-  will-change: transform, opacity;
-}
-/* Only set for a moment while scroll.ts measures the slot. */
-.story__product.is-slot {
-  left: var(--sx);
-  top: var(--sy);
-  width: var(--sw);
-}
-/* Cut-out photographs standing on a shared baseline, no card behind them:
-   each keeps its own proportions (--fill), the jar lower than the bottles. */
-.story__frame {
-  position: relative;
-  isolation: isolate;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  aspect-ratio: 7 / 10;
-}
-.story__frame img {
-  display: block;
-  width: 100%;
-  height: var(--fill, 100%);
-  object-fit: contain;
-  object-position: 50% 100%;
-  transform-origin: 50% 100%;
-}
-.story__shadow {
-  position: absolute;
-  z-index: -1;
-  left: 12%;
-  right: 12%;
-  bottom: -5%;
-  height: 10%;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(var(--espresso-rgb), 0.22), transparent);
-  opacity: 0;
-}
-.story__frame img,
-.story__shadow,
-.story__product figcaption {
-  will-change: transform;
-}
-.story__product--serum .story__frame img {
-  --fill: 90%;
-}
-.story__product--protetor .story__frame img {
-  --fill: 96%;
-}
-.story__product figcaption {
-  display: flex;
-  flex-direction: column;
-  gap: 0.15rem;
-  margin-top: 0.75rem;
-  font-size: 0.68rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--taupe-ink);
-  transform-origin: 0 0;
-}
-.story__product figcaption span {
-  white-space: nowrap;
-}
-.story__product figcaption small {
-  font-size: 0.62rem;
-  letter-spacing: 0.16em;
-}
-.story__product figcaption b {
+.act__gesture {
   font-family: var(--font-display);
   font-style: italic;
   font-weight: 500;
-  font-size: 1.15rem;
-  letter-spacing: 0;
-  text-transform: none;
+  font-size: clamp(3.5rem, min(11vw, 17vh), 10rem);
+  line-height: 1.04;
+  letter-spacing: -0.02em;
   color: var(--ink);
 }
-/* Stages, then slots in routine order: two on each side of the symbol,
-   rising towards it. */
-.story__product--gel {
-  --px: 78%;
-  --py: 40%;
-  --sx: 7%;
-  --sy: 25%;
-}
-.story__product--serum {
-  --px: 51%;
-  --py: 46%;
-  --pw: clamp(8.5rem, 14vw, 15rem);
-  --sx: 20%;
-  --sy: 15%;
-}
-/* The last two arrive straight into their slots. */
-.story__pair .story__product {
-  --px: var(--sx);
-  --py: var(--sy);
-  --pw: var(--sw);
-}
-.story__product--hidratante {
-  --sx: calc(80% - var(--sw));
-  --sy: 15%;
-}
-.story__product--protetor {
-  --sx: calc(93% - var(--sw));
-  --sy: 25%;
-}
-@media (orientation: portrait) {
-  .story__product {
-    --pw: 32vw;
-    --sw: 19vw;
-  }
-  .story__product--gel {
-    --px: 64%;
-    --py: 40%;
-    --sx: 3%;
-    --sy: 13%;
-  }
-  .story__product--serum {
-    --px: 7%;
-    --py: 40%;
-    --sx: 3%;
-    --sy: 30%;
-  }
-  .story__product--hidratante {
-    --sx: calc(97% - var(--sw));
-    --sy: 13%;
-  }
-  .story__product--protetor {
-    --sx: calc(97% - var(--sw));
-    --sy: 30%;
-  }
-}
-@media (orientation: portrait), (max-height: 500px) {
-  .story__product figcaption span {
-    display: none;
-  }
-  .story__product figcaption b {
-    font-size: 0.95rem;
-  }
-}
-@media (orientation: landscape) and (max-height: 500px) {
-  .story__product {
-    --pw: 10vw;
-    --sw: 6vw;
-  }
-  .story__product figcaption small {
-    display: none;
-  }
-  .story__product--gel {
-    --px: 86%;
-    --py: 30%;
-    --sx: 25%;
-    --sy: 23%;
-  }
-  .story__product--serum {
-    --sx: 35%;
-    --sy: 19%;
-  }
-  .story__product--hidratante {
-    --sx: calc(65% - var(--sw));
-    --sy: 19%;
-  }
-  .story__product--protetor {
-    --sx: calc(75% - var(--sw));
-    --sy: 23%;
-  }
-}
-
-/* Notes for the product in focus, beside it. scroll.ts cross-fades them as
-   the turntable brings the next product forward. */
-.story__focus {
-  position: absolute;
-  left: 67%;
-  top: 50%;
-  width: min(17rem, 24vw);
-  display: grid;
-  transform: translateY(-50%);
-  pointer-events: none;
-}
-.focus {
-  grid-area: 1 / 1;
-  position: relative;
-  opacity: 0;
-  will-change: transform, opacity;
-}
-/* A hairline reaching back towards the product. */
-.focus::before {
-  content: "";
-  position: absolute;
-  right: calc(100% + 0.9rem);
-  top: 1.05rem;
-  width: clamp(1.25rem, 2.4vw, 2.5rem);
-  height: 1px;
-  background: color-mix(in srgb, var(--taupe-ink) 60%, transparent);
-}
-.focus__step {
-  display: flex;
-  align-items: baseline;
-  gap: 0.6rem;
-  font-family: var(--font-display);
-  font-style: italic;
-  font-size: clamp(1.6rem, 2.4vw, 2.2rem);
-  line-height: 1.1;
-  color: var(--ink);
-}
-.focus__step small {
-  font-family: var(--font-body);
-  font-style: normal;
-  font-size: 0.7rem;
-  letter-spacing: 0.16em;
-  color: var(--taupe-ink);
-}
-.focus__name {
+.act__line {
   margin-top: 0.5rem;
-  font-size: 0.72rem;
-  letter-spacing: 0.14em;
+  font-family: var(--font-display);
+  font-size: clamp(1.25rem, 2vw, 1.9rem);
+  line-height: 1.35;
+  text-wrap: balance;
+}
+.act__name {
+  margin-top: 0.9rem;
+  font-size: 0.75rem;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--taupe-ink);
 }
-.focus__notes {
-  margin: 1.25rem 0 0;
+
+/* 1. Water: the word fills the left, the bottle rises on the right. */
+.act--limpar .act__slot {
+  left: 55%;
+  width: 30%;
+  top: 14%;
+  height: 74%;
+}
+.act--limpar .act__copy {
+  left: var(--edge);
+  bottom: 11%;
+  width: 40%;
+}
+
+/* 2. Drop: mirrored, the package tipped, the words set high and ranged right. */
+.act--tratar .act__slot {
+  left: 12%;
+  width: 34%;
+  top: 15%;
+  height: 74%;
+}
+.act--tratar .act__copy {
+  right: var(--edge);
+  top: 22%;
+  width: 40%;
+  text-align: right;
+}
+
+/* 3. Cream: symmetrical; the word above, the jar in the middle, the line below. */
+.act--hidratar .act__slot {
+  left: 31%;
+  width: 38%;
+  top: 31%;
+  height: 50%;
+}
+.act--hidratar .act__copy {
+  left: var(--edge);
+  right: var(--edge);
+  top: 12%;
+  bottom: 4%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.act--hidratar .act__line {
+  margin-top: auto;
+}
+.act--hidratar .act__name {
+  margin-top: 0.4rem;
+}
+
+/* 4. Sunlight: the tube crosses diagonally above a wide band of words. */
+.act--proteger .act__slot {
+  left: 32%;
+  width: 40%;
+  top: 12%;
+  height: 60%;
+}
+.act--proteger .act__copy {
+  left: var(--edge);
+  right: var(--edge);
+  bottom: 7%;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: end;
+  column-gap: 2rem;
+}
+.act--proteger .act__gesture {
+  grid-row: 1 / span 2;
+}
+.act--proteger .act__line,
+.act--proteger .act__name {
+  grid-column: 2;
+  justify-self: end;
+  text-align: right;
+}
+.act--proteger .act__name {
+  margin-bottom: 1.2rem;
+}
+
+/* The close: one line, the four standing together, each a way into the
+   collection. */
+.finale {
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  justify-items: center;
+  gap: 1rem;
+  padding: clamp(4.5rem, 10vh, 6.5rem) var(--edge) clamp(1.25rem, 5vh, 3rem);
+  text-align: center;
+}
+/* Fixed rows: where the symbol is hidden, the shelf must still take the
+   flexible one. */
+.finale__mark {
+  grid-row: 1;
+  width: 7vh;
+  height: 7vh;
+}
+.finale__title {
+  grid-row: 2;
+}
+.shelf {
+  grid-row: 3;
+}
+.finale__cta {
+  grid-row: 4;
+}
+.finale__title {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 500;
+  font-size: clamp(1.9rem, min(4.2vw, 7vh), 3.75rem);
+  line-height: 1.2;
+  text-wrap: balance;
+}
+.shelf {
+  align-self: stretch;
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.35fr 1fr;
+  width: min(60rem, 100%);
+  margin: 5vh 0 0;
   padding: 0;
   list-style: none;
-  font-size: 0.85rem;
-  line-height: 1.5;
-  color: var(--ink-soft);
 }
-.focus__notes li {
-  padding: 0.45rem 0;
-  border-top: 1px solid color-mix(in srgb, var(--taupe-ink) 22%, transparent);
+.shelf li,
+.shelf__item {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
 }
-@media (orientation: portrait) {
-  .story__focus {
-    left: var(--edge);
-    right: var(--edge);
-    top: 49%;
-    width: auto;
-    transform: none;
-    text-align: center;
-  }
-  .focus::before {
-    display: none;
-  }
-  .focus__step {
-    justify-content: center;
-    font-size: 1.35rem;
-  }
-  .focus__name {
-    margin-top: 0.3rem;
-    font-size: 0.66rem;
-  }
-  .focus__notes {
-    margin-top: 0.6rem;
-    font-size: 0.78rem;
-  }
-  .focus__notes li {
-    display: inline;
-    padding: 0;
-    border: 0;
-  }
-  .focus__notes li + li::before {
-    content: " · ";
-  }
+.shelf__item {
+  flex: 1;
 }
-@media (orientation: landscape) and (max-height: 500px) {
-  .story__focus {
-    left: 74%;
-    width: 22vw;
-  }
-  .focus__step {
-    font-size: 1.3rem;
-  }
-  .focus__notes {
-    display: none;
-  }
+.shelf__slot {
+  flex: 1;
+  display: block;
+  min-height: 0;
+  margin-inline: 6%;
 }
-.is-static .story__focus {
-  display: none;
+.shelf__label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3rem;
+  margin-top: 1.1rem;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: clamp(0.95rem, 1.5vw, 1.35rem);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--espresso) 35%, transparent);
+  text-underline-offset: 0.35em;
 }
-
-/* Out-of-focus pearls: the layer nearest to the viewer. */
-.story__mote {
-  position: absolute;
-  border-radius: 50%;
-  opacity: 0;
-  pointer-events: none;
-  background: radial-gradient(
-    closest-side,
-    rgba(255, 253, 249, 0.8),
-    rgba(var(--blush-rgb), 0.26) 50%,
-    rgba(var(--blush-rgb), 0)
-  );
+.shelf__item:hover .shelf__label,
+.shelf__item:focus-visible .shelf__label {
+  text-decoration-color: var(--espresso);
 }
-.story__mote--1 {
-  width: 3.5rem;
-  height: 3.5rem;
-  left: 3%;
-  top: 22%;
+.shelf__item:focus-visible {
+  outline: 2px solid var(--espresso);
+  outline-offset: -2px;
 }
-.story__mote--2 {
-  width: 6rem;
-  height: 6rem;
-  right: -2.5rem;
-  top: 74%;
-}
-
-@media (orientation: portrait) {
-  .story__beat {
-    left: var(--edge);
-    right: var(--edge);
-    width: auto;
-    top: 79%;
-    text-align: center;
-  }
-  /* Below the notes of the product in focus. */
-  .story__beat[data-beat="2"] {
-    top: 76%;
-  }
-  .story__gestures {
-    gap: 0.4rem 0.6rem;
-    font-size: 0.64rem;
-    letter-spacing: 0.1em;
-  }
-  .story__beat.story__beat--finale {
-    left: 50%;
-    right: auto;
-    top: 36%;
-    width: min(22rem, 88vw);
-    transform: translate(-50%, var(--shift, 0px));
-  }
-  .story__text {
-    max-width: 20rem;
-    margin: 0.6rem auto 0;
-    font-size: 0.85rem;
-  }
-  .story__mote {
-    display: none;
-  }
-}
-
-/* Upright screens: the headline keeps its place and the supporting line hangs
-   below it, so the text never climbs into the symbol. */
-@media (orientation: portrait) {
-  .story__beat:not([data-beat="2"]):not([data-beat="3"]) {
-    top: calc(79% - 1.4rem);
-    transform: translateY(var(--shift, 0px));
-  }
-}
-@media (orientation: portrait) and (max-width: 360px) {
-  .story__beat:not([data-beat="2"]):not([data-beat="3"]) .story__title {
-    font-size: 1.55rem;
-  }
-  .story__text {
-    font-size: 0.8rem;
-  }
-}
-
-/* Sideways phones have no room under the last headline: keep it for screen
-   readers only. */
-@media (orientation: landscape) and (max-height: 500px) {
-  .story__horizon {
-    height: 11vh;
-  }
-  .story__horizon span {
-    display: none;
-  }
+.finale__cta {
+  margin-top: 0.5rem;
+  min-height: 2.75rem;
+  align-items: flex-end;
 }
 
 /*
- * Upright phones and tablets: fixed bands from the bottom up, so nothing can
- * share space. Narrative at the foot, the product's notes above it, and the
- * 3D package in what is left (scene.ts reads the top of .story__focus).
+ * Upright screens: the words keep a band at the foot (or head and foot) and
+ * the package gets everything between them and the header.
  */
 @media (orientation: portrait) {
-  :root {
-    --beat-h: 9rem;
-    --focus-h: 6.5rem;
-    --foot: 0.75rem;
+  .act__gesture {
+    font-size: clamp(3.25rem, min(18vw, 10vh), 7rem);
   }
-  html:not(.is-static) .story__beat:not([data-beat="3"]),
-  html:not(.is-static) .story__beat:not([data-beat="2"]):not([data-beat="3"]) {
+  .act__line {
+    margin-top: 0.25rem;
+    font-size: clamp(1.1rem, 4.6vw, 1.6rem);
+  }
+  .act__name {
+    margin-top: 0.5rem;
+  }
+  .act__copy {
+    --foot: max(1rem, 3vh);
+  }
+  .act--limpar .act__slot {
+    left: 24%;
+    width: 72%;
+  }
+  .act--tratar .act__slot {
+    left: 6%;
+    width: 72%;
+  }
+  .act--limpar .act__slot,
+  .act--tratar .act__slot {
+    top: 4.25rem;
+    height: calc(100% - 4.25rem - 10vh - 8.25rem);
+  }
+  .act--limpar .act__copy,
+  .act--tratar .act__copy {
     top: auto;
+    left: var(--edge);
+    right: var(--edge);
     bottom: var(--foot);
-    height: var(--beat-h);
-    /* Leaving text barely lifts: a full lift would climb into the notes. */
-    transform: translateY(calc(var(--shift, 0px) * 0.1));
+    width: auto;
   }
-  html:not(.is-static) .story__focus {
-    top: auto;
-    bottom: calc(var(--foot) + var(--beat-h) + 0.5rem);
-    height: var(--focus-h);
-    align-content: start;
+  .act--hidratar .act__slot {
+    left: 14%;
+    width: 72%;
+    top: calc(4rem + 11.5vh);
+    height: calc(100% - 4rem - 11.5vh - 8rem);
   }
-  /* The pool of light keeps its ground under the package's base. */
-  .spot {
-    top: calc(100svh - var(--foot) - var(--beat-h) - var(--focus-h) - 1.75rem - 15svh);
+  .act--hidratar .act__copy {
+    top: 4.25rem;
+    bottom: var(--foot);
+  }
+  .act--proteger .act__slot {
+    left: 10%;
+    width: 80%;
+    top: 4.25rem;
+    height: calc(100% - 4.25rem - 10vh - 8.25rem);
+  }
+  .act--proteger .act__copy {
+    bottom: var(--foot);
+    display: block;
+    text-align: center;
+  }
+  .act--proteger .act__line,
+  .act--proteger .act__name {
+    justify-self: center;
+    text-align: center;
+    margin-bottom: 0;
+  }
+
+  .finale {
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
+    padding-inline: 0.75rem;
+  }
+  .shelf {
+    margin-top: 0;
+    align-self: center;
+    height: 100%;
+    max-height: calc(60vw + 4.5rem);
+    grid-template-columns: 1fr 1fr 1.45fr 1fr;
+  }
+  .shelf__slot {
+    margin-inline: 2%;
   }
 }
-/* Short phones (browser bars open): the points step out to leave the package
-   room; the collection lists them in full. */
 @media (orientation: portrait) and (max-height: 600px) {
-  :root {
-    --beat-h: 8.25rem;
-    --focus-h: 3rem;
-  }
-  .focus__notes {
+  .finale__mark {
     display: none;
   }
 }
 
-/* ---------- scenery behind the symbol ---------- */
+/* Phone held sideways: words on one side, the package on the other. */
+@media (orientation: landscape) and (max-height: 500px) {
+  /* The bar slims down once the page moves, so it never covers the stage. */
+  .site-header.is-scrolled {
+    padding-block: 0;
+  }
+  .site-header.is-scrolled .site-header__inner {
+    padding-block: 0.5rem;
+  }
+  .act__gesture {
+    font-size: clamp(2.75rem, 17vh, 4.5rem);
+  }
+  .act__line {
+    font-size: 1.15rem;
+  }
+  .act__name {
+    margin-top: 0.4rem;
+  }
+  .act__slot,
+  .act--limpar .act__slot,
+  .act--tratar .act__slot,
+  .act--hidratar .act__slot,
+  .act--proteger .act__slot {
+    top: 3.75rem;
+    height: calc(100% - 4.5rem);
+    width: 38%;
+    left: 56%;
+  }
+  .act--tratar .act__slot,
+  .act--proteger .act__slot {
+    left: 6%;
+  }
+  .act__copy,
+  .act--limpar .act__copy,
+  .act--tratar .act__copy,
+  .act--hidratar .act__copy,
+  .act--proteger .act__copy {
+    display: block;
+    top: auto;
+    bottom: 12%;
+    left: var(--edge);
+    right: auto;
+    width: 44%;
+    text-align: left;
+  }
+  .act--tratar .act__copy,
+  .act--proteger .act__copy {
+    left: auto;
+    right: var(--edge);
+    text-align: right;
+  }
+  .act--hidratar .act__line {
+    margin-top: 0.5rem;
+  }
+  .act--proteger .act__line,
+  .act--proteger .act__name {
+    text-align: right;
+    margin-bottom: 0;
+  }
+  .finale {
+    padding-top: 3.75rem;
+    gap: 0.25rem;
+  }
+  .finale__mark {
+    display: none;
+  }
+  .finale__title {
+    font-size: 1.6rem;
+  }
+  .shelf {
+    margin-top: 0.5rem;
+  }
+  .shelf__label {
+    min-height: 2rem;
+    margin-top: 0.25rem;
+  }
+  .finale__cta {
+    margin-top: 0;
+    min-height: 2rem;
+  }
+}
 
-/* scroll.ts writes --draw (line drawing) and --turn on each layer. The line
-   art keeps to the margins, small and faint, so it never crosses a product,
-   a label or the text; the soft washes behind stay where they were. */
-.scene {
+/* ---------- the material behind the story ---------- */
+
+/* Placed and shaped by matter.ts. Everything starts invisible. */
+.matter {
   position: absolute;
   inset: 0;
-  opacity: 0;
-  visibility: hidden;
+  overflow: hidden;
 }
-.scene--nature {
-  --x: 9%;
-  --y: 86%;
-  --size: min(30vh, 19vw);
-  background:
-    radial-gradient(ellipse 60% 70% at 12% 0%, rgba(255, 252, 244, 0.95), transparent 70%),
-    radial-gradient(ellipse 45% 55% at 78% 70%, rgba(var(--blush-rgb), 0.24), transparent 70%);
-}
-.scene--science {
-  --x: 91%;
-  --y: 86%;
-  --size: min(26vh, 16vw);
-  background:
-    radial-gradient(circle at 31% 52%, rgba(255, 254, 251, 0.9), transparent 44%),
-    linear-gradient(100deg, rgba(220, 203, 184, 0.34), transparent 60%);
-}
-.scene--balance {
-  --x: 8%;
-  --y: 84%;
-  --size: min(24vh, 15vw);
-  background: radial-gradient(
-    ellipse 55% 50% at 50% 40%,
-    rgba(255, 252, 246, 0.9),
-    rgba(var(--blush-rgb), 0.16) 55%,
-    transparent 78%
-  );
-}
-.scene__art {
+.matter > * {
   position: absolute;
-  left: var(--x);
-  top: var(--y);
-  width: var(--size);
-  height: var(--size);
-  translate: -50% -50%;
+  opacity: 0;
 }
-.scene svg {
-  width: 100%;
-  height: 100%;
+.matter__wash {
+  inset: 0;
+}
+.matter__shape {
+  left: 0;
+  top: 0;
+  width: 600px;
+  height: 600px;
+}
+.matter svg {
   overflow: visible;
   fill: none;
-  stroke: var(--taupe);
-  stroke-width: 1.4;
 }
-.scene [pathLength] {
+.matter__ripples circle {
+  stroke: color-mix(in srgb, var(--taupe) 75%, transparent);
+  stroke-width: 1.2;
+  vector-effect: non-scaling-stroke;
+  transform-origin: 100px 100px;
+}
+.matter__swirl path {
+  stroke: rgba(255, 250, 246, 0.85);
+  stroke-width: 11;
+  stroke-linecap: round;
+  stroke-linejoin: round;
   stroke-dasharray: 1;
-  stroke-dashoffset: calc(1 - var(--draw, 0));
+  stroke-dashoffset: 1;
 }
-.scene--nature svg {
-  opacity: 0.34;
-  rotate: calc(var(--turn, 0) * -10deg);
+.matter__rays line {
+  stroke: color-mix(in srgb, var(--taupe) 70%, #e8b98c);
+  stroke-width: 1.2;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
 }
-.scene--science svg {
-  opacity: 0.32;
+.matter__ledge {
+  background: color-mix(in srgb, var(--espresso) 28%, transparent);
 }
-.scene__dial {
-  transform-origin: 300px 300px;
-  rotate: calc(var(--turn, 0) * 150deg);
-}
-.scene__ticks {
-  stroke-width: 9;
-  stroke-dasharray: 1 7.656;
-}
-.scene__ticks--major {
-  stroke-width: 18;
-  stroke-dasharray: 1.2 76.7;
-}
-.scene__nodes {
-  fill: var(--ivory);
-  opacity: var(--draw, 0);
-}
-.scene--balance svg {
-  opacity: 0.3;
-  stroke-width: 1.6;
-}
-/* Two circles, apart at first, settle into the brand's paired rings. */
-.scene__left {
-  translate: calc((1 - var(--turn, 0)) * -90px) 0;
-}
-.scene__right {
-  translate: calc((1 - var(--turn, 0)) * 90px) 0;
-}
-
-/* Upright and sideways phones have no empty margins: the washes stay, the
-   line art goes. */
-@media (orientation: portrait), (max-height: 500px) {
-  .scene__art {
-    display: none;
-  }
+.is-static .matter {
+  display: none;
 }
 
 /* ---------- essence ---------- */
@@ -2706,16 +2457,12 @@ p {
 }
 
 /* Reduced motion or no WebGL: no scroll-linked sequence. The story reads as
-   a plain stacked section and the symbol stays with the hero. */
+   a plain stacked section, each gesture's photograph over its own soft
+   form, and the symbol stays with the hero. */
 .is-static .orb-stage {
   position: absolute;
   bottom: auto;
   height: 100vh;
-}
-.is-static .scene,
-.is-static .story__mote,
-.is-static .story__horizon {
-  display: none;
 }
 .is-static .story {
   height: auto;
@@ -2724,71 +2471,127 @@ p {
 .is-static .story__sticky {
   position: static;
   height: auto;
+  overflow: visible;
+  display: flex;
+  flex-direction: column;
+  gap: var(--section-space);
+  padding: var(--section-space) var(--edge);
+}
+.is-static .act,
+.is-static .finale {
+  position: static;
+  pointer-events: auto;
+}
+.is-static .act {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4rem;
-  padding: var(--section-space) var(--edge);
-}
-.is-static .story__beat {
-  position: static;
-  width: auto;
-  max-width: 34rem;
-  transform: none;
-  opacity: 1;
-  text-align: center;
-}
-.is-static .story__text {
-  margin-inline: auto;
-}
-.is-static .story__product {
-  display: block;
-  position: static;
-  width: min(10rem, 38vw);
-  opacity: 1;
-  visibility: visible;
-  transform: none;
-  margin: -1.5rem auto 0;
-  text-align: center;
-}
-.is-static .story__shadow {
-  opacity: 1;
-}
-.is-static .story__frame,
-.is-static .story__frame img,
-.is-static .story__product figcaption {
-  transform: none;
-}
-.is-static .story__pair {
-  display: flex;
-  justify-content: center;
   gap: 1.5rem;
+  text-align: center;
 }
-.is-static .story__pair .story__product {
-  margin: 0;
-}
-.is-static .story__notes {
+/* Two classes deep, so no per-act placement of the moving story applies. */
+.is-static .act .act__slot,
+.is-static .act .act__copy {
   position: static;
+  inset: auto;
   width: auto;
   height: auto;
-  clip-path: none;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0 1.5rem;
 }
-/* The paired rings stand between acts. */
-.is-static .story__beat::before {
-  content: "";
+.is-static .act__copy {
   display: block;
-  width: 4rem;
-  height: 2.5rem;
-  margin: 0 auto 1.5rem;
-  background:
-    radial-gradient(circle at 1.55rem 50%, transparent 1.15rem, var(--taupe) 1.18rem, transparent 1.25rem),
-    radial-gradient(circle at 2.45rem 50%, transparent 1.15rem, var(--blush) 1.18rem, transparent 1.25rem);
+  text-align: center;
 }
-/* The close comes last, after the remaining photographs. */
-.is-static .story__beat--finale {
-  order: 1;
+.is-static .act__copy > *,
+.is-static .finale__title,
+.is-static .shelf__label,
+.is-static .finale__cta {
+  opacity: 1;
+  justify-self: center;
+  margin-bottom: 0;
+  text-align: center;
+}
+.is-static .act--hidratar .act__line {
+  margin-top: 0.5rem;
+}
+.is-static .act .act__slot {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: min(20rem, 100%);
+  height: 18rem;
+}
+.is-static .act__slot::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: auto 8% 0;
+  height: 22%;
+  border-radius: 50%;
+  background: #ded4c6;
+}
+.is-static .act--tratar .act__slot::before {
+  inset: auto auto 0 calc(50% - 5.5rem);
+  width: 11rem;
+  height: 11rem;
+  border-radius: 4% 50% 50% 50%;
+  rotate: 45deg;
+  background: #e9d2b5;
+}
+.is-static .act--hidratar .act__slot::before {
+  inset: 12% 8% 0;
+  height: auto;
+  border-radius: 44% 56% 52% 48% / 54% 46% 50% 50%;
+  background: #e9d4d2;
+}
+.is-static .act--proteger .act__slot::before {
+  inset: 0 6% auto auto;
+  width: 12rem;
+  height: 12rem;
+  background: #ecc399;
+}
+.is-static .act__slot img {
+  display: block;
+  width: 78%;
+  height: 16rem;
+  object-fit: contain;
+  object-position: 50% 100%;
+}
+.is-static .act--hidratar .act__slot img {
+  height: 11rem;
+  margin-bottom: 1rem;
+}
+.is-static .finale {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0;
+}
+.is-static .finale__mark {
+  display: none;
+}
+.is-static .shelf {
+  flex: none;
+  height: auto;
+  max-height: none;
+  align-self: center;
+}
+.is-static .shelf__slot {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  height: clamp(8rem, 24vw, 15rem);
+  border-bottom: 1px solid color-mix(in srgb, var(--espresso) 28%, transparent);
+  margin-inline: 0;
+}
+.is-static .shelf__slot img {
+  display: block;
+  width: 88%;
+  height: 100%;
+  object-fit: contain;
+  object-position: 50% 100%;
+}
+.is-static .shelf li:nth-child(3) img {
+  height: 60%;
 }

@@ -18,6 +18,8 @@ export interface ProductModel {
   pivot: THREE.Group;
   /** Height relative to the tallest bottle, as in the photographs. */
   height: number;
+  /** Widest side over height, to fit the package into a box. */
+  aspect: number;
   setOpacity(o: number): void;
   /** 0..1: the package's own small gesture (pump, pipette, lid). */
   setGesture(g: number): void;
@@ -156,6 +158,7 @@ function prepare(root: THREE.Object3D, height: number, anisotropy: number): Prod
   return {
     pivot,
     height,
+    aspect: width,
     setGesture,
     setOpacity(o: number) {
       pivot.visible = o > 0.01;
