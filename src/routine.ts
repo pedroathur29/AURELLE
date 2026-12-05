@@ -15,6 +15,7 @@ export function initRoutine() {
   const result = find("result");
   const match = find("match");
   const link = find<HTMLAnchorElement>("link");
+  const photo = find<HTMLImageElement>("image");
   const inputs = Array.from(section.querySelectorAll<HTMLInputElement>("input[name='need']"));
   let card: HTMLElement | null = null;
   let pointer = false;
@@ -30,6 +31,12 @@ export function initRoutine() {
     // Drives the section's tint and which drawing is shown.
     section.dataset.view = input.value;
     find("name").textContent = name;
+    find("need").textContent = need.toLowerCase();
+    // The collection's photograph, so the recommendation shows the package.
+    const source = card.querySelector<HTMLImageElement>(".product__art img")!;
+    photo.src = source.currentSrc || source.src;
+    photo.alt = source.alt;
+    photo.hidden = false;
     find("reason").textContent = REASONS[input.value];
     find("price").textContent = text(".product__price");
     find("link-label").textContent = `Ver ${name} na coleção`;
@@ -38,9 +45,9 @@ export function initRoutine() {
     find("empty").hidden = true;
     match.hidden = false;
     // Restart the entrance for each new choice.
-    match.classList.remove("is-entering");
+    [match, photo].forEach((el) => el.classList.remove("is-entering"));
     void match.offsetWidth;
-    match.classList.add("is-entering");
+    [match, photo].forEach((el) => el.classList.add("is-entering"));
   };
 
   inputs.forEach((input) => {

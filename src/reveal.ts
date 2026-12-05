@@ -4,8 +4,9 @@ export function initReveal() {
 
   const groups = [
     ".collection__intro > *",
-    ".collection__grid > .product",
-    ".essence__body > *",
+    ".collection__list > .product",
+    ".essence__head > *",
+    ".essence__lead, .essence__points > li, .essence__narrative",
     ".routine__head > *",
     ".need",
     ".footer__top > *",
