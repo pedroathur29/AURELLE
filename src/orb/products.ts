@@ -19,6 +19,8 @@ export interface ProductModel {
   /** Height relative to the tallest bottle, as in the photographs. */
   height: number;
   setOpacity(o: number): void;
+  /** 0..1: the package's own small gesture (pump, pipette, lid). */
+  setGesture(g: number): void;
 }
 
 const ORDER: [name: string, height: number][] = [
@@ -63,9 +65,12 @@ function contactShadow() {
   canvas.width = canvas.height = 128;
   const ctx = canvas.getContext("2d")!;
   const g = ctx.createRadialGradient(64, 64, 0, 64, 64, 64);
-  g.addColorStop(0, "rgba(110,84,62,0.5)");
-  g.addColorStop(0.45, "rgba(110,84,62,0.16)");
-  g.addColorStop(1, "rgba(110,84,62,0)");
+  // A dense core where the base meets the ground, then a soft falloff: it
+  // seats light glass on a light page.
+  g.addColorStop(0, "rgba(92,68,50,0.62)");
+  g.addColorStop(0.3, "rgba(92,68,50,0.3)");
+  g.addColorStop(0.65, "rgba(92,68,50,0.08)");
+  g.addColorStop(1, "rgba(92,68,50,0)");
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, 128, 128);
   const map = new THREE.CanvasTexture(canvas);
@@ -86,7 +91,7 @@ function prepare(root: THREE.Object3D, height: number, anisotropy: number): Prod
 
   const shadow = contactShadow();
   const width = Math.max(size.x, size.z) / size.y;
-  shadow.scale.set(width * 1.9, width * 0.3, 1);
+  shadow.scale.set(width * 1.75, width * 0.26, 1);
   shadow.position.y = 0.004;
   holder.add(shadow);
 
@@ -116,9 +121,42 @@ function prepare(root: THREE.Object3D, height: number, anisotropy: number): Prod
     materials.push({ m, opacity: m.opacity, transparent: m.transparent });
   });
 
+  /*
+   * Each package's gesture, in its own units (the file's, before the scale
+   * to a height of 1): the pump head presses down, the pipette lifts out of
+   * the serum, the jar's lid turns a quarter and rises. The tube's gesture is
+   * a tilt of the whole package, set by the scene.
+   */
+  const unit = size.y;
+  const moving = (names: string[]) =>
+    names
+      .map((n) => root.getObjectByName(n))
+      .filter((o): o is THREE.Object3D => !!o)
+      .map((o) => ({ o, y: o.position.y, ry: o.rotation.y }));
+  const gestures: Record<string, () => (g: number) => void> = {
+    gel: () => {
+      const parts = moving(["gel_head", "gel_nozzle", "gel_nozzle_tip"]);
+      return (g) => parts.forEach((p) => (p.o.position.y = p.y - g * 0.022 * unit));
+    },
+    serum: () => {
+      const parts = moving(["serum_pipette", "serum_rod_inner", "serum_collar"]);
+      return (g) => parts.forEach((p) => (p.o.position.y = p.y + g * 0.075 * unit));
+    },
+    hidratante: () => {
+      const parts = moving(["hidratante_lid"]);
+      return (g) =>
+        parts.forEach((p) => {
+          p.o.position.y = p.y + g * 0.05 * unit;
+          p.o.rotation.y = p.ry + g * 0.9;
+        });
+    },
+  };
+  const setGesture = gestures[root.name]?.() ?? (() => {});
+
   return {
     pivot,
     height,
+    setGesture,
     setOpacity(o: number) {
       pivot.visible = o > 0.01;
       materials.forEach(({ m, opacity, transparent }) => {

@@ -1,7 +1,7 @@
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import gsap from "gsap";
 import type { OrbScene } from "./orb/scene";
-import { focusAt, finaleAt } from "./storyTimeline";
+import { actAt, ACTS, FINALE } from "./storyTimeline";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -13,7 +13,7 @@ export function useStaticStory(stage: HTMLElement) {
   stage.style.transform = stage.style.visibility = "";
   document
     .querySelectorAll<HTMLElement>(
-      ".hero__content, .story__beat, .story__beat *, [data-depth], [data-horizon], [data-product-act], [data-product-act] *",
+      ".hero__content, .story__beat, .story__beat *, [data-depth], [data-horizon], [data-spot], [data-product-act], [data-product-act] *",
     )
     .forEach((el) => el.removeAttribute("style"));
   ScrollTrigger.refresh();
@@ -52,10 +52,15 @@ export function initScrollytelling(stage: HTMLElement) {
   const beats = Array.from(story.querySelectorAll<HTMLElement>(".story__beat")).map((el) => ({
     el,
     words: splitWords(el.querySelector<HTMLElement>(".story__title")!),
-    after: Array.from(el.querySelectorAll<HTMLElement>(".story__title ~ *")),
+    after: Array.from(el.querySelectorAll<HTMLElement>(".story__eyebrow, .story__title ~ *")),
   }));
   // Notes for the product in focus; the products themselves are 3D.
-  const focusNotes = Array.from(story.querySelectorAll<HTMLElement>("[data-focus]"));
+  // Each note's lines (step, name, then each point) arrive one after another.
+  const focusNotes = Array.from(story.querySelectorAll<HTMLElement>("[data-focus]")).map((el) => ({
+    el,
+    lines: Array.from(el.querySelectorAll<HTMLElement>(".focus__step, .focus__name, .focus__notes li")),
+  }));
+  const spot = stage.querySelector<HTMLElement>("[data-spot]")!;
   const depth = Array.from(story.querySelectorAll<HTMLElement>("[data-depth]"));
   const horizon = story.querySelector<HTMLElement>("[data-horizon]")!;
   const scenes = Array.from(stage.querySelectorAll<HTMLElement>("[data-scene]"));
@@ -108,11 +113,13 @@ export function initScrollytelling(stage: HTMLElement) {
     const p = clamp((y - start) / length);
 
     if (!isStatic()) {
-      // [fade-in from, fade-in to, fade-out from, fade-out to]
+      // [fade-in from, fade-in to, fade-out from, fade-out to]: each act's
+      // words stay with its products; the close stays to the end.
       const windows = [
-        [-1, -0.5, 0.18, 0.28],
-        [0.26, 0.37, 0.53, 0.62],
-        [0.6, 0.71, 2, 3],
+        [-1, -0.5, ACTS[0][2] - 0.01, ACTS[0][3]],
+        [ACTS[1][0], ACTS[1][1] + 0.02, ACTS[1][2] - 0.01, ACTS[1][3]],
+        [ACTS[2][0], ACTS[2][1] + 0.02, ACTS[3][2] - 0.01, ACTS[3][3]],
+        [FINALE[0], FINALE[1], 2, 3],
       ];
       beats.forEach(({ el, words, after }, i) => {
         const [a, b, c, d] = windows[i];
@@ -121,44 +128,60 @@ export function initScrollytelling(stage: HTMLElement) {
         const opacity = ramp(0, 0.3, enter) * (1 - leave);
         // Opacity only, so screen readers can always read the narrative.
         el.style.opacity = opacity.toFixed(3);
+        el.style.visibility = opacity > 0.01 ? "visible" : "hidden";
         el.style.pointerEvents = opacity > 0.5 ? "" : "none";
         el.style.setProperty("--shift", (-leave * 48).toFixed(1) + "px");
-        words.forEach((word, w) => rise(word, ramp(w * 0.16, w * 0.16 + 0.52, enter), 30));
+        words.forEach((word, w) => rise(word, ramp(w * 0.12, w * 0.12 + 0.5, enter), 30));
         after.forEach((node, n) => rise(node, ramp(0.4 + n * 0.15, 0.85 + n * 0.15, enter), 18));
       });
 
-      // The notes follow the turntable: the outgoing ones rise away as the
-      // next product's arrive from below. They make way for the finale.
-      const f = focusAt(p);
-      const finale = finaleAt(p);
+      // The notes of the product in focus: its step, its name, then each
+      // point, line by line, once the product has arrived. They lift away
+      // together as it leaves, before the next product's notes begin.
       const arrive = ramp(0.6, 1, h);
-      focusNotes.forEach((note, i) => {
-        const d = i - f;
-        const o = (1 - ramp(0.12, 0.5, Math.abs(d))) * (1 - finale) * arrive;
-        note.style.opacity = o.toFixed(3);
-        note.style.visibility = o > 0.01 ? "visible" : "hidden";
-        note.style.transform = "translate3d(0," + (d * 36).toFixed(1) + "px,0)";
+      focusNotes.forEach(({ el, lines }, i) => {
+        const [a, b, c, d] = ACTS[i];
+        const enter = i === 0 ? arrive : ramp(a + 0.01, b + 0.045, p);
+        const leave = ramp(c - 0.012, d - 0.012, p);
+        const o = (1 - leave) * (enter > 0 ? 1 : 0);
+        el.style.opacity = o.toFixed(3);
+        el.style.visibility = o > 0.01 && enter > 0 ? "visible" : "hidden";
+        el.style.transform = "translate3d(0," + (-leave * 28).toFixed(1) + "px,0)";
+        lines.forEach((line, n) => rise(line, ramp(n * 0.14, n * 0.14 + 0.42, enter), 14));
       });
 
+      // The pool of light follows the products in and out, never the close.
+      const present = ACTS.reduce((sum, _, i) => {
+        const act = actAt(i, p);
+        return sum + (i === 0 ? ramp(0.45, 1, h) : act.enter) * (1 - act.leave);
+      }, 0);
+      spot.style.opacity = Math.min(1, ramp(0.45, 1, h) * (1 - ramp(ACTS[3][2], ACTS[3][3], p)) * (0.55 + 0.45 * present)).toFixed(3);
+
+      // Line art lives in the margins, small and faint, one act at a time.
       const [nature, science, balance] = scenes;
       paint(
         nature,
-        ramp(0.5, 1, h) * (1 - ramp(0.2, 0.34, p)),
-        ramp(0.45, 1, h) * 0.75 + ramp(0, 0.2, p) * 0.25,
+        ramp(0.5, 1, h) * (1 - ramp(ACTS[0][2], ACTS[0][3], p)),
+        ramp(0.45, 1, h) * 0.75 + ramp(0, ACTS[0][2], p) * 0.25,
         p,
       );
-      paint(science, ramp(0.24, 0.36, p) * (1 - ramp(0.56, 0.66, p)), ramp(0.26, 0.46, p), p);
-      paint(balance, ramp(0.6, 0.74, p), ramp(0.62, 0.9, p), ramp(0.6, 0.92, p));
+      paint(science, ramp(ACTS[1][0], ACTS[1][1], p) * (1 - ramp(ACTS[1][2], ACTS[1][3], p)), ramp(ACTS[1][0], ACTS[1][2], p), p);
+      paint(
+        balance,
+        ramp(ACTS[2][0], ACTS[2][1], p) * (1 - ramp(ACTS[3][2], ACTS[3][3], p)),
+        ramp(ACTS[2][0], ACTS[2][2], p),
+        ramp(ACTS[2][0], ACTS[3][2], p),
+      );
 
-      // Foreground motes move faster than the page: the nearest layer.
+      // Two soft pearls at the edges, drifting a little slower than the page.
       depth.forEach((mote) => {
         const speed = Number(mote.dataset.depth);
-        mote.style.opacity = (ramp(0.6, 1, h) * (1 - ramp(0.82, 0.95, p))).toFixed(3);
+        mote.style.opacity = (ramp(0.6, 1, h) * (1 - ramp(ACTS[3][2], ACTS[3][3], p))).toFixed(3);
         mote.style.transform = "translate3d(0," + ((0.5 - p) * speed * vh).toFixed(1) + "px,0)";
       });
 
       // The collection's ground rises into the last act and carries on below.
-      const tide = ramp(0.84, 0.98, p);
+      const tide = ramp(FINALE[0], 1, p);
       horizon.style.transform = "translate3d(0," + ((1 - tide) * 105).toFixed(1) + "%,0)";
       horizon.style.visibility = tide > 0 ? "visible" : "hidden";
 
@@ -193,9 +216,9 @@ export function initScrollytelling(stage: HTMLElement) {
     schedule();
   }).observe(document.body);
 
-  // Keyboard users can Tab to the last act's link before reaching it by
-  // scrolling: bring that act into view when it receives focus.
-  beats[2].el.addEventListener("focusin", () => {
+  // Keyboard users can Tab to the closing link before reaching it by
+  // scrolling: bring the close into view when it receives focus.
+  beats[3].el.addEventListener("focusin", () => {
     if (isStatic()) return;
     window.scrollTo({ top: start + length, behavior: "instant" });
   });

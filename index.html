@@ -81,6 +81,9 @@
           </svg>
         </div>
       </div>
+      <!-- A warm, slightly deeper pool of light behind the product in focus:
+           pale glass reads against it, and no line art reaches it. -->
+      <div class="spot" data-spot></div>
       <canvas id="orb-canvas"></canvas>
     </div>
 
@@ -136,12 +139,9 @@
 
       <section id="story" class="story" aria-label="A jornada AURELLE">
         <div class="story__sticky">
-          <i class="story__mote story__mote--1" data-depth="0.5" aria-hidden="true"></i>
-          <i class="story__mote story__mote--2" data-depth="0.9" aria-hidden="true"></i>
-          <i class="story__mote story__mote--3" data-depth="0.7" aria-hidden="true"></i>
-          <div class="story__horizon" data-horizon aria-hidden="true">
-            <span>Sua pele, em equilíbrio.</span>
-          </div>
+          <i class="story__mote story__mote--1" data-depth="0.18" aria-hidden="true"></i>
+          <i class="story__mote story__mote--2" data-depth="0.3" aria-hidden="true"></i>
+          <div class="story__horizon" data-horizon aria-hidden="true"></div>
           <div class="story__beat" data-beat="0">
             <p class="story__title">A natureza inspira.</p>
             <p class="story__text">
@@ -179,11 +179,17 @@
               Natureza e ciência se encontram em quatro gestos que se completam: limpar, tratar,
               hidratar e proteger.
             </p>
+          </div>
+          <!-- The close: the stage clears and the brand invites the reader on. -->
+          <div class="story__beat story__beat--finale" data-beat="3">
+            <p class="story__eyebrow">AURELLE</p>
+            <p class="story__title">Uma rotina inteira em quatro gestos.</p>
+            <p class="story__gestures">Limpar <i></i> Tratar <i></i> Hidratar <i></i> Proteger</p>
             <a class="cta" href="#colecao">
               <span>Conhecer a coleção</span>
               <svg width="22" height="10" viewBox="0 0 22 10" fill="none" aria-hidden="true">
-              <path d="M0 5H21M21 5L16.5 1M21 5L16.5 9" stroke="currentColor" stroke-width="1.1" />
-            </svg>
+                <path d="M0 5H21M21 5L16.5 1M21 5L16.5 9" stroke="currentColor" stroke-width="1.1" />
+              </svg>
             </a>
           </div>
           <!-- What the product in focus is for; the 3D packages stand beside it. -->

@@ -3,7 +3,7 @@ import { buildSymbolGeometry, SYMBOL_RADIUS } from "./symbolGeometry";
 import { createPearlGlass } from "./pearlGlass";
 import { studioEnvironment } from "./studio";
 import { createProducts } from "./products";
-import { focusAt, finaleAt, HOLD_CENTRES } from "../storyTimeline";
+import { actAt, ACTS, FINALE, smooth } from "../storyTimeline";
 
 const REDUCED_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -91,9 +91,10 @@ export function createOrbScene(canvas: HTMLCanvasElement): OrbScene {
   productScene.environment = environment;
   productScene.environmentIntensity = 0.85;
   // Key from the upper left as in the photographs, a cool-neutral rim behind.
-  const key = new THREE.DirectionalLight(0xfff6ee, 1.1);
+  const key = new THREE.DirectionalLight(0xfff6ee, 1.15);
   key.position.set(-4, 5, 5);
-  const rim = new THREE.DirectionalLight(0xfffaf4, 0.7);
+  // A firmer rim draws the outline that separates pale glass from the page.
+  const rim = new THREE.DirectionalLight(0xfffaf4, 1.0);
   rim.position.set(5, 3, -4);
   productScene.add(key, rim);
   const productCamera = new THREE.PerspectiveCamera(20, 1, 1, 100);
@@ -108,7 +109,7 @@ export function createOrbScene(canvas: HTMLCanvasElement): OrbScene {
     renderer.capabilities.getMaxAnisotropy(),
   );
   products.ready.then(() => products.models.forEach((m) => productScene.add(m.pivot)));
-  let layout = { cx: 0.5, cy: 0.5, size: 0.5, radius: 0.16, rowCx: 0.6, rowCy: 0.46, rowSize: 0.26, rowGap: 0.11 };
+  let layout = { cx: 0.5, cy: 0.53, size: 0.56 };
 
   const target = { hero: 0, story: 0 };
   const current = { hero: 0, story: 0 };
@@ -138,17 +139,18 @@ export function createOrbScene(canvas: HTMLCanvasElement): OrbScene {
       light: 0.2,
       shadow: 0,
     };
+    // The closing invitation: the symbol, small, crowns the brand's line.
     const finale = short
-      ? {}
+      ? { cx: 0.5, cy: 0.2, r: 0.075 * height }
       : portrait
-        ? { cx: 0.5, cy: 0.15 }
-        : { cx: 0.6, cy: 0.19, r: Math.min(0.075 * height, 0.055 * width) };
-    // Where the product in focus stands, and where the routine lines up.
+        ? { cx: 0.5, cy: 0.27, r: Math.min(0.085 * width, 0.045 * height) }
+        : { cx: 0.5, cy: 0.27, r: Math.min(0.065 * height, 0.05 * width) };
+    // Where the product in focus stands (screen fractions; size in heights).
     layout = short
-      ? { cx: 0.52, cy: 0.56, size: 0.58, radius: 0.14, rowCx: 0.62, rowCy: 0.43, rowSize: 0.32, rowGap: 0.09 }
+      ? { cx: 0.5, cy: 0.55, size: 0.66 }
       : portrait
-        ? { cx: 0.5, cy: 0.32, size: 0.3, radius: 0.32, rowCx: 0.5, rowCy: 0.33, rowSize: 0.15, rowGap: 0.22 }
-        : { cx: 0.5, cy: 0.53, size: 0.5, radius: 0.17, rowCx: 0.61, rowCy: 0.47, rowSize: 0.27, rowGap: 0.11 };
+        ? { cx: 0.5, cy: 0.33, size: Math.min(0.34, (0.62 * width) / height) }
+        : { cx: 0.5, cy: 0.52, size: Math.min(0.58, (0.3 * width) / height) };
     shots = {
       hero: short
         ? { ...base, cx: 0.74, cy: 0.55, r: Math.min(0.3 * height, 0.18 * width) }
@@ -176,9 +178,9 @@ export function createOrbScene(canvas: HTMLCanvasElement): OrbScene {
     const h = current.hero;
     const p = current.story;
     let shot = mix(shots.hero, shots.nature, ease(0, 1, h));
-    shot = mix(shot, shots.science, ease(0.24, 0.36, p));
-    shot = mix(shot, shots.orbit, ease(0.56, 0.66, p));
-    shot = mix(shot, shots.balance, ease(0.86, 0.96, p));
+    shot = mix(shot, shots.science, ease(ACTS[1][0], ACTS[1][1] + 0.03, p));
+    shot = mix(shot, shots.orbit, ease(ACTS[2][0], ACTS[2][1] + 0.03, p));
+    shot = mix(shot, shots.balance, ease(ACTS[3][2], FINALE[1], p));
 
     camera.fov = shot.fov;
     // Shift the window rather than the object, so the orbit stays centred.
@@ -219,39 +221,51 @@ export function createOrbScene(canvas: HTMLCanvasElement): OrbScene {
   }
 
   /*
-   * The products stand on a turntable seen from the front: scrolling turns
-   * it, so the product in focus comes forward large while the previous one
-   * swings away to one side and fades. At the end the table opens into a row.
+   * One package at a time, large enough to read. While it holds, the scroll
+   * turns it slowly, draws it a little closer and plays its own gesture; it
+   * arrives from the right and leaves to the left, and it is gone before the
+   * next one comes, so no package ever shows through another.
    */
+  const TURN: Record<number, [from: number, to: number]> = {
+    0: [-0.85, 0.15],
+    1: [-0.7, 0.25],
+    2: [-0.95, 0.05],
+    3: [-0.6, 0.3],
+  };
   function placeProducts(h: number, p: number) {
     const aspect = width / height;
-    const f = focusAt(p);
-    const g = finaleAt(p);
     // Rises in as the hero scrolls away.
     const intro = ease(0.45, 1, h);
     const float = REDUCED_MOTION ? 0 : 1;
     products.models.forEach((model, i) => {
-      const d = THREE.MathUtils.clamp(i - f, -2, 2);
-      const theta = d * (Math.PI / 2);
-      const c = Math.cos(theta);
-      const front = THREE.MathUtils.smoothstep(c, 0.1, 0.8);
-      const near = 0.78 + 0.22 * (c + 1) / 2;
-      // A slow turn tied to the scroll, so a product never stands frozen.
-      const spin = (p - HOLD_CENTRES[i]) * 1.4;
+      const act = actAt(i, p);
+      const arrive = i === 0 ? intro : act.enter;
+      const o = arrive * (1 - act.leave);
+      model.setOpacity(o);
+      if (o <= 0.01) return;
+      const eased = smooth(0, 1, act.t);
+      // Alone on stage, the low jar may stand a little taller than in the row.
+      const tall = Math.max(model.height, 0.66);
+      const size = layout.size * tall * (0.95 + 0.05 * arrive) * (1 + 0.07 * eased);
+      const bob = float * Math.sin(elapsed * 0.8 + i * 1.7) * 0.003;
+      // Offsets in screen heights: in from the right, out to the left.
+      const dx = (1 - arrive) * 0.07 - act.leave * 0.07;
+      const dy = (1 - arrive) * (i === 0 ? 0.35 : 0.025) - act.leave * 0.02 + bob;
 
-      const sx = THREE.MathUtils.lerp(layout.cx + Math.sin(theta) * layout.radius, layout.rowCx + (i - 1.5) * layout.rowGap, g);
-      const sy = THREE.MathUtils.lerp(layout.cy + (1 - c) * 0.03, layout.rowCy, g) + (1 - intro) * 0.4;
-      const size = THREE.MathUtils.lerp(layout.size * near, layout.rowSize, g) * model.height;
-      const bob = float * Math.sin(elapsed * 0.8 + i * 1.7) * 0.004;
-
-      model.pivot.position.set((sx - 0.5) * VIEW * aspect, (0.5 - sy - bob) * VIEW, THREE.MathUtils.lerp((c - 1) * 2.2, 0, g));
+      model.pivot.position.set(
+        ((layout.cx - 0.5) * aspect + dx) * VIEW,
+        (0.5 - layout.cy - dy) * VIEW,
+        -act.leave * 0.8,
+      );
       model.pivot.scale.setScalar(size * VIEW);
+      const [from, to] = TURN[i];
       model.pivot.rotation.set(
         0,
-        THREE.MathUtils.lerp(-0.32 - theta * 0.85 + spin, -0.3, g),
-        THREE.MathUtils.lerp(-Math.sin(theta) * 0.1, 0, g),
+        THREE.MathUtils.lerp(from, to, eased) + (1 - arrive) * 0.35,
+        // The tube leans in, as if offered; the others stay upright.
+        i === 3 ? -0.11 * act.gesture : 0,
       );
-      model.setOpacity(THREE.MathUtils.lerp(front, 1, g) * intro);
+      model.setGesture(act.gesture);
     });
   }
 

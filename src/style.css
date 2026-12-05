@@ -504,7 +504,8 @@ p {
 .story {
   position: relative;
   z-index: 2;
-  height: 340vh;
+  /* Four products, one at a time, then the close. */
+  height: 460vh;
 }
 
 .story__sticky {
@@ -580,9 +581,6 @@ p {
 
 /* The words keep to the left; the product in focus stands in the middle and
    its notes answer on the right. */
-.story__beat[data-beat="2"] .cta {
-  margin-top: 1rem;
-}
 
 /* The collection's ground, rising to receive the reader. */
 .story__horizon {
@@ -602,6 +600,76 @@ p {
   font-style: italic;
   font-size: clamp(1rem, 1.6vw, 1.35rem);
   color: var(--taupe-ink);
+}
+
+/* The close: the stage is clear, the brand speaks once, centred under the
+   small symbol, and points on to the collection. */
+.story__beat--finale {
+  left: 50%;
+  top: 36%;
+  width: min(34rem, 86vw);
+  transform: translate(-50%, var(--shift, 0px));
+  text-align: center;
+}
+.story__eyebrow {
+  font-size: 0.72rem;
+  letter-spacing: 0.42em;
+  text-indent: 0.42em;
+  color: var(--taupe-ink);
+}
+.story__beat--finale .story__title {
+  margin-top: 0.9rem;
+  font-size: clamp(1.9rem, 3.4vw, 3.1rem);
+}
+.story__gestures {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.9rem;
+  margin-top: 1.25rem;
+  font-size: 0.72rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+.story__gestures i {
+  width: 0.3rem;
+  height: 0.3rem;
+  border-radius: 50%;
+  background: var(--blush);
+}
+.story__beat--finale .cta {
+  margin-top: 2rem;
+}
+
+/* The pool of light behind the product in focus (see index.html). Centred
+   where scene.ts stands the product; scroll.ts sets its opacity. */
+.spot {
+  position: absolute;
+  left: 50%;
+  top: 52%;
+  width: min(62vh, 44vw);
+  height: 78vh;
+  translate: -50% -50%;
+  opacity: 0;
+  background:
+    radial-gradient(closest-side at 50% 84%, rgba(150, 120, 96, 0.2), rgba(150, 120, 96, 0) 70%),
+    radial-gradient(closest-side, rgba(206, 186, 166, 0.42), rgba(214, 196, 178, 0.2) 55%, rgba(220, 203, 184, 0));
+}
+@media (orientation: portrait) {
+  .spot {
+    top: 33%;
+    width: min(86vw, 44vh);
+    height: 44vh;
+  }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .spot {
+    top: 55%;
+    width: 60vh;
+    height: 80vh;
+  }
 }
 
 /* The routine assembles itself. Each product arrives at its own act (its
@@ -797,7 +865,7 @@ p {
    the turntable brings the next product forward. */
 .story__focus {
   position: absolute;
-  left: 66%;
+  left: 67%;
   top: 50%;
   width: min(17rem, 24vw);
   display: grid;
@@ -814,9 +882,9 @@ p {
 .focus::before {
   content: "";
   position: absolute;
-  right: calc(100% + 1rem);
+  right: calc(100% + 0.9rem);
   top: 1.05rem;
-  width: clamp(2rem, 4vw, 4rem);
+  width: clamp(1.25rem, 2.4vw, 2.5rem);
   height: 1px;
   background: color-mix(in srgb, var(--taupe-ink) 60%, transparent);
 }
@@ -919,22 +987,16 @@ p {
   );
 }
 .story__mote--1 {
-  width: 5rem;
-  height: 5rem;
-  left: 40%;
-  top: 14%;
+  width: 3.5rem;
+  height: 3.5rem;
+  left: 3%;
+  top: 22%;
 }
 .story__mote--2 {
-  width: 9rem;
-  height: 9rem;
-  right: -2rem;
-  top: 68%;
-}
-.story__mote--3 {
-  width: 3rem;
-  height: 3rem;
-  left: 7%;
-  top: 78%;
+  width: 6rem;
+  height: 6rem;
+  right: -2.5rem;
+  top: 74%;
 }
 
 @media (orientation: portrait) {
@@ -949,16 +1011,24 @@ p {
   .story__beat[data-beat="2"] {
     top: 76%;
   }
+  .story__gestures {
+    gap: 0.4rem 0.6rem;
+    font-size: 0.64rem;
+    letter-spacing: 0.1em;
+  }
+  .story__beat.story__beat--finale {
+    left: 50%;
+    right: auto;
+    top: 36%;
+    width: min(22rem, 88vw);
+    transform: translate(-50%, var(--shift, 0px));
+  }
   .story__text {
     max-width: 20rem;
     margin: 0.6rem auto 0;
     font-size: 0.85rem;
   }
-  .story__mote--1 {
-    left: 8%;
-  }
-  .story__mote--2,
-  .story__mote--3 {
+  .story__mote {
     display: none;
   }
 }
@@ -966,13 +1036,13 @@ p {
 /* Upright screens: the headline keeps its place and the supporting line hangs
    below it, so the text never climbs into the symbol. */
 @media (orientation: portrait) {
-  .story__beat:not([data-beat="2"]) {
+  .story__beat:not([data-beat="2"]):not([data-beat="3"]) {
     top: calc(79% - 1.4rem);
     transform: translateY(var(--shift, 0px));
   }
 }
 @media (orientation: portrait) and (max-width: 360px) {
-  .story__beat:not([data-beat="2"]) .story__title {
+  .story__beat:not([data-beat="2"]):not([data-beat="3"]) .story__title {
     font-size: 1.55rem;
   }
   .story__text {
@@ -993,37 +1063,39 @@ p {
 
 /* ---------- scenery behind the symbol ---------- */
 
-/* scroll.ts writes --draw (line drawing) and --turn on each layer. */
+/* scroll.ts writes --draw (line drawing) and --turn on each layer. The line
+   art keeps to the margins, small and faint, so it never crosses a product,
+   a label or the text; the soft washes behind stay where they were. */
 .scene {
   position: absolute;
   inset: 0;
   opacity: 0;
   visibility: hidden;
-  --x: 58%;
-  --y: 50%;
-  --size: min(104vh, 64vw);
 }
 .scene--nature {
+  --x: 9%;
+  --y: 86%;
+  --size: min(30vh, 19vw);
   background:
     radial-gradient(ellipse 60% 70% at 12% 0%, rgba(255, 252, 244, 0.95), transparent 70%),
-    radial-gradient(ellipse 45% 55% at 78% 70%, rgba(var(--blush-rgb), 0.3), transparent 70%);
+    radial-gradient(ellipse 45% 55% at 78% 70%, rgba(var(--blush-rgb), 0.24), transparent 70%);
 }
 .scene--science {
-  --x: 31%;
-  --y: 52%;
-  --size: min(86vh, 46vw);
+  --x: 91%;
+  --y: 86%;
+  --size: min(26vh, 16vw);
   background:
-    radial-gradient(circle at var(--x) var(--y), rgba(255, 254, 251, 0.95), transparent 44%),
-    linear-gradient(100deg, rgba(220, 203, 184, 0.4), transparent 60%);
+    radial-gradient(circle at 31% 52%, rgba(255, 254, 251, 0.9), transparent 44%),
+    linear-gradient(100deg, rgba(220, 203, 184, 0.34), transparent 60%);
 }
 .scene--balance {
-  --x: 50%;
-  --y: 32%;
-  --size: min(62vh, 56vw);
+  --x: 8%;
+  --y: 84%;
+  --size: min(24vh, 15vw);
   background: radial-gradient(
-    ellipse 55% 50% at var(--x) var(--y),
-    rgba(255, 252, 246, 0.95),
-    rgba(var(--blush-rgb), 0.22) 55%,
+    ellipse 55% 50% at 50% 40%,
+    rgba(255, 252, 246, 0.9),
+    rgba(var(--blush-rgb), 0.16) 55%,
     transparent 78%
   );
 }
@@ -1041,19 +1113,18 @@ p {
   overflow: visible;
   fill: none;
   stroke: var(--taupe);
-  stroke-width: 1;
+  stroke-width: 1.4;
 }
 .scene [pathLength] {
   stroke-dasharray: 1;
   stroke-dashoffset: calc(1 - var(--draw, 0));
 }
 .scene--nature svg {
-  opacity: 0.62;
-  rotate: calc(var(--turn, 0) * -22deg);
-  scale: calc(1 + var(--turn, 0) * 0.4);
+  opacity: 0.34;
+  rotate: calc(var(--turn, 0) * -10deg);
 }
 .scene--science svg {
-  opacity: 0.75;
+  opacity: 0.32;
 }
 .scene__dial {
   transform-origin: 300px 300px;
@@ -1072,38 +1143,22 @@ p {
   opacity: var(--draw, 0);
 }
 .scene--balance svg {
-  opacity: 0.55;
-  stroke-width: 0.9;
+  opacity: 0.3;
+  stroke-width: 1.6;
 }
 /* Two circles, apart at first, settle into the brand's paired rings. */
 .scene__left {
-  translate: calc((1 - var(--turn, 0)) * -150px) 0;
+  translate: calc((1 - var(--turn, 0)) * -90px) 0;
 }
 .scene__right {
-  translate: calc((1 - var(--turn, 0)) * 150px) 0;
+  translate: calc((1 - var(--turn, 0)) * 90px) 0;
 }
 
-@media (orientation: portrait) {
-  .scene {
-    --x: 50%;
-    --size: min(112vw, 56vh);
-  }
-  .scene--nature,
-  .scene--science {
-    --y: 40%;
-  }
-  .scene--science {
-    --size: min(96vw, 50vh);
-  }
-  .scene--balance {
-    --y: 30%;
-    --size: min(84vw, 40vh);
-  }
-}
-@media (orientation: landscape) and (max-height: 500px) {
-  .scene--balance {
-    --y: 31%;
-    --size: 56vh;
+/* Upright and sideways phones have no empty margins: the washes stay, the
+   line art goes. */
+@media (orientation: portrait), (max-height: 500px) {
+  .scene__art {
+    display: none;
   }
 }
 
@@ -1851,4 +1906,8 @@ p {
   background:
     radial-gradient(circle at 1.55rem 50%, transparent 1.15rem, var(--taupe) 1.18rem, transparent 1.25rem),
     radial-gradient(circle at 2.45rem 50%, transparent 1.15rem, var(--blush) 1.18rem, transparent 1.25rem);
+}
+/* The close comes last, after the remaining photographs. */
+.is-static .story__beat--finale {
+  order: 1;
 }
