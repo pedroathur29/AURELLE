@@ -44,6 +44,7 @@ function card(product: Product, index: number, slot: ReturnType<typeof layoutFor
               </button>
               <div id="desc-${id}" class="product__desc">
                 <div class="product__desc-inner">
+                  <p class="product__desc-lead">${escape(product.description)}</p>
                   <dl class="product__facts">
                     <div><dt>Na rotina</dt><dd>Passo ${stepNo} de ${STEPS.length}: ${escape(step.label.toLowerCase())}</dd></div>
                     <div><dt>Destaques</dt><dd>${product.highlights.map(escape).join(" · ")}</dd></div>

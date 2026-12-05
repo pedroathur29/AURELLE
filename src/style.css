@@ -275,11 +275,17 @@ p {
 .site-header__toggle {
   display: none;
   flex-direction: column;
+  justify-content: center;
+  align-items: center;
   gap: 5px;
-  width: 26px;
+  /* A 44px target around the three thin lines. */
+  width: 44px;
+  height: 44px;
+  margin-right: -9px;
 }
-.site-header__toggle span {
+.site-header__toggle span:not(.sr-only) {
   display: block;
+  width: 26px;
   height: 1px;
   background: currentColor;
 }
@@ -304,6 +310,46 @@ p {
     display: flex;
     background: rgba(var(--ivory-rgb), 0.97);
     backdrop-filter: blur(10px);
+  }
+  .mobile-nav a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}
+
+/* Phones: once the page moves, the bar shrinks to a slim strip, and it
+   tucks away while reading down (nav.ts). */
+@media (max-width: 820px) {
+  :root {
+    --header-h: 3.75rem;
+  }
+  .site-header__mark {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  .site-header {
+    transition: transform var(--dur-m) var(--ease-out-expo), padding var(--dur-m) ease;
+  }
+  .site-header.is-scrolled {
+    padding-block: 0;
+  }
+  .site-header.is-scrolled .site-header__inner {
+    padding-block: 0.5rem;
+  }
+  .header-tucked .site-header {
+    transform: translate3d(0, -100%, 0);
+  }
+}
+@media (max-width: 820px) and (prefers-reduced-motion: reduce) {
+  .site-header {
+    transition: none;
+  }
+}
+@media (min-width: 721px) and (max-width: 1000px) {
+  .site-header__nav a {
+    padding-block: 0.75rem;
   }
 }
 
@@ -1359,7 +1405,26 @@ p {
   color: var(--blush);
 }
 
+@media (max-width: 480px) {
+  .essence__meet {
+    gap: 0.6rem;
+  }
+  .essence__term {
+    font-size: 1.1rem;
+    transform: translate3d(calc((1 - var(--meet)) * -1rem), 0, 0);
+  }
+  .essence__term--right {
+    transform: translate3d(calc((1 - var(--meet)) * 1rem), 0, 0);
+  }
+  .essence__rings {
+    width: 5.75rem;
+  }
+}
+
 @media (max-width: 820px) {
+  .essence {
+    overflow-x: clip;
+  }
   .essence__points {
     grid-template-columns: minmax(0, 1fr);
     gap: 2rem;
@@ -1731,6 +1796,9 @@ p {
 
 /* The details: an unmistakable labelled control with a plus that turns
    into a minus, opening the product's role, highlights and packaging. */
+.product__desc-lead {
+  display: none;
+}
 .product__toggle {
   display: flex;
   align-items: center;
@@ -1859,17 +1927,63 @@ p {
   .collection__lede {
     margin-top: 1.25rem;
   }
+  /* The bar sits right under the slim header and rises with it when the
+     header tucks away. The filters scroll sideways; a soft fade on the
+     edge that has more says so. */
   .collection__bar {
-    top: 3.5rem;
+    top: var(--header-h);
     margin-inline: calc(var(--edge) * -1);
-    padding-inline: var(--edge);
+    padding: 0.15rem 0;
+    background: var(--ivory);
+    transition: top var(--dur-m) var(--ease-out-expo);
   }
+  .header-tucked .collection__bar {
+    top: 0;
+  }
+  .collection__filters {
+    flex: 1;
+    gap: 1.1rem;
+    padding-inline: var(--edge);
+    scroll-padding-inline: var(--edge);
+    --fade-l: 0px;
+    --fade-r: 2.5rem;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 var(--fade-l), #000 calc(100% - var(--fade-r)), transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 var(--fade-l), #000 calc(100% - var(--fade-r)), transparent);
+  }
+  .collection__filters[data-at="end"] {
+    --fade-l: 2.5rem;
+    --fade-r: 0px;
+  }
+  .collection__filters[data-at="middle"] {
+    --fade-l: 2.5rem;
+  }
+  .collection__filters[data-at="none"] {
+    --fade-r: 0px;
+  }
+  .collection__filter {
+    min-height: 44px;
+    align-items: center;
+    padding-block: 0;
+    font-size: 0.78rem;
+  }
+  .collection__filter small {
+    font-size: 0.75rem;
+  }
+  .collection__filter::after {
+    bottom: 0.45rem;
+  }
+  /* Out of sight but still announced when a filter changes the list. */
   .collection__count {
-    display: none;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
   .collection__grid {
     grid-template-columns: minmax(0, 1fr);
-    row-gap: 3rem;
+    row-gap: 2.5rem;
   }
   .product,
   .product--feature,
@@ -1952,8 +2066,22 @@ p {
   .product--third .product__desc {
     grid-column: 1 / -1;
   }
+  /* Compact cards keep their description in the details panel, so a list
+     of fifteen stays quick to scan; only one copy is ever displayed. */
   .product--side .product__lead,
   .product--third .product__lead {
+    display: none;
+  }
+  .product--side .product__desc-lead,
+  .product--third .product__desc-lead {
+    display: block;
+    margin: 0 0 1rem;
+    font-size: 0.95rem;
+    line-height: 1.6;
+    color: var(--ink);
+  }
+  .product--side .product__toggle,
+  .product--third .product__toggle {
     margin-top: 1rem;
   }
   .product__index,
@@ -2221,6 +2349,32 @@ p {
   .routine__visual {
     width: min(72vw, 18rem);
   }
+  /* Only the content below the result moves when it fills in, so the
+     empty state needs no reserved space on a phone. */
+  .routine__result {
+    min-height: 0;
+  }
+}
+
+/* Phones, upright or sideways: no running text or label below 12px. */
+@media (max-width: 820px), (orientation: landscape) and (max-height: 500px) {
+  .collection__filter {
+    font-size: 0.78rem;
+  }
+  .collection__filter small,
+  .collection__count,
+  .product__step,
+  .product__price-note,
+  .product__facts dt,
+  .product__toggle,
+  .essence__kicker,
+  .collection__kicker,
+  .routine__kicker,
+  .essence__narrative,
+  .routine__price small,
+  .footer__label {
+    font-size: 0.75rem;
+  }
 }
 
 /* ---------- footer ---------- */
@@ -2338,6 +2492,32 @@ p {
 }
 .footer__newsletter-row button {
   padding: 0 0.3rem;
+}
+
+/* Phones: links, field and button are comfortable to tap. */
+@media (max-width: 820px), (orientation: landscape) and (max-height: 500px) {
+  .footer__label {
+    font-size: 0.75rem;
+  }
+  .footer__nav {
+    gap: 0;
+  }
+  .footer__nav a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  .footer__newsletter-row {
+    max-width: none;
+  }
+  .footer__newsletter-row input {
+    min-height: 44px;
+    font-size: 1rem;
+  }
+  .footer__newsletter-row button {
+    min-width: 44px;
+    min-height: 44px;
+  }
 }
 
 .footer__newsletter-msg {

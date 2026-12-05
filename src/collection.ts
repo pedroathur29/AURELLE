@@ -42,15 +42,33 @@ export function initCollection() {
         }
       });
       relayout();
+      // On a phone the filters scroll sideways: bring the chosen one into view.
+      const rail = button.parentElement!;
+      const left = button.offsetLeft - rail.offsetLeft - 24;
+      rail.scrollTo({ left, behavior: REDUCED_MOTION ? "auto" : "smooth" });
       // Keep the filters in view when the list gets shorter.
       if (section.getBoundingClientRect().top < 0) section.scrollIntoView({ block: "start" });
     });
   });
 
+  // Tells the CSS which edge of the filter rail has more to show.
+  const rail = filters[0]?.parentElement;
+  if (rail) {
+    const edges = () => {
+      const max = rail.scrollWidth - rail.clientWidth;
+      rail.dataset.at = max < 2 ? "none" : rail.scrollLeft < 2 ? "start" : rail.scrollLeft > max - 2 ? "end" : "middle";
+    };
+    rail.addEventListener("scroll", edges, { passive: true });
+    window.addEventListener("resize", edges);
+    edges();
+  }
+
   // Exposed for checking the layout with more cards than exist today.
   (section as HTMLElement & { relayout?: () => void }).relayout = relayout;
 
-  if (REDUCED_MOTION) return;
+  // The depth effect is for large screens: on phones it would only cost
+  // frames while scrolling, so cards keep their entrance and stay still.
+  if (REDUCED_MOTION || window.matchMedia("(max-width: 820px), (pointer: coarse)").matches) return;
 
   /*
    * Depth: as a card crosses the viewport, its package drifts a little
