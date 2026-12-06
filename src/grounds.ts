@@ -41,6 +41,11 @@ export function createGrounds(stage: HTMLElement) {
   const halo = pick("halo");
   const glow = pick("glow");
   const shade = pick("shade");
+  const monument = pick("monument");
+  const monumentWord = pick("monument-word");
+  const echo = pick("echo");
+  const orbit = pick<SVGSVGElement>("orbit");
+  let monumentSize = 0;
   const mirror = pick("mirror");
   const veil = pick("veil");
   const glint = pick("glint");
@@ -76,6 +81,17 @@ export function createGrounds(stage: HTMLElement) {
     mirror.style.width = reach + "px";
     mirror.style.height = Math.max(0, Math.min(hero.r * 0.9, height - hero.horizon)) + "px";
     mirror.style.display = hero.upright ? "none" : "";
+    // The name at monument scale fills the width of the screen.
+    monument.style.display = echo.style.display = hero.upright ? "none" : "";
+    if (!hero.upright) {
+      const now = parseFloat(getComputedStyle(monumentWord).fontSize) || 1;
+      monumentSize = (now * width * 0.94) / Math.max(1, monumentWord.offsetWidth);
+      root.style.setProperty("--mono-size", monumentSize.toFixed(1) + "px");
+    }
+    const ringR = hero.r * 1.2;
+    orbit.style.left = hero.cx * width - ringR + "px";
+    orbit.style.top = hero.cy * height - ringR + "px";
+    orbit.style.width = orbit.style.height = ringR * 2 + "px";
     touch.style.left = hero.cx * width - hero.r * 1.1 + "px";
     touch.style.top = hero.horizon - hero.r * 0.09 + "px";
     touch.style.width = hero.r * 2.2 + "px";
@@ -126,7 +142,18 @@ export function createGrounds(stage: HTMLElement) {
     // the foot of the screen under a night sky lit only by the symbol. As the
     // hero leaves, the water rises to its line and the night lifts.
     root.style.opacity = "1";
-    water.style.transform = `translate3d(0,${((1 - smooth(0.1, 0.9, h)) * (hero.horizon - horizon)).toFixed(1)}px,0)`;
+    const rise = (1 - smooth(0.1, 0.9, h)) * (hero.horizon - horizon);
+    water.style.transform = `translate3d(0,${rise.toFixed(1)}px,0)`;
+    // The name sinks below the water line as the hero leaves; its
+    // reflection goes first, and the rings of measure fade with the night.
+    if (!hero.upright) {
+      const sink = smooth(0.02, 0.55, h) * monumentSize * 0.9;
+      monumentWord.style.transform = `translate3d(-50%,calc(-0.79em + ${sink.toFixed(1)}px),0)`;
+      monument.style.clipPath = `inset(0 0 ${Math.max(0, height - horizon - rise).toFixed(1)}px 0)`;
+      echo.style.opacity = (0.32 * (1 - smooth(0, 0.3, h))).toFixed(3);
+    }
+    orbit.style.opacity = (1 - smooth(0, 0.4, h)).toFixed(3);
+    orbit.style.transform = `rotate(${(h * 50).toFixed(2)}deg) scale(${(1 + smooth(0, 0.4, h) * 0.18).toFixed(3)})`;
     const night = 1 - smooth(0.04, 0.62, h);
     shade.style.opacity = night.toFixed(3);
     glow.style.opacity = night.toFixed(3);

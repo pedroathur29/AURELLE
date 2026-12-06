@@ -63,12 +63,17 @@ export function renderCollection(products: Product[] = PRODUCTS) {
   const slots = layoutFor(products.length);
   // Only steps that have products get a filter.
   const steps = STEPS.filter((s) => products.some((p) => p.step === s.id));
+  // Each filter reads as an entry in an index: its number (the brand's two
+  // rings for "all"), its name, and how many packages it holds.
+  const rings = `<svg viewBox="0 0 48 48"><circle cx="20" cy="22" r="12" /><circle cx="28" cy="26" r="12" /></svg>`;
+  const filter = (id: string, mark: string, label: string, n: number, on: boolean) =>
+    `<button type="button" class="collection__filter" data-filter="${id}" aria-pressed="${on}">` +
+    `<span class="collection__filter-mark" aria-hidden="true">${mark}</span>` +
+    `<span class="collection__filter-text"><span class="collection__filter-label">${escape(label)}</span>` +
+    `<small class="collection__filter-count">${plural(n)}</small></span></button>`;
   const filters = [
-    `<button type="button" class="collection__filter" data-filter="" aria-pressed="true">Todos <small>${products.length}</small></button>`,
-    ...steps.map((s) => {
-      const n = products.filter((p) => p.step === s.id).length;
-      return `<button type="button" class="collection__filter" data-filter="${s.id}" aria-pressed="false"><span>${s.number}</span>${escape(s.label)} <small>${n}</small></button>`;
-    }),
+    filter("", rings, "Todos", products.length, true),
+    ...steps.map((s) => filter(s.id, s.number, s.label, products.filter((p) => p.step === s.id).length, false)),
   ].join("\n            ");
 
   return `

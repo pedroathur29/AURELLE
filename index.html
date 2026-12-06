@@ -20,6 +20,10 @@
     />
     <meta property="og:image" content="./favicon.svg" />
     <meta name="twitter:card" content="summary_large_image" />
+    <!-- Set before the first paint, so the opening is not laid out twice. -->
+    <script>
+      if (!matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("story-live");
+    </script>
 
   </head>
   <body>
@@ -41,6 +45,15 @@
             <!-- The opening's night over the water, and the symbol's light in
                  it; both lift as the first gesture clears the scene. -->
             <i class="shade" data-shade></i>
+            <!-- The name at monument scale, standing on the water line behind
+                 the symbol; it sinks into the water as the first gesture
+                 begins. Its reflection lies on the dark water below. -->
+            <div class="monument" data-monument><span data-monument-word>AURELLE</span></div>
+            <div class="echo" data-echo><span>AURELLE</span></div>
+            <svg class="orbit" data-orbit viewBox="0 0 200 200">
+              <circle cx="100" cy="100" r="99" />
+              <circle class="orbit__ticks" cx="100" cy="100" r="92" />
+            </svg>
             <i class="glow" data-glow></i>
             <svg class="ripples ripples--hero" data-touch viewBox="0 0 200 200" preserveAspectRatio="none">
               <circle cx="100" cy="100" r="99" /><circle cx="100" cy="100" r="99" />
@@ -171,6 +184,12 @@
               <p class="act__line">A natureza inspira.</p>
               <p class="act__name">Gel de Limpeza Facial</p>
             </div>
+            <!-- The package's materials, pointed out while it holds. The same facts
+                 are in the sentence above for screen readers. -->
+            <ul class="act__specs" aria-hidden="true">
+              <li class="spec spec--left" data-at="0.5,0.25"><i></i><span>Válvula pump champanhe</span></li>
+              <li class="spec spec--left" data-at="0.42,0.62"><i></i><span>Vidro transparente</span></li>
+            </ul>
           </div>
           <div class="act act--tratar" data-act="1">
             <div class="act__slot" data-slot aria-hidden="true"><img src="/src/assets/products/cutout/serum.webp" alt="" loading="lazy" decoding="async" /></div>
@@ -180,6 +199,12 @@
               <p class="act__line">A ciência transforma.</p>
               <p class="act__name">Sérum Facial</p>
             </div>
+            <!-- The package's materials, pointed out while it holds. The same facts
+                 are in the sentence above for screen readers. -->
+            <ul class="act__specs" aria-hidden="true">
+              <li class="spec spec--right" data-at="0.49,0.29"><i></i><span>Conta-gotas</span></li>
+              <li class="spec spec--right" data-at="0.57,0.47"><i></i><span>Vidro fosco</span></li>
+            </ul>
           </div>
           <div class="act act--hidratar" data-act="2">
             <div class="act__slot" data-slot aria-hidden="true"><img src="/src/assets/products/cutout/hidratante.webp" alt="" loading="lazy" decoding="async" /></div>
@@ -189,6 +214,12 @@
               <p class="act__line">Textura macia, pele confortável.</p>
               <p class="act__name">Hidratante Facial</p>
             </div>
+            <!-- The package's materials, pointed out while it holds. The same facts
+                 are in the sentence above for screen readers. -->
+            <ul class="act__specs" aria-hidden="true">
+              <li class="spec spec--right" data-at="0.62,0.13"><i></i><span>Tampa metálica champanhe</span></li>
+              <li class="spec spec--left" data-at="0.36,0.6"><i></i><span>Pote baixo e fosco</span></li>
+            </ul>
           </div>
           <div class="act act--proteger" data-act="3">
             <div class="act__slot" data-slot aria-hidden="true"><img src="/src/assets/products/cutout/protetor.webp" alt="" loading="lazy" decoding="async" /></div>
@@ -198,6 +229,12 @@
               <p class="act__line">Toque seco fecha a rotina.</p>
               <p class="act__name">Protetor Solar FPS 50</p>
             </div>
+            <!-- The package's materials, pointed out while it holds. The same facts
+                 are in the sentence above for screen readers. -->
+            <ul class="act__specs" aria-hidden="true">
+              <li class="spec spec--right" data-at="0.62,0.35"><i></i><span>Bisnaga creme</span></li>
+              <li class="spec spec--right" data-at="0.3,0.88"><i></i><span>Tampa champanhe</span></li>
+            </ul>
           </div>
           <!-- A pause for the brand: the symbol on its own, nothing in it,
                behind it or across it. -->

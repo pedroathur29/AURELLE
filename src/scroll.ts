@@ -1,13 +1,14 @@
 import type { OrbScene } from "./orb/scene";
 import { createGrounds } from "./grounds";
-import { passage, stationAt, wordsAt, smooth, travel } from "./storyTimeline";
+import { holdAt, passage, stationAt, wordsAt, smooth, travel } from "./storyTimeline";
+import { measureStage } from "./storyStage";
 
 const REDUCED_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /** Plain stacked story: reduced motion, or no WebGL. */
 export function useStaticStory(stage: HTMLElement) {
   document.documentElement.classList.add("is-static");
-  document.documentElement.classList.remove("header-dark", "hero-night");
+  document.documentElement.classList.remove("header-dark", "hero-night", "story-live");
   stage.style.transform = stage.style.visibility = "";
   document
     .querySelectorAll<HTMLElement>("[data-rail], .hero__content, .act__copy > *, .finale__title, .finale__cta, [data-finale]")
@@ -37,6 +38,15 @@ export function initScrollytelling(stage: HTMLElement) {
     finale.querySelector<HTMLElement>(".finale__title")!,
     finale.querySelector<HTMLElement>(".finale__cta")!,
   ];
+  // Each gesture's material call-outs, and where on screen each points.
+  const specs = Array.from(story.querySelectorAll<HTMLElement>("[data-act]"), (act) =>
+    Array.from(act.querySelectorAll<HTMLElement>(".spec")).map((el) => ({
+      el,
+      line: el.querySelector("i") as HTMLElement,
+      label: el.querySelector("span") as HTMLElement,
+      at: (el.dataset.at ?? "0.5,0.5").split(",").map(Number),
+    })),
+  );
   const rail = story.querySelector<HTMLElement>("[data-rail]")!;
   const railFill = rail.querySelector<HTMLElement>("[data-rail-fill]")!;
   const stations = Array.from(rail.querySelectorAll<HTMLButtonElement>("[data-station]"));
@@ -53,12 +63,22 @@ export function initScrollytelling(stage: HTMLElement) {
   let stageHeight = window.innerHeight;
 
   if (REDUCED_MOTION) useStaticStory(stage);
+  else document.documentElement.classList.add("story-live");
 
   const measure = () => {
     start = Math.max(1, story.offsetTop);
     length = Math.max(1, story.offsetHeight - sticky.offsetHeight);
     stageHeight = stage.offsetHeight;
     grounds.measure();
+    const boxes = measureStage();
+    specs.forEach((list, i) => {
+      const slot = boxes?.slots[i];
+      if (!slot) return;
+      list.forEach(({ el, at }) => {
+        el.style.left = (slot.x + slot.w * at[0]).toFixed(1) + "px";
+        el.style.top = (slot.y + slot.h * at[1]).toFixed(1) + "px";
+      });
+    });
   };
 
   /*
@@ -121,6 +141,18 @@ export function initScrollytelling(stage: HTMLElement) {
           const x = (from[0] * (1 - t) + to[0] * gone) * w * deep;
           const y = (from[1] * (1 - t) + to[1] * gone) * stageHeight * deep;
           move(line, t * (1 - gone), x, y);
+        });
+      });
+
+      // While a package holds, its materials are pointed out one after the
+      // other: the point, then the hairline drawn out, then the name.
+      specs.forEach((list, i) => {
+        const shown = smooth(0.3, 0.9, holdAt(i, p).gesture) * wordsAt(i, h, p).enter;
+        list.forEach(({ el, line, label }, n) => {
+          const t = smooth(n * 0.25, n * 0.25 + 0.75, shown);
+          el.style.opacity = Math.min(1, t * 4).toFixed(3);
+          line.style.transform = `scaleX(${smooth(0.1, 0.6, t).toFixed(3)})`;
+          label.style.opacity = smooth(0.5, 1, t).toFixed(3);
         });
       });
 
