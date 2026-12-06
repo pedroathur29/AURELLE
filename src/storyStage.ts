@@ -33,3 +33,24 @@ export function measureStage(): StageBoxes | null {
     symbol: symbol ? box(symbol) : { x: 0, y: 0, w: 0, h: 0 },
   };
 }
+
+/**
+ * Where the symbol stands in the opening, shared by the 3D scene and the
+ * grounds so the water line meets its foot exactly. Pixels; r is the
+ * symbol's radius on screen.
+ */
+export function heroFrame(width: number, height: number) {
+  const wide = width / height >= 1;
+  const short = wide && height <= 500;
+  const side = width > 900;
+  const frame = short
+    ? { cx: 0.74, cy: 0.5, r: Math.min(0.27 * height, 0.17 * width) }
+    : wide
+      ? { cx: side ? 0.71 : 0.7, cy: 0.46, r: Math.min(0.36 * height, 0.23 * width) }
+      : { cx: 0.5, cy: 0.29, r: Math.min(0.3 * width, 0.15 * height) };
+  // Upright, or a phone held sideways, the words own the lower screen: the
+  // water waits below it and rises with the story.
+  const still = wide && !short;
+  const horizon = still ? frame.cy * height + frame.r * 0.8 : height;
+  return { ...frame, horizon, upright: !still };
+}

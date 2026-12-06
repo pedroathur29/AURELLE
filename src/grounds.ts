@@ -17,7 +17,7 @@ import waterUrl from "./assets/textures/water.webp?url";
 import creamUrl from "./assets/textures/cream.webp?url";
 import grainUrl from "./assets/textures/grain.webp?url";
 import { whenNeeded } from "./idle";
-import { measureStage } from "./storyStage";
+import { heroFrame, measureStage } from "./storyStage";
 import { passage, smooth, travel } from "./storyTimeline";
 
 const TEXTURES = { water: waterUrl, cream: creamUrl, grain: grainUrl };
@@ -40,6 +40,15 @@ export function createGrounds(stage: HTMLElement) {
   const fps = pick("fps");
   const halo = pick("halo");
   const glow = pick("glow");
+  const mirror = pick("mirror");
+  const veil = pick("veil");
+  const glint = pick("glint");
+  const touch = pick<SVGSVGElement>("touch");
+  const touchRings = Array.from(touch.querySelectorAll<SVGCircleElement>("circle"));
+  const rays = pick("rays");
+  const shield = pick("shield");
+  const fpsValue = pick("fps-value");
+  let shownFactor = -1;
 
   // Only the story shows them, so the first screen does not wait for them.
   whenNeeded(() => {
@@ -50,13 +59,31 @@ export function createGrounds(stage: HTMLElement) {
   let height = 1;
   let horizon = 0;
   let impact = { x: 0, y: 0 };
+  let hero = heroFrame(1, 1);
+  let tube = { x: 0, y: 0, r: 1 };
 
   const measure = () => {
     width = stage.clientWidth || 1;
     height = stage.clientHeight || 1;
+    hero = heroFrame(width, height);
+    root.style.setProperty("--hx", (hero.cx * 100).toFixed(2) + "%");
+    root.style.setProperty("--hy", (hero.cy * 100).toFixed(2) + "%");
+    // The symbol's light, mirrored under its foot on the still water.
+    const reach = hero.r * 1.25;
+    mirror.style.left = hero.cx * width - reach / 2 + "px";
+    mirror.style.width = reach + "px";
+    mirror.style.height = Math.max(0, Math.min(hero.r * 0.9, height - hero.horizon)) + "px";
+    mirror.style.display = hero.upright ? "none" : "";
+    touch.style.left = hero.cx * width - hero.r * 1.1 + "px";
+    touch.style.top = hero.horizon - hero.r * 0.09 + "px";
+    touch.style.width = hero.r * 2.2 + "px";
+    touch.style.height = hero.r * 0.18 + "px";
     const boxes = measureStage();
     if (!boxes || boxes.slots.length < 4) return;
-    const [bottle, serum] = boxes.slots;
+    const [bottle, serum, , tubeBox] = boxes.slots;
+    tube = { x: tubeBox.x + tubeBox.w / 2, y: tubeBox.y + tubeBox.h / 2, r: Math.hypot(width, height) };
+    shield.style.left = tube.x + "px";
+    shield.style.top = tube.y + "px";
     // The water line meets the foot of the bottle.
     horizon = bottle.y + bottle.h * 0.97;
     root.style.setProperty("--horizon", horizon.toFixed(1) + "px");
@@ -97,9 +124,28 @@ export function createGrounds(stage: HTMLElement) {
     // the foot of the screen, a deep pool of green lies behind the symbol, and
     // as the hero leaves the water rises to its line and the pool drains away.
     root.style.opacity = "1";
-    water.style.transform = `translate3d(0,${((1 - smooth(0.04, 0.9, h)) * (height * 0.9 - horizon)).toFixed(1)}px,0)`;
+    water.style.transform = `translate3d(0,${((1 - smooth(0.1, 0.9, h)) * (hero.horizon - horizon)).toFixed(1)}px,0)`;
     glow.style.opacity = (1 - smooth(0.06, 0.62, h)).toFixed(3);
     ripples.style.opacity = smooth(0.6, 0.95, h).toFixed(3);
+    mirror.style.opacity = (1 - smooth(0, 0.45, h)).toFixed(3);
+
+    // As the symbol lifts off the water it leaves two rings behind it.
+    const lift = smooth(0.02, 0.7, h);
+    touch.style.opacity = lift > 0 && lift < 1 ? "1" : "0";
+    touchRings.forEach((ring, i) => {
+      const wave = Math.min(1, Math.max(0, lift * 1.4 - i * 0.4));
+      ring.style.transform = `scale(${(0.15 + wave * 0.85).toFixed(3)})`;
+      ring.style.opacity = (Math.sin(wave * Math.PI) * 0.85).toFixed(3);
+    });
+
+    // Limpar: the water starts veiled, and the gesture wipes it clear from
+    // left to right, a glint riding on the front of the wipe.
+    // The opening's water is clear; a mist settles on it as the symbol leaves.
+    const clean = REDUCED_MOTION ? 1 : smooth(0.92, 1, h) * 0.18 + smooth(0, 0.085, p) * 0.82;
+    veil.style.opacity = REDUCED_MOTION ? "0" : smooth(0.3, 0.7, h).toFixed(3);
+    veil.style.setProperty("--clean", clean.toFixed(4));
+    glint.style.transform = `translate3d(${((clean * 1.3 - 0.2) * width).toFixed(1)}px,0,0)`;
+    glint.style.opacity = (Math.sin(Math.min(1, clean) * Math.PI) * 0.95).toFixed(3);
 
     // The drop falls first; the bench grows from where it lands.
     const fall = smooth(0.02, 0.36, passage(0, p));
@@ -141,6 +187,23 @@ export function createGrounds(stage: HTMLElement) {
     const day = span(0.48, 0.74);
     sunlight.style.transform = `translate3d(${(day * 10 - 7).toFixed(2)}vw,0,0) skewX(${(-18 + day * 8).toFixed(2)}deg)`;
     fps.style.transform = `translate3d(0,${(6 - day * 12).toFixed(2)}vh,0)`;
+    // Proteger: hard rays cross the sunlit wall; a shade opens from the tube
+    // and softens every ray it reaches, and the factor counts up with it.
+    const sun = smooth(0.46, 0.56, p) * (1 - smooth(0.66, 0.72, p));
+    rays.style.opacity = sun.toFixed(3);
+    const cover = REDUCED_MOTION ? (sun > 0 ? 1 : 0) : smooth(0.545, 0.615, p);
+    const radius = cover * Math.max(width, height) * 0.62;
+    rays.style.setProperty("--sx", (tube.x).toFixed(1) + "px");
+    rays.style.setProperty("--sy", (tube.y).toFixed(1) + "px");
+    rays.style.setProperty("--sr", radius.toFixed(1) + "px");
+    shield.style.transform = `translate(-50%,-50%) scale(${(cover * 1.24).toFixed(4)})`;
+    shield.style.opacity = (cover > 0 ? 1 - smooth(0.85, 1, cover) * 0.35 : 0).toFixed(3);
+    const factor = Math.round(cover * 50);
+    if (factor !== shownFactor) {
+      shownFactor = factor;
+      fpsValue.textContent = String(factor);
+    }
+
     halo.style.transform = `translate3d(-50%,-50%,0) scale(${(0.8 + span(0.68, 0.86) * 0.35).toFixed(3)})`;
   };
 

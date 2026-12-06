@@ -5,7 +5,7 @@ import { studioEnvironment } from "./studio";
 import { createProducts, prefetchProducts, type ProductModel } from "./products";
 import { breathe, onFirstMove, whenNeeded } from "../idle";
 import { holdAt, smooth, travel } from "../storyTimeline";
-import { measureStage, type Box, type StageBoxes } from "../storyStage";
+import { heroFrame, measureStage, type Box, type StageBoxes } from "../storyStage";
 
 const REDUCED_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -237,19 +237,13 @@ export async function createOrbScene(canvas: HTMLCanvasElement): Promise<OrbScen
   const cast = document.querySelector<HTMLElement>("[data-cast]");
 
   function compose() {
-    const wide = width / height >= 1;
     boxes = measureStage();
     // The hero keeps the 3/4 view of the reference photograph.
     const base = { fov: 30, az: 0, el: 0.1, rx: 0.06, ry: -0.62, rz: 0.05, light: 0, shadow: 1 };
-    const side = width > 900;
-    // Phone held sideways: smaller symbol, clear of the header and the text.
-    const short = wide && height <= 500;
-    const hero: Shot = short
-      ? { ...base, cx: 0.74, cy: 0.55, r: Math.min(0.3 * height, 0.18 * width) }
-      : wide
-        ? { ...base, cx: side ? 0.72 : 0.7, cy: 0.5, r: Math.min(0.43 * height, 0.27 * width) }
-        : // Upright: the symbol owns the top of the screen, the text the rest.
-          { ...base, cx: 0.5, cy: 0.29, r: Math.min(0.3 * width, 0.15 * height) };
+    // The opening stands on the water line (shared with the grounds); upright,
+    // the symbol owns the top of the screen and the text the rest.
+    const frame = heroFrame(width, height);
+    const hero: Shot = { ...base, cx: frame.cx, cy: frame.cy, r: frame.r };
     // While the products lead the symbol is not on stage at all. It comes
     // back once, alone, in its own pause, and leaves before they return.
     const box = boxes?.symbol;
