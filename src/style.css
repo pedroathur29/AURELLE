@@ -1382,14 +1382,18 @@ p {
 
 /* ---------- essence ---------- */
 
-/* A centred statement: nature and science meet as two rings, the title
-   under them, and three points that each carry a small drawing. */
+/* The brand's statement, on a deeper sage: nature and science meet as two
+   large rings, the title in the darkest green, three points joined by their
+   medallions, and a dark band that closes on the three verbs. */
 .essence {
   --meet: 0;
+  --taupe-ink: var(--forest);
   position: relative;
   z-index: 2;
-  background: var(--surface-raised);
-  padding: var(--section-space) var(--edge);
+  background:
+    radial-gradient(60% 38% at 50% 12%, rgba(var(--ivory-rgb), 0.85), transparent 100%),
+    var(--sand);
+  padding: clamp(4rem, 7vw, 6rem) var(--edge) 0;
   display: grid;
   justify-items: center;
   text-align: center;
@@ -1399,43 +1403,44 @@ p {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: clamp(0.75rem, 2.5vw, 2rem);
+  gap: clamp(0.75rem, 3vw, 2.75rem);
 }
 .essence__term {
   font-family: var(--font-display);
   font-style: italic;
   font-weight: 500;
-  font-size: clamp(1.25rem, 2.4vw, 2rem);
-  color: var(--taupe-ink);
-  opacity: calc(0.3 + var(--meet) * 0.7);
+  font-size: clamp(1.4rem, 3vw, 2.5rem);
+  color: var(--espresso);
+  opacity: calc(0.5 + var(--meet) * 0.5);
   transform: translate3d(calc((1 - var(--meet)) * -2.5rem), 0, 0);
 }
 .essence__term--right {
   transform: translate3d(calc((1 - var(--meet)) * 2.5rem), 0, 0);
 }
 .essence__rings {
-  width: clamp(8.5rem, 15vw, 12rem);
+  width: clamp(11rem, 22vw, 18rem);
   height: auto;
   overflow: visible;
 }
 .essence__ring {
-  fill: rgba(var(--blush-rgb), 0.12);
-  stroke: var(--taupe);
-  stroke-width: 1;
+  fill: rgba(var(--ivory-rgb), 0.55);
+  stroke: var(--forest);
+  stroke-width: 1.4;
   transform: translate3d(calc((1 - var(--meet)) * -34px), 0, 0);
 }
 .essence__ring--right {
-  stroke: color-mix(in srgb, var(--blush) 70%, var(--taupe));
+  fill: color-mix(in srgb, var(--taupe) 24%, transparent);
+  stroke: var(--taupe);
   transform: translate3d(calc((1 - var(--meet)) * 34px), 0, 0);
 }
 .essence__core {
-  fill: var(--taupe);
+  fill: var(--espresso);
   opacity: var(--meet);
 }
 
 .essence__intro {
-  max-width: 46rem;
-  margin-top: clamp(2rem, 4vw, 3rem);
+  max-width: 52rem;
+  margin-top: clamp(1.75rem, 3vw, 2.5rem);
 }
 .essence__kicker,
 .collection__kicker,
@@ -1446,9 +1451,13 @@ p {
   color: var(--taupe-ink);
 }
 .essence__heading {
-  margin-top: 1rem;
-  font-size: clamp(2.6rem, 6.4vw, 5rem);
-  line-height: 1.02;
+  margin-top: 0.9rem;
+  font-size: clamp(2.8rem, 7.4vw, 6rem);
+  line-height: 1;
+  color: var(--espresso);
+}
+.essence__heading em {
+  display: block;
 }
 .essence__heading em,
 .collection__intro h2 em {
@@ -1457,74 +1466,81 @@ p {
   color: var(--forest);
 }
 .essence__lead {
-  margin: 1.75rem auto 0;
+  margin: 1.6rem auto 0;
   max-width: 40rem;
   font-family: var(--font-display);
-  font-size: clamp(1.15rem, 1.7vw, 1.45rem);
+  font-size: clamp(1.1rem, 1.6vw, 1.35rem);
   line-height: 1.55;
-  color: var(--ink);
+  color: var(--espresso);
+  text-wrap: balance;
 }
 
 .essence__points {
   list-style: none;
   width: 100%;
   max-width: 76rem;
-  margin: clamp(3.5rem, 7vw, 6rem) 0 0;
+  margin: clamp(3rem, 5vw, 4.5rem) 0 0;
   padding: 0;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(1.75rem, 4vw, 4rem);
+  gap: clamp(1.75rem, 3vw, 3rem);
   text-align: left;
 }
 .essence__points li {
   position: relative;
-  padding-top: 1.75rem;
 }
-/* The hairline over each point draws itself in as the point arrives. */
+/* The hairline running out of each medallion draws itself in. */
 .essence__points li::before {
   content: "";
   position: absolute;
-  left: 0;
+  left: 5.75rem;
   right: 0;
-  top: 0;
+  top: 2.375rem;
   height: 1px;
-  background: color-mix(in srgb, var(--espresso) 22%, transparent);
+  background: color-mix(in srgb, var(--espresso) 40%, transparent);
   transform-origin: left;
 }
+.essence__medal {
+  display: grid;
+  place-items: center;
+  width: 4.75rem;
+  height: 4.75rem;
+  border-radius: 50%;
+  background: var(--espresso);
+  /* an ochre ring set just off the disc */
+  outline: 1px solid var(--taupe);
+  outline-offset: 5px;
+  margin-left: 6px;
+}
 .essence__numeral {
-  /* ochre accent */
-  display: block;
-  height: 3.25rem;
   font-family: var(--font-display);
   font-style: italic;
   font-weight: 500;
-  font-size: 3.6rem;
-  line-height: 0.9;
-  color: var(--ochre);
+  font-size: 2.7rem;
+  line-height: 1;
+  translate: -0.06em -0.04em;
+  color: var(--ochre-light);
 }
 .essence__texture {
-  display: block;
-  width: 5.5rem;
-  height: 3.25rem;
+  width: 3rem;
+  height: auto;
   fill: none;
-  stroke: var(--taupe);
-  stroke-width: 1.2;
+  stroke: var(--ochre-light);
+  stroke-width: 2.4;
   stroke-linecap: round;
 }
 .essence__swatches {
   display: flex;
-  align-items: center;
-  height: 3.25rem;
 }
 .essence__swatches i {
-  width: 1.9rem;
-  height: 1.9rem;
+  width: 1.15rem;
+  height: 1.15rem;
   border-radius: 50%;
-  border: 1px solid color-mix(in srgb, var(--espresso) 16%, transparent);
+  border: 1px solid var(--espresso);
   transition: translate var(--dur-m) var(--ease-out-expo);
 }
 .essence__swatches i + i {
-  margin-left: -0.55rem;
+  margin-left: -0.4rem;
 }
 .essence__swatches i:nth-child(1) {
   background: #f5f0e8;
@@ -1538,59 +1554,60 @@ p {
 .essence__swatches i:nth-child(4) {
   background: linear-gradient(135deg, #efe3cf, #b9a387 60%, #e8dccb);
 }
-/* Pointing at the palette fans its swatches out. */
-.essence__points li:hover .essence__swatches i:nth-child(2) {
-  translate: 0.35rem 0;
-}
-.essence__points li:hover .essence__swatches i:nth-child(3) {
-  translate: 0.7rem 0;
-}
-.essence__points li:hover .essence__swatches i:nth-child(4) {
-  translate: 1.05rem 0;
-}
 .essence__points h3 {
-  margin-top: 1.1rem;
+  margin-top: 1.5rem;
   font-family: var(--font-display);
   font-style: italic;
   font-weight: 500;
-  font-size: 1.35rem;
-  line-height: 1.3;
+  font-size: 1.55rem;
+  line-height: 1.25;
+  color: var(--espresso);
 }
 .essence__points p {
-  margin-top: 0.5rem;
+  margin-top: 0.6rem;
   max-width: 22rem;
   font-size: 0.95rem;
-  color: var(--ink-soft);
+  color: var(--espresso);
 }
 
 .essence__narrative {
+  justify-self: stretch;
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 0.4rem 0.9rem;
-  margin-top: clamp(3rem, 6vw, 4.5rem);
-  font-size: 0.72rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--taupe-ink);
+  align-items: center;
+  gap: 0.4rem 1.5rem;
+  margin: clamp(3.5rem, 6vw, 5rem) calc(var(--edge) * -1) 0;
+  padding: 2rem var(--edge);
+  background: var(--espresso);
+  color: var(--ivory);
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: clamp(1.15rem, 2vw, 1.6rem);
 }
 .essence__narrative span {
-  color: var(--ochre);
+  color: var(--ochre-light);
 }
 
-@media (max-width: 480px) {
+@media (max-width: 560px) {
   .essence__meet {
-    gap: 0.6rem;
-  }
-  .essence__term {
-    font-size: 1.1rem;
-    transform: translate3d(calc((1 - var(--meet)) * -1rem), 0, 0);
-  }
-  .essence__term--right {
-    transform: translate3d(calc((1 - var(--meet)) * 1rem), 0, 0);
+    display: grid;
+    grid-template-columns: auto auto;
+    justify-content: center;
+    gap: 0.5rem 3.5rem;
   }
   .essence__rings {
-    width: 5.75rem;
+    grid-row: 1;
+    grid-column: 1 / -1;
+    justify-self: center;
+    width: 14rem;
+  }
+  .essence__term {
+    grid-row: 2;
+    transform: none;
+  }
+  .essence__term--right {
+    transform: none;
   }
 }
 
@@ -1600,7 +1617,38 @@ p {
   }
   .essence__points {
     grid-template-columns: minmax(0, 1fr);
-    gap: 2rem;
+    gap: 2.25rem;
+    max-width: 34rem;
+  }
+  /* On a phone the medallion sits beside its text. */
+  .essence__points li {
+    display: grid;
+    grid-template-columns: 4.25rem minmax(0, 1fr);
+    column-gap: 1.25rem;
+    align-content: start;
+  }
+  .essence__points li::before {
+    display: none;
+  }
+  .essence__medal {
+    grid-row: 1 / span 2;
+    width: 3.75rem;
+    height: 3.75rem;
+    margin: 6px 0 0 6px;
+  }
+  .essence__numeral {
+    font-size: 2.1rem;
+  }
+  .essence__texture {
+    width: 2.4rem;
+  }
+  .essence__swatches i {
+    width: 0.95rem;
+    height: 0.95rem;
+  }
+  .essence__points h3 {
+    margin-top: 0;
+    font-size: 1.3rem;
   }
   .essence__points p {
     max-width: none;
@@ -2286,25 +2334,27 @@ p {
 
 /* ---------- routine ---------- */
 
+/* The question on the left, the answer on its own ivory stage on the right,
+   over sage. Each need shifts the sage a little. */
 .routine {
-  --tint: var(--ivory);
+  --tint: var(--sage);
   /* A shade darker: small text must stay at AA on every tint. */
   --taupe-ink: color-mix(in srgb, var(--taupe) 25%, var(--forest));
   position: relative;
   z-index: 2;
-  padding: var(--section-space) var(--edge);
+  padding: clamp(4rem, 7vw, 6rem) var(--edge);
   background: var(--tint);
   overflow: hidden;
   transition: background-color var(--dur-l) ease;
 }
 .routine[data-view="hidratacao"] {
-  --tint: color-mix(in srgb, var(--ivory) 30%, var(--blush));
+  --tint: color-mix(in srgb, var(--sage) 70%, var(--sand));
 }
 .routine[data-view="luminosidade"] {
-  --tint: color-mix(in srgb, var(--sage) 82%, var(--ochre-light));
+  --tint: color-mix(in srgb, var(--sage) 80%, var(--ochre-light));
 }
 .routine[data-view="equilibrio"] {
-  --tint: color-mix(in srgb, var(--ivory) 66%, var(--sand));
+  --tint: color-mix(in srgb, var(--sage) 62%, var(--ivory));
 }
 .routine[data-view="protecao-solar"] {
   --tint: color-mix(in srgb, var(--sage) 82%, var(--taupe));
@@ -2320,24 +2370,36 @@ p {
     "choices stage"
     "note stage";
   grid-template-rows: auto auto 1fr;
-  column-gap: clamp(2rem, 7vw, 7rem);
+  column-gap: clamp(2rem, 6vw, 6rem);
 }
 .routine__head {
   grid-area: head;
 }
 .routine h2 {
-  font-size: clamp(2rem, 4vw, 3rem);
+  font-size: clamp(2.6rem, 5vw, 4.4rem);
+  line-height: 1.02;
+  color: var(--espresso);
+}
+.routine h2 em {
+  display: block;
+  font-style: italic;
+  font-weight: 500;
+  color: var(--forest);
 }
 .routine__head p {
-  margin-top: 1rem;
+  margin-top: 1.1rem;
   max-width: 30rem;
-  color: var(--ink-soft);
+  font-family: var(--font-display);
+  font-size: clamp(1.1rem, 1.6vw, 1.35rem);
+  color: var(--espresso);
 }
 
 .routine__choices {
   grid-area: choices;
+  display: grid;
+  gap: 0.6rem;
   border: 0;
-  margin: 2.5rem 0 0;
+  margin: 2rem 0 0;
   padding: 0;
   min-width: 0;
 }
@@ -2346,9 +2408,25 @@ p {
   display: grid;
   grid-template-columns: 1.75rem minmax(0, 1fr);
   align-items: center;
-  padding: 1.05rem 0.5rem;
-  border-bottom: 1px solid color-mix(in srgb, var(--espresso) 16%, transparent);
+  align-content: center;
+  padding: 0.85rem 1.25rem;
+  border: 1px solid color-mix(in srgb, var(--espresso) 24%, transparent);
+  border-radius: 999px;
+  color: var(--espresso);
   cursor: pointer;
+  transition:
+    background-color var(--dur-m) ease,
+    border-color var(--dur-m) ease,
+    color var(--dur-m) ease;
+}
+.need:hover {
+  border-color: var(--espresso);
+  background: rgba(var(--ivory-rgb), 0.6);
+}
+.need:has(input:checked) {
+  background: var(--espresso);
+  border-color: var(--espresso);
+  color: var(--ivory);
 }
 /* A pearl marks the choice. */
 .need::before {
@@ -2357,74 +2435,78 @@ p {
   width: 0.8rem;
   height: 0.8rem;
   border-radius: 50%;
-  border: 1px solid var(--taupe-ink);
+  border: 1px solid currentColor;
   transition:
     background-color var(--dur-m) ease,
     scale var(--dur-m) var(--ease-out-expo);
 }
 .need:has(input:checked)::before {
   scale: 1.25;
+  border-color: var(--ochre-light);
   background: radial-gradient(circle at 34% 30%, #fffdf9, var(--ochre-light) 55%, var(--ochre));
 }
 .need__word {
   font-family: var(--font-display);
   font-style: italic;
   font-weight: 500;
-  font-size: clamp(1.6rem, 3.2vw, 2.6rem);
+  font-size: clamp(1.45rem, 2.4vw, 2rem);
   line-height: 1.2;
-  color: var(--ink-soft);
-  transition:
-    color var(--dur-m) ease,
-    translate var(--dur-m) var(--ease-out-expo);
 }
 .need__hint {
   grid-column: 2;
   font-size: 0.8rem;
-  color: var(--taupe-ink);
-}
-.need:hover .need__word,
-.need:has(input:checked) .need__word {
-  color: var(--ink);
-  translate: 0.5rem 0;
+  opacity: 0.85;
 }
 .need:has(input:focus-visible) {
   outline: 2px solid var(--espresso);
-  outline-offset: 2px;
+  outline-offset: 3px;
 }
 
 .routine__stage {
   grid-area: stage;
-  align-self: center;
+  align-self: stretch;
   display: grid;
+  align-content: center;
   justify-items: center;
   text-align: center;
+  padding: clamp(1.5rem, 3vw, 2.5rem) clamp(1.25rem, 3vw, 2.5rem);
+  background: var(--ivory);
+  border-radius: 16rem 16rem 1.25rem 1.25rem;
+  box-shadow: 0 30px 60px -40px rgba(var(--espresso-rgb), 0.45);
 }
 /* The chosen need's drawing frames the recommended package's photograph. */
 .routine__visual {
   position: relative;
-  display: grid;
-  place-items: center;
   width: min(100%, 24rem);
 }
-.routine__visual > * {
-  grid-area: 1 / 1;
+.routine__photos {
+  position: absolute;
+  inset: 0;
 }
 .routine__photo {
-  width: auto;
-  height: 56%;
-  max-width: 62%;
+  position: absolute;
+  left: 19%;
+  top: 16%;
+  width: 62%;
+  height: 68%;
   object-fit: contain;
   /* A cut-out package standing in the drawing, seated by its own shadow. */
-  filter: drop-shadow(0 18px 14px rgba(92, 68, 50, 0.2));
-  transform-origin: 50% 100%;
+  filter: drop-shadow(0 18px 14px rgba(92, 68, 50, 0.22));
+  opacity: 0;
+  visibility: hidden;
 }
-.routine[data-view="hidratacao"] .routine__photo {
-  height: 36%;
+/* The jar is wide: held smaller so it stays in proportion with the bottles. */
+.routine__photo[data-need="hidratacao"] {
+  top: 27%;
+  height: 46%;
 }
-.routine__photo[hidden] {
-  display: none;
+.routine__photo.is-active {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.35s ease;
 }
 .routine__art {
+  display: block;
   width: 100%;
   height: auto;
   fill: none;
@@ -2434,7 +2516,7 @@ p {
 }
 /* Translucent fills pool where the circles overlap. */
 .routine__art circle {
-  fill: rgba(var(--blush-rgb), 0.11);
+  fill: rgba(var(--blush-rgb), 0.18);
 }
 /* The four drawings share one spot; only the chosen one is traced. */
 .routine__art g {
@@ -2467,28 +2549,44 @@ p {
   transition-duration: 1.6s;
 }
 
+/* The empty note and the four answers share one cell. */
 .routine__result {
-  margin-top: 1.5rem;
-  min-height: 14rem;
+  display: grid;
+  width: 100%;
   max-width: 30rem;
-  scroll-margin-block: 6rem 1.5rem;
+  margin-top: 1rem;
+}
+.routine__result > * {
+  grid-area: 1 / 1;
+  min-width: 0;
 }
 .routine__empty {
+  align-self: center;
   font-family: var(--font-display);
   font-style: italic;
-  font-size: 1.25rem;
-  color: var(--taupe-ink);
+  font-size: 1.35rem;
+  color: var(--forest);
 }
-.routine__match[hidden] {
-  display: none;
+.routine__empty.is-gone {
+  visibility: hidden;
+}
+.routine__match {
+  opacity: 0;
+  visibility: hidden;
+}
+.routine__match.is-active {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.35s ease;
 }
 .routine__match h3 {
-  margin-top: 0.6rem;
-  font-size: clamp(1.7rem, 2.8vw, 2.3rem);
+  margin-top: 0.5rem;
+  font-size: clamp(1.8rem, 3vw, 2.5rem);
   line-height: 1.15;
+  color: var(--espresso);
 }
 .routine__reason {
-  margin-top: 0.75rem;
+  margin-top: 0.6rem;
   color: var(--ink-soft);
   text-wrap: balance;
 }
@@ -2497,11 +2595,11 @@ p {
   justify-content: center;
   align-items: baseline;
   gap: 0.6rem;
-  margin-top: 1rem;
+  margin-top: 0.75rem;
 }
 .routine__price span {
   font-family: var(--font-display);
-  font-size: 1.25rem;
+  font-size: 1.35rem;
   color: var(--ink);
 }
 .routine__price small {
@@ -2510,7 +2608,7 @@ p {
   color: var(--taupe-ink);
 }
 .routine__match .cta {
-  margin-top: 1.25rem;
+  margin-top: 1rem;
 }
 .routine__note {
   grid-area: note;
@@ -2520,28 +2618,113 @@ p {
   color: var(--taupe-ink);
 }
 
+/* On a phone the four needs sit two by two, so the answer shows under them
+   without the page having to move. */
 @media (max-width: 820px) {
+  .routine {
+    padding-block: 3rem;
+  }
   .routine__inner {
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas: "head" "choices" "stage" "note";
     grid-template-rows: none;
   }
+  .routine h2 em {
+    display: inline;
+  }
+  .routine__head p {
+    margin-top: 0.6rem;
+  }
   .routine__choices {
-    margin-top: 1.75rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+    margin-top: 1.25rem;
   }
   .need {
-    padding: 0.8rem 0.5rem;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    justify-items: center;
+    text-align: center;
+    padding: 0.7rem 0.4rem;
+    border-radius: 1rem;
+  }
+  .need::before {
+    display: none;
+  }
+  .need__word {
+    font-size: clamp(1.05rem, 5.2vw, 1.45rem);
+  }
+  .need__hint {
+    grid-column: 1;
+    margin-top: 0.15rem;
+    font-size: 0.75rem;
+    line-height: 1.35;
   }
   .routine__stage {
-    margin-top: 2rem;
+    margin-top: 1rem;
+    padding: 1rem 1rem 1.5rem;
+    border-radius: 9rem 9rem 1rem 1rem;
   }
   .routine__visual {
-    width: min(72vw, 18rem);
+    width: min(46vw, 16rem);
   }
-  /* Only the content below the result moves when it fills in, so the
-     empty state needs no reserved space on a phone. */
+  .routine h2 {
+    font-size: clamp(2.1rem, 9vw, 3.4rem);
+  }
   .routine__result {
-    min-height: 0;
+    margin-top: 0.5rem;
+  }
+}
+@media (min-width: 540px) and (max-width: 820px) {
+  .routine__stage {
+    border-radius: 14rem 14rem 1rem 1rem;
+  }
+}
+
+/* Short laptop screens: question, four needs and answer fit one view. */
+@media (min-width: 821px) and (max-height: 820px) {
+  .routine {
+    padding-block: 5rem 2.5rem;
+  }
+  .routine h2 {
+    font-size: 2.9rem;
+  }
+  .routine__head p {
+    margin-top: 0.6rem;
+    font-size: 1.05rem;
+  }
+  .routine__choices {
+    gap: 0.45rem;
+    margin-top: 1.25rem;
+  }
+  .need {
+    padding-block: 0.5rem;
+  }
+  .need__word {
+    font-size: 1.45rem;
+  }
+  .routine__note {
+    margin-top: 0.9rem;
+  }
+  .routine__stage {
+    padding-block: 1rem;
+  }
+  .routine__visual {
+    width: min(100%, 15rem);
+  }
+  .routine__result {
+    margin-top: 0.25rem;
+  }
+  .routine__match h3 {
+    margin-top: 0.25rem;
+    font-size: 1.8rem;
+  }
+  .routine__reason,
+  .routine__price {
+    margin-top: 0.4rem;
+  }
+  .routine__match .cta {
+    margin-top: 0.5rem;
   }
 }
 
@@ -2559,7 +2742,6 @@ p {
   .essence__kicker,
   .collection__kicker,
   .routine__kicker,
-  .essence__narrative,
   .routine__price small,
   .footer__label {
     font-size: 0.75rem;
@@ -2802,25 +2984,6 @@ p {
     transition: transform 1.1s var(--ease-out-expo) calc(var(--delay, 0s) + 0.1s);
   }
 
-  .routine__photo.is-entering {
-    animation: rise 0.8s var(--ease-out-expo) both;
-  }
-
-  .routine__match.is-entering > * {
-    animation: rise 0.8s var(--ease-out-expo) both;
-  }
-  .routine__match.is-entering > :nth-child(2) {
-    animation-delay: 0.1s;
-  }
-  .routine__match.is-entering > :nth-child(3) {
-    animation-delay: 0.18s;
-  }
-  .routine__match.is-entering > :nth-child(4) {
-    animation-delay: 0.26s;
-  }
-  .routine__match.is-entering > :nth-child(5) {
-    animation-delay: 0.32s;
-  }
 }
 
 @keyframes rise {

@@ -267,21 +267,23 @@
 
         <ol class="essence__points">
           <li>
-            <span class="essence__numeral" aria-hidden="true">4</span>
+            <span class="essence__medal" aria-hidden="true"><span class="essence__numeral">4</span></span>
             <h3>Gestos, nada a mais</h3>
             <p>Limpar, tratar, hidratar e proteger. Cada produto tem um papel na rotina, e nenhum repete o outro.</p>
           </li>
           <li>
-            <svg class="essence__texture" viewBox="0 0 96 40" aria-hidden="true">
+            <span class="essence__medal" aria-hidden="true">
+              <svg class="essence__texture" viewBox="0 0 96 40" aria-hidden="true">
               <path d="M2 10C18 2 30 18 48 10S78 2 94 10" />
               <path d="M2 20C18 12 30 28 48 20S78 12 94 20" />
               <path d="M2 30C18 22 30 38 48 30S78 22 94 30" />
             </svg>
+            </span>
             <h3>Texturas para todo dia</h3>
             <p>Gel suave, sérum leve, creme macio e protetor de toque seco: pensados para o uso diário, sem pesar.</p>
           </li>
           <li>
-            <span class="essence__swatches" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+            <span class="essence__medal" aria-hidden="true"><span class="essence__swatches"><i></i><i></i><i></i><i></i></span></span>
             <h3>Uma paleta que acalma</h3>
             <p>Vidro fosco, metal champanhe e tons de marfim, areia e rosé nas embalagens.</p>
           </li>
@@ -295,7 +297,7 @@
       <section id="rotina" class="routine" data-view="">
         <div class="routine__inner">
           <div class="routine__head">
-            <h2>Descubra sua rotina</h2>
+            <h2>Descubra <em>sua rotina</em></h2>
             <p>O que a sua pele pede agora? Escolha uma necessidade.</p>
           </div>
 
@@ -356,27 +358,31 @@
                   <path pathLength="1" d="M16 318H384" />
                 </g>
               </svg>
-              <img class="routine__photo" data-routine-image src="/src/assets/products/cutout/gel.webp" alt="" loading="lazy" decoding="async" width="560" height="800" hidden />
+              <div class="routine__photos" data-routine-photos></div>
             </div>
 
             <p class="sr-only" role="status" data-routine-status></p>
             <div id="routine-result" class="routine__result" data-routine-result>
               <p class="routine__empty" data-routine-empty>Sua recomendação aparece aqui.</p>
-              <div class="routine__match" data-routine-match hidden>
-                <p class="routine__kicker">Para <span data-routine-need></span>, recomendamos</p>
-                <h3 data-routine-name></h3>
-                <p class="routine__reason" data-routine-reason></p>
-                <p class="routine__price">
-                  <span data-routine-price></span>
-                  <small>preço ilustrativo</small>
-                </p>
-                <a class="cta" data-routine-link href="#colecao">
-                  <span data-routine-link-label>Ver na coleção</span>
-                  <svg width="22" height="10" viewBox="0 0 22 10" fill="none" aria-hidden="true">
-                <path d="M0 5H21M21 5L16.5 1M21 5L16.5 9" stroke="currentColor" stroke-width="1.1" />
-              </svg>
-                </a>
-              </div>
+              <!-- One panel per need is built from this (routine.ts). All of them
+                   share a cell, so the tallest sets the height once. -->
+              <template data-routine-template>
+                <div class="routine__match">
+                  <p class="routine__kicker">Para <span data-routine-need></span>, recomendamos</p>
+                  <h3 data-routine-name></h3>
+                  <p class="routine__reason" data-routine-reason></p>
+                  <p class="routine__price">
+                    <span data-routine-price></span>
+                    <small>preço ilustrativo</small>
+                  </p>
+                  <a class="cta" data-routine-link href="#colecao">
+                    <span data-routine-link-label></span>
+                    <svg width="22" height="10" viewBox="0 0 22 10" fill="none" aria-hidden="true">
+                      <path d="M0 5H21M21 5L16.5 1M21 5L16.5 9" stroke="currentColor" stroke-width="1.1" />
+                    </svg>
+                  </a>
+                </div>
+              </template>
             </div>
           </div>
 
