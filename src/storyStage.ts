@@ -43,14 +43,20 @@ export function heroFrame(width: number, height: number) {
   const wide = width / height >= 1;
   const short = wide && height <= 500;
   const side = width > 900;
+  // The symbol floats high and to the right, almost touching the name below
+  // it; upright it sits a little right of centre, clear of the words.
+  const wideFrame = { cx: side ? 0.8 : 0.76, cy: 0.36, r: Math.min(0.26 * height, 0.17 * width) };
+  const upFrame = { cx: 0.62, cy: 0.26, r: Math.min(0.27 * width, 0.13 * height) };
   const frame = short
     ? { cx: 0.74, cy: 0.5, r: Math.min(0.27 * height, 0.17 * width) }
     : wide
-      ? { cx: side ? 0.71 : 0.7, cy: 0.46, r: Math.min(0.36 * height, 0.23 * width) }
-      : { cx: 0.5, cy: 0.29, r: Math.min(0.3 * width, 0.15 * height) };
+      ? wideFrame
+      : upFrame;
   // Upright, or a phone held sideways, the words own the lower screen: the
   // water waits below it and rises with the story.
   const still = wide && !short;
-  const horizon = still ? frame.cy * height + frame.r * 0.8 : height;
+  // The name stands on the water line below the symbol; the water line gives
+  // the name's full height room above it and the reflection room below.
+  const horizon = still ? height * 0.83 : height;
   return { ...frame, horizon, upright: !still };
 }

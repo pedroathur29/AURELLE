@@ -85,10 +85,12 @@ export function createGrounds(stage: HTMLElement) {
     monument.style.display = echo.style.display = hero.upright ? "none" : "";
     if (!hero.upright) {
       const now = parseFloat(getComputedStyle(monumentWord).fontSize) || 1;
-      monumentSize = (now * width * 0.94) / Math.max(1, monumentWord.offsetWidth);
+      // The whole word, never wider than the screen allows and never taller
+      // than a quarter of it, so it always fits above the water line.
+      monumentSize = Math.min((now * width * 0.86) / Math.max(1, monumentWord.offsetWidth), height * 0.35);
       root.style.setProperty("--mono-size", monumentSize.toFixed(1) + "px");
     }
-    const ringR = hero.r * 1.2;
+    const ringR = hero.r * 1.02;
     orbit.style.left = hero.cx * width - ringR + "px";
     orbit.style.top = hero.cy * height - ringR + "px";
     orbit.style.width = orbit.style.height = ringR * 2 + "px";
@@ -148,9 +150,9 @@ export function createGrounds(stage: HTMLElement) {
     // reflection goes first, and the rings of measure fade with the night.
     if (!hero.upright) {
       const sink = smooth(0.02, 0.55, h) * monumentSize * 0.9;
-      monumentWord.style.transform = `translate3d(-50%,calc(-0.79em + ${sink.toFixed(1)}px),0)`;
-      monument.style.clipPath = `inset(0 0 ${Math.max(0, height - horizon - rise).toFixed(1)}px 0)`;
-      echo.style.opacity = (0.32 * (1 - smooth(0, 0.3, h))).toFixed(3);
+      monumentWord.style.transform = `translate3d(-50%,calc(-0.915em + ${sink.toFixed(1)}px),0)`;
+      monument.style.clipPath = `inset(0 0 ${Math.max(0, height - horizon - rise - monumentSize * 0.03).toFixed(1)}px 0)`;
+      echo.style.opacity = (0.24 * (1 - smooth(0, 0.3, h))).toFixed(3);
     }
     orbit.style.opacity = (1 - smooth(0, 0.4, h)).toFixed(3);
     orbit.style.transform = `rotate(${(h * 50).toFixed(2)}deg) scale(${(1 + smooth(0, 0.4, h) * 0.18).toFixed(3)})`;
@@ -158,7 +160,7 @@ export function createGrounds(stage: HTMLElement) {
     shade.style.opacity = night.toFixed(3);
     glow.style.opacity = night.toFixed(3);
     ripples.style.opacity = smooth(0.6, 0.95, h).toFixed(3);
-    mirror.style.opacity = (1 - smooth(0, 0.45, h)).toFixed(3);
+    mirror.style.opacity = (0.7 * (1 - smooth(0, 0.45, h))).toFixed(3);
 
     // As the symbol lifts off the water it leaves two rings behind it.
     const lift = smooth(0.02, 0.7, h);

@@ -622,12 +622,15 @@ p {
   color: var(--ivory);
 }
 .hero-night .hero__tagline {
-  color: var(--ochre-light);
+  color: color-mix(in srgb, var(--ochre-light) 80%, var(--ivory));
 }
 .hero-night .hero__signature,
 .hero-night .hero__scrollcue,
 .hero-night .hero .journey-cta__label small {
-  color: rgba(241, 239, 231, 0.72);
+  color: rgba(241, 239, 231, 0.92);
+}
+.hero-night .site-nav__list a {
+  color: color-mix(in srgb, currentColor 90%, transparent);
 }
 .hero-night .hero__scrollcue i {
   background: linear-gradient(var(--ochre-light), transparent);
@@ -1509,8 +1512,7 @@ p {
   background:
     radial-gradient(ellipse 22% 34% at var(--hx, 71%) var(--hy, 46%), rgba(170, 212, 160, 0.42), transparent 70%),
     radial-gradient(ellipse 48% 62% at var(--hx, 71%) var(--hy, 46%), rgba(214, 192, 146, 0.2), transparent 78%),
-    radial-gradient(ellipse 9% 22% at var(--hx, 71%) var(--hz, 80%), rgba(246, 230, 200, 0.5), transparent 72%),
-    radial-gradient(ellipse 34% 3% at var(--hx, 71%) var(--hz, 80%), rgba(246, 236, 214, 0.55), transparent 80%);
+    radial-gradient(ellipse 26% 2% at var(--hx, 71%) var(--hz, 80%), rgba(246, 236, 214, 0.4), transparent 80%);
   mix-blend-mode: screen;
   pointer-events: none;
 }
@@ -1546,17 +1548,17 @@ p {
   white-space: nowrap;
   color: #ece6d6;
 }
-/* The letters' baseline sits on the water: 0.79em is the face's ascent. */
+/* The letters' baseline sits on the water: 0.915em is where the face puts its baseline at line-height 1. */
 .monument span {
-  transform: translate3d(-50%, -0.79em, 0);
+  transform: translate3d(-50%, -0.915em, 0);
 }
 /* Mirrored about its baseline, so the reflection hangs from the water line. */
 .echo span {
-  transform: translate3d(-50%, -0.79em, 0) scaleY(-1);
-  transform-origin: 50% 0.79em;
+  transform: translate3d(-50%, -0.915em, 0) scaleY(-1);
+  transform-origin: 50% 0.915em;
   color: #e9dcc0;
-  -webkit-mask-image: linear-gradient(to top, transparent 18%, #000 24%, transparent 70%);
-  mask-image: linear-gradient(to top, transparent 18%, #000 24%, transparent 70%);
+  -webkit-mask-image: linear-gradient(to top, transparent 44%, #000 60%, transparent 98%);
+  mask-image: linear-gradient(to top, transparent 44%, #000 60%, transparent 98%);
 }
 .echo {
   opacity: 0.32;
@@ -1570,14 +1572,9 @@ p {
   pointer-events: none;
 }
 .orbit circle {
-  stroke: rgba(207, 174, 106, 0.42);
+  stroke: rgba(207, 174, 106, 0.26);
   stroke-width: 1;
   vector-effect: non-scaling-stroke;
-}
-.orbit__ticks {
-  stroke-dasharray: 1 7;
-  stroke-width: 6 !important;
-  stroke: rgba(207, 174, 106, 0.3) !important;
 }
 
 /* The water carries three things of its own: the symbol's light mirrored on

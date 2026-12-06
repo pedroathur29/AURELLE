@@ -243,7 +243,9 @@ export async function createOrbScene(canvas: HTMLCanvasElement): Promise<OrbScen
     // The opening stands on the water line (shared with the grounds); upright,
     // the symbol owns the top of the screen and the text the rest.
     const frame = heroFrame(width, height);
-    const hero: Shot = { ...base, cx: frame.cx, cy: frame.cy, r: frame.r };
+    // The reference's 3/4 view: the band leans and flows as a ribbon. Where
+    // it floats over the name it casts no contact shadow across the letters.
+    const hero: Shot = { ...base, cx: frame.cx, cy: frame.cy, r: frame.r, shadow: frame.upright ? 1 : 0 };
     // While the products lead the symbol is not on stage at all. It comes
     // back once, alone, in its own pause, and leaves before they return.
     const box = boxes?.symbol;
