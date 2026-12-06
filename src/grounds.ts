@@ -6,7 +6,7 @@
  *   Hidratar  cream advances over the bench
  *   Proteger  sunlight sweeps in; the tube throws its shadow on the wall
  *   Marca     dusk rises: the symbol on its own
- *   Rotina    day rises onto the surface the four share
+ *   Rotina    day rises, empty, for the close
  *
  * The textures (water, cream, paper grain) were rendered once from SVG
  * lighting filters and saved, so no visit pays to compute them again. Each ground grows over the last through a moving clip
@@ -53,7 +53,7 @@ export function createGrounds(stage: HTMLElement) {
     width = stage.clientWidth || 1;
     height = stage.clientHeight || 1;
     const boxes = measureStage();
-    if (!boxes || boxes.slots.length < 4 || boxes.lineup.length < 4) return;
+    if (!boxes || boxes.slots.length < 4) return;
     const [bottle, serum] = boxes.slots;
     // The water line meets the foot of the bottle.
     horizon = bottle.y + bottle.h * 0.97;
@@ -67,9 +67,6 @@ export function createGrounds(stage: HTMLElement) {
     // The drop lands in the water, below where the serum will stand.
     impact = { x: serum.x + serum.w / 2, y: Math.min(horizon + height * 0.06, height * 0.95) };
     drop.style.left = impact.x + "px";
-    // The surface of the close runs behind the four, under the front ones.
-    const feet = boxes.lineup.map((b) => b.y + b.h);
-    root.style.setProperty("--floor", Math.min(...feet) - boxes.lineup[0].h * 0.16 + "px");
   };
 
   /** The shape through which ground i grows over the one before it. */

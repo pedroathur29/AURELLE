@@ -4,7 +4,7 @@ import { createPearlGlass } from "./pearlGlass";
 import { studioEnvironment } from "./studio";
 import { createProducts, prefetchProducts, type ProductModel } from "./products";
 import { breathe, onFirstMove, whenNeeded } from "../idle";
-import { holdAt, passage, smooth, travel } from "../storyTimeline";
+import { holdAt, smooth, travel } from "../storyTimeline";
 import { measureStage, type Box, type StageBoxes } from "../storyStage";
 
 const REDUCED_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -23,19 +23,17 @@ const POSES = [
 ];
 /*
  * Between scenes that never share the stage (hero to the first package, the
- * last package to the symbol, the symbol to the group) the screen pans: one
+ * last package to the symbol) the screen pans: one
  * leaves upwards while the next rises right behind it, on the same curve, this
  * many screen heights apart. So the stage is never empty and they never touch.
  */
 const PAN = 1.05;
-/** Turns of the four in the closing group, each facing in a little. */
-const SHELF_TURNS = [0.24, 0.1, -0.08, -0.2];
 
 /*
  * Each station has its own light, as a photographer would set it: clear over
  * the water, a low key and a hard green-white rim that draw the serum's glass
  * out of the dark, soft from above for the cream, a warm sun from the side,
- * and an even studio light for the close. (The fifth has no package.)
+ * and an even studio light for the close. (The last two have no package.)
  */
 interface Lighting {
   key: [number, number, number];
@@ -389,23 +387,15 @@ export async function createOrbScene(canvas: HTMLCanvasElement): Promise<OrbScen
    * Each passage moves in its own way: the water carries the first off
    * sideways as the second slides in, the second lifts away while the jar
    * surfaces from below, the jar slides off as the tube swings down from the
-   * corner, the tube rises out of the light with the symbol behind it, and
-   * the four rise together as the symbol leaves.
+   * corner, and the tube rises out of the light with the symbol behind it.
+   * Each package has the stage to itself.
    */
   function placeProducts(h: number, p: number) {
     // Nothing to place until the models have arrived.
-    if (!staged || !products || products.models.length < 4 || !boxes || boxes.slots.length < 4 || boxes.lineup.length < 4) return;
+    if (!staged || !products || products.models.length < 4 || !boxes || boxes.slots.length < 4) return;
     const float = REDUCED_MOTION ? 0 : 1;
     const t = [travel(0, p), travel(1, p), travel(2, p)];
     const trips = [trip(0, "x"), trip(1, "y"), trip(2, "x")];
-    const home = passage(4, p);
-    // One scale for the whole group, so the four keep their true proportions.
-    const unit = Math.min(
-      ...products.models.map((m, i) => {
-        const box = boxes!.lineup[i];
-        return Math.min(box.w / (m.aspect * m.height), box.h / (m.height * 1.04));
-      }),
-    );
     let showCast = false;
 
     products.models.forEach((model, i) => {
@@ -413,14 +403,14 @@ export async function createOrbScene(canvas: HTMLCanvasElement): Promise<OrbScen
       const hold = holdAt(i, p);
       const box = boxes!.slots[i];
       const turned = lerp(look.from, look.to, smooth(0, 1, hold.t));
-      let pose: Pose = { ...fit(model, box, look.lean, look.nod), lean: look.lean, nod: look.nod, turn: turned };
+      const pose: Pose = { ...fit(model, box, look.lean, look.nod), lean: look.lean, nod: look.nod, turn: turned };
       // It keeps coming slightly closer for as long as it is on stage.
       pose.size *= 0.94 + 0.06 * hold.t;
 
       const into = i === 0 ? 1 : t[i - 1];
       const out = i < 3 ? t[i] : travel(3, p);
       let shown = i === 0 ? out < 1 : into > 0 && out < 1;
-      let mirror = look.mirror;
+      const mirror = look.mirror * (i === 0 ? ease(0.8, 1, h) : 1);
 
       if (i === 0) {
         // Rises out of the water right behind the departing symbol.
@@ -430,7 +420,6 @@ export async function createOrbScene(canvas: HTMLCanvasElement): Promise<OrbScen
         pose.x -= out * trips[0];
         pose.lean += out * 0.4;
         pose.turn -= out * 1.2;
-        mirror *= ease(0.8, 1, h);
         shown &&= arrive > 0;
       } else if (i === 1) {
         pose.x += (1 - into) * trips[0];
@@ -454,32 +443,12 @@ export async function createOrbScene(canvas: HTMLCanvasElement): Promise<OrbScen
         showCast = shown;
       }
 
-      // The close: all four rise from below, one a beat after the other,
-      // following the symbol out of the top.
-      const gather = ease(0.1 + i * 0.05, 0.72 + i * 0.05, home);
-      if (gather > 0) {
-        const shelfBox = boxes!.lineup[i];
-        const size = unit * model.height;
-        const rest = 1 - gather;
-        const side = i === 0 ? -1 : i === 3 ? 1 : 0;
-        pose = {
-          x: shelfBox.x + shelfBox.w / 2 + side * rest * width * 0.1,
-          y: shelfBox.y + shelfBox.h - size / 2 + rest * height * PAN,
-          size,
-          lean: side * rest * 0.35,
-          nod: model.height < 0.7 ? 0.12 : 0.03,
-          turn: SHELF_TURNS[i] + rest * (i % 2 ? 1.5 : -1.5),
-        };
-        mirror = 0.28 * gather;
-        shown = true;
-      }
-
       model.setOpacity(shown ? 1 : 0);
       if (!shown) {
         model.setReflection(0, 0);
         return;
       }
-      const bob = float * Math.sin(elapsed * 0.8 + i * 1.7) * 0.003 * (1 - gather);
+      const bob = float * Math.sin(elapsed * 0.8 + i * 1.7) * 0.003;
       const unitsX = (pose.x / width - 0.5) * (width / height) * VIEW;
       const unitsY = (0.5 - pose.y / height - bob) * VIEW;
       const scale = (pose.size / height) * VIEW;
@@ -489,10 +458,7 @@ export async function createOrbScene(canvas: HTMLCanvasElement): Promise<OrbScen
       // The surface meets the lowest point of the (possibly tipped) package.
       const low = (Math.cos(pose.lean) + model.aspect * Math.abs(Math.sin(pose.lean))) / 2;
       model.setReflection(mirror, unitsY - low * scale);
-      // Settled together, the four answer one after another: the pump
-      // presses, the pipette lifts, the lid rises, then rest.
-      const call = smooth(0, 1, (p - 0.945 - i * 0.012) / 0.03);
-      model.setGesture(gather > 0 ? (REDUCED_MOTION ? 0 : Math.sin(call * Math.PI) * 0.8) : hold.gesture);
+      model.setGesture(hold.gesture);
 
       if (i === 3 && cast && showCast) {
         // The photograph's own proportions: no layout read per frame.

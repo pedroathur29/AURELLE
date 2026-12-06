@@ -1,7 +1,6 @@
 /*
  * Where things stand in the story, read from the page: CSS gives each act an
- * empty slot for its package (the pause one for the symbol, the close a shelf
- * with four), per screen shape. The 3D scene and the grounds behind it fit
+ * empty slot for its package (the pause one for the symbol), per screen shape. The 3D scene and the grounds behind it fit
  * themselves to those boxes, so they can never land on the words.
  */
 export interface Box {
@@ -14,8 +13,6 @@ export interface Box {
 export interface StageBoxes {
   /** One per gesture. */
   slots: Box[];
-  /** One per product on the closing group. */
-  lineup: Box[];
   /** Where the symbol stands on its own (h = 0 when hidden). */
   symbol: Box;
 }
@@ -33,7 +30,6 @@ export function measureStage(): StageBoxes | null {
   const symbol = panel.querySelector("[data-symbol-slot]");
   return {
     slots: all("[data-slot]"),
-    lineup: all("[data-lineup]"),
     symbol: symbol ? box(symbol) : { x: 0, y: 0, w: 0, h: 0 },
   };
 }

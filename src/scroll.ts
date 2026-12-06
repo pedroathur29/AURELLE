@@ -10,7 +10,7 @@ export function useStaticStory(stage: HTMLElement) {
   document.documentElement.classList.remove("header-dark");
   stage.style.transform = stage.style.visibility = "";
   document
-    .querySelectorAll<HTMLElement>("[data-rail], .hero__content, .act__copy > *, .finale__title, .shelf__label, .finale__cta, [data-finale]")
+    .querySelectorAll<HTMLElement>("[data-rail], .hero__content, .act__copy > *, .finale__title, .shelf__item, .finale__cta, [data-finale]")
     .forEach((el) => el.removeAttribute("style"));
 }
 
@@ -36,7 +36,7 @@ export function initScrollytelling(stage: HTMLElement) {
   const closing = [
     finale.querySelector<HTMLElement>(".finale__title")!,
     finale.querySelector<HTMLElement>(".finale__cta")!,
-    ...finale.querySelectorAll<HTMLElement>(".shelf__label"),
+    ...finale.querySelectorAll<HTMLElement>(".shelf__item"),
   ];
   const rail = story.querySelector<HTMLElement>("[data-rail]")!;
   const railFill = rail.querySelector<HTMLElement>("[data-rail-fill]")!;

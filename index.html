@@ -182,7 +182,7 @@
               <p class="act__line">Botânica e ciência, entrelaçadas.</p>
             </div>
           </div>
-          <!-- The close: the four together on one surface, each a way to its card. -->
+          <!-- The close: no packages, only words. The four gestures are an index, each a way to its card. -->
           <div class="finale" data-finale>
             <h2 class="finale__title">Quatro gestos, uma rotina.</h2>
             <a class="journey-cta finale__cta" href="#colecao">
@@ -200,26 +200,30 @@
             <ul class="shelf">
               <li>
                 <a class="shelf__item" href="#produto-gel" data-product-link>
-                  <span class="shelf__slot" data-lineup aria-hidden="true"><img src="/src/assets/products/cutout/gel.webp" alt="" loading="lazy" decoding="async" /></span>
-                  <span class="shelf__label"><span class="shelf__index" aria-hidden="true">1</span>Limpar<span class="sr-only">: ver Gel de Limpeza Facial na coleção</span></span>
+                  <span class="shelf__index" aria-hidden="true">01</span>
+                  <span class="shelf__gesture">Limpar</span>
+                  <span class="shelf__name">Gel de Limpeza Facial<span class="sr-only"> na coleção</span></span>
                 </a>
               </li>
               <li>
                 <a class="shelf__item" href="#produto-serum" data-product-link>
-                  <span class="shelf__slot" data-lineup aria-hidden="true"><img src="/src/assets/products/cutout/serum.webp" alt="" loading="lazy" decoding="async" /></span>
-                  <span class="shelf__label"><span class="shelf__index" aria-hidden="true">2</span>Tratar<span class="sr-only">: ver Sérum Facial na coleção</span></span>
+                  <span class="shelf__index" aria-hidden="true">02</span>
+                  <span class="shelf__gesture">Tratar</span>
+                  <span class="shelf__name">Sérum Facial<span class="sr-only"> na coleção</span></span>
                 </a>
               </li>
               <li>
                 <a class="shelf__item" href="#produto-hidratante" data-product-link>
-                  <span class="shelf__slot" data-lineup aria-hidden="true"><img src="/src/assets/products/cutout/hidratante.webp" alt="" loading="lazy" decoding="async" /></span>
-                  <span class="shelf__label"><span class="shelf__index" aria-hidden="true">3</span>Hidratar<span class="sr-only">: ver Hidratante Facial na coleção</span></span>
+                  <span class="shelf__index" aria-hidden="true">03</span>
+                  <span class="shelf__gesture">Hidratar</span>
+                  <span class="shelf__name">Hidratante Facial<span class="sr-only"> na coleção</span></span>
                 </a>
               </li>
               <li>
                 <a class="shelf__item" href="#produto-protetor" data-product-link>
-                  <span class="shelf__slot" data-lineup aria-hidden="true"><img src="/src/assets/products/cutout/protetor.webp" alt="" loading="lazy" decoding="async" /></span>
-                  <span class="shelf__label"><span class="shelf__index" aria-hidden="true">4</span>Proteger<span class="sr-only">: ver Protetor Solar FPS 50 na coleção</span></span>
+                  <span class="shelf__index" aria-hidden="true">04</span>
+                  <span class="shelf__gesture">Proteger</span>
+                  <span class="shelf__name">Protetor Solar FPS 50<span class="sr-only"> na coleção</span></span>
                 </a>
               </li>
             </ul>
@@ -229,11 +233,10 @@
 
       <section id="colecao" class="collection" aria-labelledby="colecao-titulo">
         <header class="collection__intro">
-          <p class="collection__kicker">Quatro gestos, uma coleção</p>
+          <p class="collection__kicker">O catálogo</p>
           <h2 id="colecao-titulo">Coleção <em>AURELLE</em></h2>
           <p class="collection__lede">
-            Uma seleção enxuta para uma rotina completa, organizada pelos gestos em que cada
-            produto entra: limpar, tratar, hidratar e proteger.
+            Uma seleção enxuta, organizada pelos gestos em que cada produto entra na rotina.
           </p>
           <p class="collection__notice">
             Projeto conceitual de portfólio: produtos e preços são ilustrativos e não há loja nem venda.
@@ -257,7 +260,7 @@
 
         <div class="essence__intro">
           <p class="essence__kicker">Nossa essência</p>
-          <h2 id="essencia-titulo" class="essence__heading">A ciência <em>do equilíbrio.</em></h2>
+          <h2 id="essencia-titulo" class="essence__heading">Duas fitas, <em>um só equilíbrio.</em></h2>
           <p class="essence__lead">
             O símbolo da AURELLE são duas fitas que se entrelaçam. Uma é a cosmética botânica que
             nos inspira; a outra, a ciência cosmética que dá forma a cada fórmula. Nenhuma pesa
@@ -269,7 +272,7 @@
           <li>
             <span class="essence__medal" aria-hidden="true"><span class="essence__numeral">4</span></span>
             <h3>Gestos, nada a mais</h3>
-            <p>Limpar, tratar, hidratar e proteger. Cada produto tem um papel na rotina, e nenhum repete o outro.</p>
+            <p>Cada produto tem um papel na rotina, e nenhum repete o outro.</p>
           </li>
           <li>
             <span class="essence__medal" aria-hidden="true">
@@ -289,9 +292,6 @@
           </li>
         </ol>
 
-        <p class="essence__narrative">
-          A natureza inspira. <span aria-hidden="true">·</span> A ciência transforma. <span aria-hidden="true">·</span> O equilíbrio revela.
-        </p>
       </section>
 
       <section id="rotina" class="routine" data-view="">
@@ -304,7 +304,7 @@
           <fieldset class="routine__choices">
             <legend class="sr-only">Necessidade do momento</legend>
             <label class="need">
-              <input class="sr-only" type="radio" name="need" value="hidratacao" aria-controls="routine-result" />
+              <input class="sr-only" type="radio" name="need" value="hidratacao" aria-controls="routine-result" checked />
               <span class="need__word">Hidratação</span>
               <span class="need__hint">Conforto que permanece</span>
             </label>
@@ -327,37 +327,6 @@
 
           <div class="routine__stage">
             <div class="routine__visual">
-              <svg class="routine__art" viewBox="0 0 400 400" aria-hidden="true">
-                <g data-art="">
-                  <circle pathLength="1" cx="182" cy="188" r="128" />
-                  <circle pathLength="1" cx="228" cy="214" r="112" />
-                </g>
-                <g data-art="hidratacao">
-                  <path pathLength="1" d="M200 96C232 142 252 170 252 200A52 52 0 0 1 148 200C148 170 168 142 200 96Z" />
-                  <circle pathLength="1" cx="200" cy="196" r="104" />
-                  <circle pathLength="1" cx="200" cy="196" r="138" />
-                  <circle pathLength="1" cx="200" cy="196" r="176" />
-                </g>
-                <g data-art="luminosidade">
-                  <circle pathLength="1" cx="200" cy="200" r="74" />
-                  <circle pathLength="1" cx="200" cy="200" r="96" />
-                  <path pathLength="1" d="M200 78V18M200 322V382M78 200H18M322 200H382M114 114L72 72M286 286L328 328M286 114L328 72M114 286L72 328" />
-                  <path pathLength="1" d="M247 87L262 51M313 247L349 262M153 313L138 349M87 153L51 138M313 153L349 138M247 313L262 349M87 247L51 262M153 87L138 51" />
-                </g>
-                <g data-art="equilibrio">
-                  <circle pathLength="1" cx="154" cy="200" r="112" />
-                  <circle pathLength="1" cx="246" cy="200" r="112" />
-                  <path pathLength="1" d="M16 200H384" />
-                  <circle pathLength="1" cx="200" cy="200" r="22" />
-                </g>
-                <g data-art="protecao-solar">
-                  <circle pathLength="1" cx="200" cy="244" r="52" />
-                  <path pathLength="1" d="M96 244A104 104 0 0 1 304 244" />
-                  <path pathLength="1" d="M58 244A142 142 0 0 1 342 244" />
-                  <path pathLength="1" d="M20 244A180 180 0 0 1 380 244" />
-                  <path pathLength="1" d="M16 318H384" />
-                </g>
-              </svg>
               <div class="routine__photos" data-routine-photos></div>
             </div>
 

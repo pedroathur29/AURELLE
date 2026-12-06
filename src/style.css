@@ -601,8 +601,7 @@ p {
 }
 /* The photographs are only for the still version. */
 .act__slot img,
-.act__symbol img,
-.shelf__slot img {
+.act__symbol img {
   display: none;
 }
 
@@ -610,7 +609,7 @@ p {
    scroll position: no CSS transition here, or the text would lag behind. */
 .act__copy > *,
 .finale__title,
-.shelf__label,
+.shelf__item,
 .finale__cta {
   opacity: 0;
 }
@@ -690,10 +689,10 @@ p {
 /* 1. Water, eye level: the word large in the air, the bottle standing in the
    water line. */
 .act--limpar .act__slot {
-  left: 54%;
-  width: 36%;
-  top: 15%;
-  height: 66%;
+  left: 50%;
+  width: 42%;
+  top: 9%;
+  height: 78%;
 }
 .act--limpar .act__copy {
   left: var(--edge);
@@ -781,10 +780,10 @@ p {
 /* 4. Sunlight: the tube across the edge of the light with its shadow on the
    wall, the factor it carries in ochre, the word along the foot. */
 .act--proteger .act__slot {
-  left: 55%;
-  width: 32%;
-  top: 17%;
-  height: 78%;
+  left: 52%;
+  width: 38%;
+  top: 12%;
+  height: 83%;
 }
 .act--proteger .act__copy {
   left: var(--edge);
@@ -834,94 +833,96 @@ p {
   color: var(--ochre-light);
 }
 
-/* The close: the four on one surface, nearer and further, each name under its
-   package on a single line that leads to the collection. */
+/* The close: no packages, only words. The title and the way into the
+   collection sit in the middle of the day; the four gestures are an index
+   along the foot, each leading to its card. */
+.finale {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(1.25rem, 4vh, 2.5rem);
+  padding: 5.5rem var(--edge) clamp(9rem, 24vh, 13rem);
+  text-align: center;
+}
 .finale__title {
-  position: absolute;
-  left: var(--edge);
-  top: 15%;
-  max-width: 62%;
+  max-width: 18ch;
   font-family: var(--font-display);
   font-style: italic;
   font-weight: 500;
-  font-size: min(4.6vw, 8.5vh);
-  line-height: 1.08;
+  font-size: min(8vw, 15vh);
+  line-height: 1.02;
+  letter-spacing: -0.02em;
   text-wrap: balance;
-}
-.finale__cta {
-  position: absolute;
-  right: var(--edge);
-  top: 15%;
+  color: var(--espresso);
 }
 .finale__cta .journey-cta__seal {
-  width: 4rem;
-  height: 4rem;
+  width: 4.5rem;
+  height: 4.5rem;
 }
 .finale__cta .journey-cta__seal svg {
-  width: 3rem;
-  height: 3rem;
+  width: 3.4rem;
+  height: 3.4rem;
 }
 .finale__cta .journey-cta__label {
-  font-size: 1.1rem;
+  font-size: 1.2rem;
+  text-align: left;
 }
 .shelf {
   position: absolute;
-  left: calc(var(--edge) + 5vw);
-  right: calc(var(--edge) + 5vw);
-  top: 29%;
-  bottom: 6%;
+  left: var(--edge);
+  right: var(--edge);
+  bottom: clamp(1.5rem, 6vh, 3.5rem);
   display: grid;
-  grid-template-columns: 1fr 1fr 1.4fr 1fr;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(1rem, 3vw, 3rem);
   margin: 0;
   padding: 0;
   list-style: none;
+  text-align: left;
 }
-.shelf li,
 .shelf__item {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  min-height: 0;
-}
-.shelf__slot {
-  flex: 1;
-  display: block;
-  min-height: 0;
-  margin: 0 2% var(--back, 4vh);
-}
-/* Depth: the jar and serum come forward, the bottle and tube stand back. */
-.shelf li:nth-child(1) { --back: 5vh; }
-.shelf li:nth-child(2) { --back: 2vh; }
-.shelf li:nth-child(3) { --back: 3vh; }
-.shelf li:nth-child(4) { --back: 6vh; }
-.shelf__label {
-  display: flex;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-areas: "index gesture" ". name";
+  column-gap: 0.7rem;
   align-items: baseline;
-  justify-content: center;
-  gap: 0.6rem;
-  min-height: 2.75rem;
-  padding-top: 0.6rem;
+  padding-top: 0.9rem;
   border-top: 1px solid color-mix(in srgb, var(--forest) 40%, transparent);
-  font-family: var(--font-display);
-  font-style: italic;
-  font-size: clamp(1.1rem, 1.7vw, 1.6rem);
+  transition: border-color var(--dur-m) ease;
 }
 .shelf__index {
-  font-family: var(--font-body);
-  font-style: normal;
+  grid-area: index;
   font-size: 0.7rem;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
+  letter-spacing: 0.08em;
   color: var(--ochre-ink);
 }
-.shelf__item:hover .shelf__label,
-.shelf__item:focus-visible .shelf__label {
+.shelf__gesture {
+  grid-area: gesture;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: clamp(1.3rem, 2.2vw, 2rem);
+  line-height: 1.1;
+}
+.shelf__name {
+  grid-area: name;
+  margin-top: 0.3rem;
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--taupe-ink);
+}
+.shelf__item:hover,
+.shelf__item:focus-visible {
   border-top-color: var(--ochre);
   box-shadow: inset 0 2px 0 var(--ochre);
 }
 .shelf__item:focus-visible {
   outline: 2px solid var(--espresso);
-  outline-offset: -2px;
+  outline-offset: 2px;
 }
 
 /*
@@ -1043,45 +1044,43 @@ p {
     font-size: 0.68rem;
   }
 
-  /* Upright, the close is two by two: each package gets room to be read. */
+  /* Upright, the close is the title, the way in, and a two by two index. */
+  .finale {
+    padding-bottom: calc(10.5rem + 6vh);
+  }
   .finale__title {
-    top: 4.75rem;
-    right: var(--edge);
-    max-width: none;
-    font-size: min(8.4vw, 5.2vh);
-    text-align: center;
+    font-size: min(13vw, 8vh);
   }
   .shelf {
-    top: calc(5rem + 13vh);
-    bottom: calc(5.75rem + 1vh);
-    left: 1rem;
-    right: 1rem;
+    left: 1.25rem;
+    right: 1.25rem;
+    bottom: 1.25rem;
     grid-template-columns: 1fr 1fr;
-    grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
-    row-gap: 0.5rem;
+    gap: 0.9rem 1.25rem;
   }
-  .shelf li {
-    --back: 0.4rem;
+  .shelf__item {
+    padding-top: 0.6rem;
   }
-  .shelf__label {
-    min-height: 2.75rem;
-    padding-top: 0.45rem;
-    font-size: 1.05rem;
+  .shelf__gesture {
+    font-size: 1.2rem;
+  }
+  .shelf__name {
+    font-size: 0.68rem;
+    letter-spacing: 0.06em;
   }
   .finale__cta {
-    top: auto;
-    right: auto;
-    bottom: 1.25rem;
-    left: 50%;
-    translate: -50% 0;
     white-space: nowrap;
   }
   .finale__cta .journey-cta__seal {
-    width: 3.25rem;
-    height: 3.25rem;
+    width: 3.5rem;
+    height: 3.5rem;
+  }
+  .finale__cta .journey-cta__seal svg {
+    width: 2.6rem;
+    height: 2.6rem;
   }
   .finale__cta .journey-cta__label {
-    font-size: 1rem;
+    font-size: 1.05rem;
   }
 }
 
@@ -1171,35 +1170,33 @@ p {
     width: auto;
     text-align: center;
   }
-  .finale__title {
-    top: 4.5rem;
-    font-size: 1.5rem;
+  .finale {
+    padding: 4.5rem var(--edge) 4.5rem;
+    gap: 0.9rem;
   }
-  .finale__cta {
-    top: 3.9rem;
+  .finale__title {
+    font-size: min(10vh, 6vw);
   }
   .finale__cta .journey-cta__seal {
-    width: 2.5rem;
-    height: 2.5rem;
+    width: 2.75rem;
+    height: 2.75rem;
   }
   .finale__cta .journey-cta__seal svg {
-    width: 1.9rem;
-    height: 1.9rem;
+    width: 2rem;
+    height: 2rem;
   }
-  .finale__cta .journey-cta__label small {
+  .finale__cta .journey-cta__label small,
+  .shelf__name {
     display: none;
   }
   .shelf {
-    top: 6.5rem;
-    bottom: 0.5rem;
+    bottom: 0.6rem;
   }
-  .shelf li {
-    --back: 0.5rem;
+  .shelf__item {
+    padding-top: 0.35rem;
   }
-  .shelf__label {
-    min-height: 2rem;
-    padding-top: 0.3rem;
-    font-size: 0.95rem;
+  .shelf__gesture {
+    font-size: 1rem;
   }
 }
 
@@ -1477,14 +1474,15 @@ p {
 
 .essence__points {
   list-style: none;
-  width: 100%;
-  max-width: 76rem;
-  margin: clamp(3rem, 5vw, 4.5rem) 0 0;
-  padding: 0;
+  justify-self: stretch;
+  margin: clamp(3rem, 5vw, 4.5rem) calc(var(--edge) * -1) 0;
+  padding: clamp(2.5rem, 4vw, 3.75rem) max(var(--edge), calc((100% - 76rem) / 2));
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: clamp(1.75rem, 3vw, 3rem);
   text-align: left;
+  background: var(--espresso);
+  color: var(--ivory);
 }
 .essence__points li {
   position: relative;
@@ -1497,7 +1495,7 @@ p {
   right: 0;
   top: 2.375rem;
   height: 1px;
-  background: color-mix(in srgb, var(--espresso) 40%, transparent);
+  background: rgba(var(--ivory-rgb), 0.28);
   transform-origin: left;
 }
 .essence__medal {
@@ -1506,9 +1504,8 @@ p {
   width: 4.75rem;
   height: 4.75rem;
   border-radius: 50%;
-  background: var(--espresso);
-  /* an ochre ring set just off the disc */
-  outline: 1px solid var(--taupe);
+  background: var(--forest);
+  outline: 1px solid var(--ochre-light);
   outline-offset: 5px;
   margin-left: 6px;
 }
@@ -1536,7 +1533,7 @@ p {
   width: 1.15rem;
   height: 1.15rem;
   border-radius: 50%;
-  border: 1px solid var(--espresso);
+  border: 1px solid var(--forest);
   transition: translate var(--dur-m) var(--ease-out-expo);
 }
 .essence__swatches i + i {
@@ -1561,32 +1558,13 @@ p {
   font-weight: 500;
   font-size: 1.55rem;
   line-height: 1.25;
-  color: var(--espresso);
+  color: var(--ivory);
 }
 .essence__points p {
   margin-top: 0.6rem;
   max-width: 22rem;
   font-size: 0.95rem;
-  color: var(--espresso);
-}
-
-.essence__narrative {
-  justify-self: stretch;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  align-items: center;
-  gap: 0.4rem 1.5rem;
-  margin: clamp(3.5rem, 6vw, 5rem) calc(var(--edge) * -1) 0;
-  padding: 2rem var(--edge);
-  background: var(--espresso);
-  color: var(--ivory);
-  font-family: var(--font-display);
-  font-style: italic;
-  font-size: clamp(1.15rem, 2vw, 1.6rem);
-}
-.essence__narrative span {
-  color: var(--ochre-light);
+  color: rgba(var(--ivory-rgb), 0.82);
 }
 
 @media (max-width: 560px) {
@@ -1618,7 +1596,6 @@ p {
   .essence__points {
     grid-template-columns: minmax(0, 1fr);
     gap: 2.25rem;
-    max-width: 34rem;
   }
   /* On a phone the medallion sits beside its text. */
   .essence__points li {
@@ -1652,12 +1629,6 @@ p {
   }
   .essence__points p {
     max-width: none;
-  }
-  .essence__narrative {
-    flex-direction: column;
-  }
-  .essence__narrative span {
-    display: none;
   }
 }
 
@@ -2464,97 +2435,74 @@ p {
 
 .routine__stage {
   grid-area: stage;
-  align-self: stretch;
+  align-self: center;
   display: grid;
-  align-content: center;
-  justify-items: center;
+  align-content: start;
   text-align: center;
-  padding: clamp(1.5rem, 3vw, 2.5rem) clamp(1.25rem, 3vw, 2.5rem);
   background: var(--ivory);
-  border-radius: 16rem 16rem 1.25rem 1.25rem;
+  border-radius: 1.75rem;
+  overflow: hidden;
   box-shadow: 0 30px 60px -40px rgba(var(--espresso-rgb), 0.45);
 }
-/* The chosen need's drawing frames the recommended package's photograph. */
+/* The recommended package, large, on a field that takes the need's colour. */
 .routine__visual {
+  --zone: var(--sand);
   position: relative;
-  width: min(100%, 24rem);
+  height: clamp(18rem, 52vh, 31rem);
+  background: var(--zone);
+  transition: background-color var(--dur-l) ease;
+}
+.routine[data-view="hidratacao"] .routine__visual {
+  --zone: color-mix(in srgb, var(--sand) 78%, var(--ivory));
+}
+.routine[data-view="luminosidade"] .routine__visual {
+  --zone: color-mix(in srgb, var(--ochre-light) 40%, var(--ivory));
+}
+.routine[data-view="equilibrio"] .routine__visual {
+  --zone: color-mix(in srgb, var(--blush) 78%, var(--ivory));
+}
+.routine[data-view="protecao-solar"] .routine__visual {
+  --zone: color-mix(in srgb, var(--taupe) 30%, var(--ivory));
+}
+/* A pale disc behind the package, the one ornament. */
+.routine__visual::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(78%, 88vh);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(var(--ivory-rgb), 0.85), rgba(var(--ivory-rgb), 0.35) 78%, rgba(var(--ivory-rgb), 0));
 }
 .routine__photos {
   position: absolute;
-  inset: 0;
+  inset: 9% 11% 7%;
 }
 .routine__photo {
   position: absolute;
-  left: 19%;
-  top: 16%;
-  width: 62%;
-  height: 68%;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   object-fit: contain;
-  /* A cut-out package standing in the drawing, seated by its own shadow. */
-  filter: drop-shadow(0 18px 14px rgba(92, 68, 50, 0.22));
+  object-position: 50% 100%;
+  /* A cut-out package standing on its own shadow. */
+  filter: drop-shadow(0 18px 14px rgba(92, 68, 50, 0.24));
   opacity: 0;
   visibility: hidden;
-}
-/* The jar is wide: held smaller so it stays in proportion with the bottles. */
-.routine__photo[data-need="hidratacao"] {
-  top: 27%;
-  height: 46%;
 }
 .routine__photo.is-active {
   opacity: 1;
   visibility: visible;
   transition: opacity 0.35s ease;
 }
-.routine__art {
-  display: block;
-  width: 100%;
-  height: auto;
-  fill: none;
-  stroke: color-mix(in srgb, var(--taupe) 80%, var(--espresso));
-  stroke-width: 1;
-  background: radial-gradient(closest-side, rgba(255, 253, 248, 0.95), rgba(255, 253, 248, 0));
-}
-/* Translucent fills pool where the circles overlap. */
-.routine__art circle {
-  fill: rgba(var(--blush-rgb), 0.18);
-}
-/* The four drawings share one spot; only the chosen one is traced. */
-.routine__art g {
-  opacity: 0;
-  transform-origin: 200px 200px;
-  scale: 0.94;
-  transition:
-    opacity var(--dur-m) ease,
-    scale var(--dur-l) var(--ease-out-expo);
-}
-.routine__art [pathLength] {
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-  transition: stroke-dashoffset var(--dur-l) var(--ease-out-expo);
-}
-.routine[data-view=""] g[data-art=""],
-.routine[data-view="hidratacao"] g[data-art="hidratacao"],
-.routine[data-view="luminosidade"] g[data-art="luminosidade"],
-.routine[data-view="equilibrio"] g[data-art="equilibrio"],
-.routine[data-view="protecao-solar"] g[data-art="protecao-solar"] {
-  opacity: 1;
-  scale: 1;
-}
-.routine[data-view=""] g[data-art=""] [pathLength],
-.routine[data-view="hidratacao"] g[data-art="hidratacao"] [pathLength],
-.routine[data-view="luminosidade"] g[data-art="luminosidade"] [pathLength],
-.routine[data-view="equilibrio"] g[data-art="equilibrio"] [pathLength],
-.routine[data-view="protecao-solar"] g[data-art="protecao-solar"] [pathLength] {
-  stroke-dashoffset: 0;
-  transition-duration: 1.6s;
-}
 
 /* The empty note and the four answers share one cell. */
 .routine__result {
   display: grid;
   width: 100%;
-  max-width: 30rem;
-  margin-top: 1rem;
+  padding: 1.5rem clamp(1.25rem, 3vw, 2.5rem) 1.75rem;
 }
 .routine__result > * {
   grid-area: 1 / 1;
@@ -2662,22 +2610,16 @@ p {
   }
   .routine__stage {
     margin-top: 1rem;
-    padding: 1rem 1rem 1.5rem;
-    border-radius: 9rem 9rem 1rem 1rem;
+    border-radius: 1.25rem;
   }
   .routine__visual {
-    width: min(46vw, 16rem);
+    height: min(80vw, 26rem);
   }
   .routine h2 {
     font-size: clamp(2.1rem, 9vw, 3.4rem);
   }
   .routine__result {
-    margin-top: 0.5rem;
-  }
-}
-@media (min-width: 540px) and (max-width: 820px) {
-  .routine__stage {
-    border-radius: 14rem 14rem 1rem 1rem;
+    padding-block: 1.1rem 1.5rem;
   }
 }
 
@@ -2706,14 +2648,11 @@ p {
   .routine__note {
     margin-top: 0.9rem;
   }
-  .routine__stage {
-    padding-block: 1rem;
-  }
   .routine__visual {
-    width: min(100%, 15rem);
+    height: min(46vh, 22rem);
   }
   .routine__result {
-    margin-top: 0.25rem;
+    padding-block: 1rem 1.25rem;
   }
   .routine__match h3 {
     margin-top: 0.25rem;
@@ -3115,7 +3054,7 @@ p {
 .is-static .finale__title,
 .is-static .finale__cta,
 .is-static .shelf,
-.is-static .shelf__label {
+.is-static .shelf__item {
   position: static;
   inset: auto;
   translate: none;
@@ -3124,33 +3063,9 @@ p {
 .is-static .finale__title {
   max-width: none;
   font-size: clamp(2rem, 6vw, 4rem);
-  text-align: center;
-}
-.is-static .finale__cta {
-  order: 3;
 }
 .is-static .shelf {
   width: min(64rem, 100%);
-  grid-template-columns: repeat(4, 1fr);
-  grid-template-rows: auto;
-}
-.is-static .shelf__slot {
-  display: flex;
-  flex: none;
-  align-items: flex-end;
-  justify-content: center;
-  height: clamp(12rem, 28vw, 20rem);
-  margin: 0 8% 1rem;
-}
-.is-static .shelf__slot img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  object-position: 50% 100%;
-}
-.is-static .shelf li:nth-child(3) img {
-  height: 62%;
 }
 @media (max-width: 640px) {
   .is-static .shelf {
