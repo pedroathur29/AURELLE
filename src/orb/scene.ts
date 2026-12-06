@@ -218,6 +218,18 @@ export async function createOrbScene(canvas: HTMLCanvasElement): Promise<OrbScen
   let visible = true;
   let rafId = 0;
   let elapsed = 0;
+  // The opening answers the cursor a little (fine pointers only).
+  const pointer = { x: 0, y: 0, sx: 0, sy: 0 };
+  if (!REDUCED_MOTION && window.matchMedia("(pointer: fine)").matches) {
+    window.addEventListener(
+      "pointermove",
+      (e) => {
+        pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
+        pointer.y = (e.clientY / window.innerHeight) * 2 - 1;
+      },
+      { passive: true },
+    );
+  }
   let slowFrames = 0;
   let last = 0;
   let shots: { hero: Shot; gone: Shot; rising: Shot; alone: Shot; leaving: Shot };
@@ -248,6 +260,7 @@ export async function createOrbScene(canvas: HTMLCanvasElement): Promise<OrbScen
     const gone: Shot = { ...hero, cy: hero.cy - PAN, r: hero.r * 0.8, ry: 0.5, shadow: 0 };
     const rising: Shot = { ...alone, cy: alone.cy + PAN, r: alone.r * 0.85, ry: -1.6, rx: 0.5 };
     const leaving: Shot = { ...alone, cy: alone.cy - PAN, r: alone.r * 0.85, ry: 0.7, rx: -0.3 };
+    hero.light = 0.22;
     shots = { hero, gone, rising, alone, leaving };
   }
 
@@ -269,6 +282,11 @@ export async function createOrbScene(canvas: HTMLCanvasElement): Promise<OrbScen
     if (back > 0) shot = mix(mix(shots.rising, shots.alone, back), shots.leaving, off);
     glass.group.visible = back > 0 ? off < 1 : away < 1;
 
+    // The opening: the symbol turns into place once, then follows the cursor.
+    const opening = (1 - away) * (back > 0 ? 0 : 1);
+    const intro = REDUCED_MOTION ? 1 : THREE.MathUtils.smoothstep(elapsed, 0.15, 2.6);
+    shot.r *= 1 - (1 - intro) * 0.1 * opening;
+
     camera.fov = shot.fov;
     // Shift the window rather than the object, so the orbit stays centred.
     camera.setViewOffset(width, height, (0.5 - shot.cx) * width, (0.5 - shot.cy) * height, width, height);
@@ -286,8 +304,8 @@ export async function createOrbScene(canvas: HTMLCanvasElement): Promise<OrbScen
     const turning = back > 0 && !REDUCED_MOTION ? (p - 0.76) * 5 : 0;
     glass.group.position.y = float * Math.sin(elapsed * 0.7) * 0.09;
     glass.group.rotation.set(
-      shot.rx + float * Math.sin(elapsed * 0.31) * 0.06,
-      shot.ry + turning + float * Math.sin(elapsed * 0.23) * 0.16,
+      shot.rx + opening * pointer.sy * 0.09 + float * Math.sin(elapsed * 0.31) * 0.06,
+      shot.ry + turning + opening * (pointer.sx * 0.15 - (1 - intro) * 1.05) + float * Math.sin(elapsed * 0.23) * 0.16,
       shot.rz + float * Math.sin(elapsed * 0.19) * 0.04,
     );
     glass.uniforms.uLight.value = shot.light;
@@ -494,6 +512,9 @@ export async function createOrbScene(canvas: HTMLCanvasElement): Promise<OrbScen
     last = now;
     const dt = Math.min(raw, 0.05);
     elapsed += dt;
+    const follow = 1 - Math.exp(-dt * 3);
+    pointer.sx += (pointer.x - pointer.sx) * follow;
+    pointer.sy += (pointer.y - pointer.sy) * follow;
 
     // Light damping hides wheel steps without detaching from the scroll.
     const k = started ? 1 - Math.exp(-dt * 7.5) : 1;

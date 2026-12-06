@@ -1,6 +1,7 @@
 /*
  * The grounds behind the story: one continuous journey.
  *
+ *   Hero      the symbol over a deep pool of green and a sliver of water
  *   Limpar    water seen at eye level; it rises as the hero leaves
  *   Tratar    a drop falls into it and opens a deep green bench
  *   Hidratar  cream advances over the bench
@@ -38,6 +39,7 @@ export function createGrounds(stage: HTMLElement) {
   const sunlight = pick("sunlight");
   const fps = pick("fps");
   const halo = pick("halo");
+  const glow = pick("glow");
 
   // Only the story shows them, so the first screen does not wait for them.
   whenNeeded(() => {
@@ -91,12 +93,13 @@ export function createGrounds(stage: HTMLElement) {
   };
 
   const paint = (h: number, p: number) => {
-    const shown = smooth(0.1, 0.6, h);
-    root.style.opacity = shown.toFixed(3);
-    if (shown <= 0) return;
-
-    // Water rises to its line as the story begins.
-    water.style.transform = `translate3d(0,${((1 - smooth(0.1, 0.9, h)) * (height - horizon)).toFixed(1)}px,0)`;
+    // The opening already stands on this ground: a band of the water waits at
+    // the foot of the screen, a deep pool of green lies behind the symbol, and
+    // as the hero leaves the water rises to its line and the pool drains away.
+    root.style.opacity = "1";
+    water.style.transform = `translate3d(0,${((1 - smooth(0.04, 0.9, h)) * (height * 0.9 - horizon)).toFixed(1)}px,0)`;
+    glow.style.opacity = (1 - smooth(0.06, 0.62, h)).toFixed(3);
+    ripples.style.opacity = smooth(0.6, 0.95, h).toFixed(3);
 
     // The drop falls first; the bench grows from where it lands.
     const fall = smooth(0.02, 0.36, passage(0, p));

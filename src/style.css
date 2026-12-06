@@ -609,7 +609,6 @@ p {
    scroll position: no CSS transition here, or the text would lag behind. */
 .act__copy > *,
 .finale__title,
-.shelf__item,
 .finale__cta {
   opacity: 0;
 }
@@ -689,10 +688,10 @@ p {
 /* 1. Water, eye level: the word large in the air, the bottle standing in the
    water line. */
 .act--limpar .act__slot {
-  left: 50%;
-  width: 42%;
-  top: 9%;
-  height: 78%;
+  left: 54%;
+  width: 36%;
+  top: 15%;
+  height: 66%;
 }
 .act--limpar .act__copy {
   left: var(--edge);
@@ -780,21 +779,23 @@ p {
 /* 4. Sunlight: the tube across the edge of the light with its shadow on the
    wall, the factor it carries in ochre, the word along the foot. */
 .act--proteger .act__slot {
-  left: 52%;
-  width: 38%;
-  top: 12%;
-  height: 83%;
+  left: 23%;
+  width: 30%;
+  top: 17%;
+  height: 78%;
 }
 .act--proteger .act__copy {
-  left: var(--edge);
+  left: auto;
+  right: var(--edge);
   bottom: 11%;
-  width: 50%;
+  width: 52%;
+  text-align: right;
 }
 .act--proteger .act__gesture {
   font-family: var(--font-body);
   font-style: normal;
   font-weight: 500;
-  font-size: min(8.2vw, 15vh);
+  font-size: min(7.4vw, 14vh);
   line-height: 1;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -833,96 +834,58 @@ p {
   color: var(--ochre-light);
 }
 
-/* The close: no packages, only words. The title and the way into the
-   collection sit in the middle of the day; the four gestures are an index
-   along the foot, each leading to its card. */
+/* The close: no packages and no list. One line, and the way into the
+   collection, set low on the day so it reads as an arrival. */
 .finale {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: clamp(1.25rem, 4vh, 2.5rem);
-  padding: 5.5rem var(--edge) clamp(9rem, 24vh, 13rem);
+  gap: clamp(1.5rem, 5vh, 2.75rem);
+  padding: 5.5rem var(--edge) clamp(2rem, 8vh, 4rem);
   text-align: center;
 }
 .finale__title {
-  max-width: 18ch;
+  max-width: 14ch;
   font-family: var(--font-display);
   font-style: italic;
   font-weight: 500;
-  font-size: min(8vw, 15vh);
+  font-size: min(8.4vw, 16vh);
   line-height: 1.02;
   letter-spacing: -0.02em;
   text-wrap: balance;
   color: var(--espresso);
 }
-.finale__cta .journey-cta__seal {
-  width: 4.5rem;
-  height: 4.5rem;
-}
-.finale__cta .journey-cta__seal svg {
-  width: 3.4rem;
-  height: 3.4rem;
-}
-.finale__cta .journey-cta__label {
-  font-size: 1.2rem;
-  text-align: left;
-}
-.shelf {
-  position: absolute;
-  left: var(--edge);
-  right: var(--edge);
-  bottom: clamp(1.5rem, 6vh, 3.5rem);
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: clamp(1rem, 3vw, 3rem);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  text-align: left;
-}
-.shelf__item {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  grid-template-areas: "index gesture" ". name";
-  column-gap: 0.7rem;
-  align-items: baseline;
-  padding-top: 0.9rem;
-  border-top: 1px solid color-mix(in srgb, var(--forest) 40%, transparent);
-  transition: border-color var(--dur-m) ease;
-}
-.shelf__index {
-  grid-area: index;
-  font-size: 0.7rem;
+.finale__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.9rem;
+  min-height: 3.5rem;
+  padding: 0.9rem 1.7rem 0.9rem 2rem;
+  border-radius: 999px;
+  background: var(--espresso);
+  color: var(--ivory);
+  font-size: 0.82rem;
   font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: 0.08em;
-  color: var(--ochre-ink);
-}
-.shelf__gesture {
-  grid-area: gesture;
-  font-family: var(--font-display);
-  font-style: italic;
-  font-size: clamp(1.3rem, 2.2vw, 2rem);
-  line-height: 1.1;
-}
-.shelf__name {
-  grid-area: name;
-  margin-top: 0.3rem;
-  font-size: 0.7rem;
-  font-weight: 500;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--taupe-ink);
+  white-space: nowrap;
+  transition: background-color var(--dur-m) ease, transform var(--dur-m) ease;
 }
-.shelf__item:hover,
-.shelf__item:focus-visible {
-  border-top-color: var(--ochre);
-  box-shadow: inset 0 2px 0 var(--ochre);
+.finale__cta svg {
+  transition: transform var(--dur-m) ease;
 }
-.shelf__item:focus-visible {
+.finale__cta:hover,
+.finale__cta:focus-visible {
+  background: var(--forest);
+}
+.finale__cta:hover svg,
+.finale__cta:focus-visible svg {
+  transform: translateX(0.35rem);
+}
+.finale__cta:focus-visible {
   outline: 2px solid var(--espresso);
-  outline-offset: 2px;
+  outline-offset: 4px;
 }
 
 /*
@@ -1044,43 +1007,17 @@ p {
     font-size: 0.68rem;
   }
 
-  /* Upright, the close is the title, the way in, and a two by two index. */
+  /* Upright, the close is the title and the way in. */
   .finale {
-    padding-bottom: calc(10.5rem + 6vh);
+    padding-bottom: calc(3rem + 6vh);
   }
   .finale__title {
     font-size: min(13vw, 8vh);
   }
-  .shelf {
-    left: 1.25rem;
-    right: 1.25rem;
-    bottom: 1.25rem;
-    grid-template-columns: 1fr 1fr;
-    gap: 0.9rem 1.25rem;
-  }
-  .shelf__item {
-    padding-top: 0.6rem;
-  }
-  .shelf__gesture {
-    font-size: 1.2rem;
-  }
-  .shelf__name {
-    font-size: 0.68rem;
-    letter-spacing: 0.06em;
-  }
   .finale__cta {
-    white-space: nowrap;
-  }
-  .finale__cta .journey-cta__seal {
-    width: 3.5rem;
-    height: 3.5rem;
-  }
-  .finale__cta .journey-cta__seal svg {
-    width: 2.6rem;
-    height: 2.6rem;
-  }
-  .finale__cta .journey-cta__label {
-    font-size: 1.05rem;
+    min-height: 3.25rem;
+    padding: 0.8rem 1.4rem 0.8rem 1.6rem;
+    font-size: 0.76rem;
   }
 }
 
@@ -1171,32 +1108,16 @@ p {
     text-align: center;
   }
   .finale {
-    padding: 4.5rem var(--edge) 4.5rem;
+    padding: 4.5rem var(--edge) 2rem;
     gap: 0.9rem;
   }
   .finale__title {
     font-size: min(10vh, 6vw);
   }
-  .finale__cta .journey-cta__seal {
-    width: 2.75rem;
-    height: 2.75rem;
-  }
-  .finale__cta .journey-cta__seal svg {
-    width: 2rem;
-    height: 2rem;
-  }
-  .finale__cta .journey-cta__label small,
-  .shelf__name {
-    display: none;
-  }
-  .shelf {
-    bottom: 0.6rem;
-  }
-  .shelf__item {
-    padding-top: 0.35rem;
-  }
-  .shelf__gesture {
-    font-size: 1rem;
+  .finale__cta {
+    min-height: 2.75rem;
+    padding: 0.55rem 1.2rem 0.55rem 1.4rem;
+    font-size: 0.7rem;
   }
 }
 
@@ -1247,6 +1168,25 @@ p {
   position: absolute;
   inset: 0;
   background: linear-gradient(rgba(255, 255, 255, 0.4), transparent 30%, rgba(36, 63, 39, 0.5));
+}
+/* The opening's own light: a pool of deeper green behind the symbol, so it
+   stands in something instead of on a flat sheet. It drains as the hero goes. */
+.glow {
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  background:
+    radial-gradient(ellipse 34% 52% at 73% 46%, rgba(120, 160, 118, 0.5), transparent 72%),
+    radial-gradient(ellipse 58% 70% at 73% 52%, rgba(168, 197, 160, 0.55), transparent 78%);
+  pointer-events: none;
+}
+@media (max-width: 900px) and (orientation: portrait) {
+  .glow {
+    background:
+      radial-gradient(ellipse 62% 24% at 50% 24%, rgba(120, 160, 118, 0.5), transparent 72%),
+      radial-gradient(ellipse 110% 38% at 50% 26%, rgba(168, 197, 160, 0.55), transparent 78%);
+  }
 }
 .ripples {
   overflow: visible;
@@ -1852,7 +1792,10 @@ p {
   height: 46%;
 }
 .product--side[data-step="hidratar"] .product__cutout {
-  height: 52%;
+  height: 55%;
+}
+.product--feature[data-step="hidratar"] .product__cutout {
+  height: 50%;
 }
 .product:hover .product__cutout,
 .product:focus-within .product__cutout {
@@ -1921,7 +1864,12 @@ p {
   grid-column: 6 / span 7;
 }
 .product--feature .product__stage {
-  aspect-ratio: 4 / 4.9;
+  aspect-ratio: 4 / 4.8;
+}
+/* The feature stands tall but not alone: the gap to the side cards stays
+   under two to one, so the scale reads as chosen rather than accidental. */
+.product--feature .product__cutout {
+  height: 68%;
 }
 .product--feature .product__index {
   font-size: clamp(6rem, 12vw, 10rem);
@@ -1939,12 +1887,12 @@ p {
   grid-column: span 5;
 }
 .product--side .product__stage {
-  aspect-ratio: 5 / 3.6;
+  aspect-ratio: 5 / 3.95;
   border-radius: 50% 50% 3px 3px / 40% 40% 3px 3px;
 }
 .product--side .product__cutout {
-  height: 80%;
-  bottom: 8%;
+  height: 90%;
+  bottom: 7%;
 }
 .product--side .product__index {
   font-size: clamp(4rem, 7vw, 6rem);
@@ -1971,6 +1919,9 @@ p {
 .product--wide .product__stage {
   order: 2;
   aspect-ratio: 5 / 4;
+}
+.product--wide .product__cutout {
+  height: 78%;
 }
 .product--wide.is-flipped .product__stage {
   order: 0;
@@ -2207,9 +2158,17 @@ p {
   .product--wide .product__body {
     padding-top: 1.25rem;
   }
+  .product--feature .product__cutout,
+  .product--wide .product__cutout {
+    height: 80%;
+  }
+  .product--feature[data-step="hidratar"] .product__cutout,
+  .product--wide[data-step="hidratar"] .product__cutout {
+    height: 52%;
+  }
   .product--side,
   .product--third {
-    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1fr);
     column-gap: 1.1rem;
     align-items: end;
   }
@@ -2223,6 +2182,15 @@ p {
     grid-column: 1;
     aspect-ratio: 3 / 4;
     border-radius: 50% 50% 3px 3px / 30% 30% 3px 3px;
+  }
+  .product--side .product__cutout,
+  .product--third .product__cutout {
+    height: 86%;
+    max-width: 88%;
+  }
+  .product--side[data-step="hidratar"] .product__cutout,
+  .product--third[data-step="hidratar"] .product__cutout {
+    height: 56%;
   }
   .product--third .product__stage {
     grid-column: 2;
@@ -3052,9 +3020,7 @@ p {
   background: linear-gradient(#f3f1e8, #e1ecdd);
 }
 .is-static .finale__title,
-.is-static .finale__cta,
-.is-static .shelf,
-.is-static .shelf__item {
+.is-static .finale__cta {
   position: static;
   inset: auto;
   translate: none;
@@ -3063,13 +3029,4 @@ p {
 .is-static .finale__title {
   max-width: none;
   font-size: clamp(2rem, 6vw, 4rem);
-}
-.is-static .shelf {
-  width: min(64rem, 100%);
-}
-@media (max-width: 640px) {
-  .is-static .shelf {
-    grid-template-columns: 1fr 1fr;
-    row-gap: 1.5rem;
-  }
 }
