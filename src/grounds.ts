@@ -1,7 +1,7 @@
 /*
  * The grounds behind the story: one continuous journey.
  *
- *   Hero      the symbol over a deep pool of green and a sliver of water
+ *   Hero      night over the water, the symbol its only light
  *   Limpar    water seen at eye level; it rises as the hero leaves
  *   Tratar    a drop falls into it and opens a deep green bench
  *   Hidratar  cream advances over the bench
@@ -40,6 +40,7 @@ export function createGrounds(stage: HTMLElement) {
   const fps = pick("fps");
   const halo = pick("halo");
   const glow = pick("glow");
+  const shade = pick("shade");
   const mirror = pick("mirror");
   const veil = pick("veil");
   const glint = pick("glint");
@@ -68,6 +69,7 @@ export function createGrounds(stage: HTMLElement) {
     hero = heroFrame(width, height);
     root.style.setProperty("--hx", (hero.cx * 100).toFixed(2) + "%");
     root.style.setProperty("--hy", (hero.cy * 100).toFixed(2) + "%");
+    root.style.setProperty("--hz", Math.min(hero.horizon, height).toFixed(1) + "px");
     // The symbol's light, mirrored under its foot on the still water.
     const reach = hero.r * 1.25;
     mirror.style.left = hero.cx * width - reach / 2 + "px";
@@ -121,11 +123,13 @@ export function createGrounds(stage: HTMLElement) {
 
   const paint = (h: number, p: number) => {
     // The opening already stands on this ground: a band of the water waits at
-    // the foot of the screen, a deep pool of green lies behind the symbol, and
-    // as the hero leaves the water rises to its line and the pool drains away.
+    // the foot of the screen under a night sky lit only by the symbol. As the
+    // hero leaves, the water rises to its line and the night lifts.
     root.style.opacity = "1";
     water.style.transform = `translate3d(0,${((1 - smooth(0.1, 0.9, h)) * (hero.horizon - horizon)).toFixed(1)}px,0)`;
-    glow.style.opacity = (1 - smooth(0.06, 0.62, h)).toFixed(3);
+    const night = 1 - smooth(0.04, 0.62, h);
+    shade.style.opacity = night.toFixed(3);
+    glow.style.opacity = night.toFixed(3);
     ripples.style.opacity = smooth(0.6, 0.95, h).toFixed(3);
     mirror.style.opacity = (1 - smooth(0, 0.45, h)).toFixed(3);
 
@@ -138,11 +142,11 @@ export function createGrounds(stage: HTMLElement) {
       ring.style.opacity = (Math.sin(wave * Math.PI) * 0.85).toFixed(3);
     });
 
-    // Limpar: the water starts veiled, and the gesture wipes it clear from
-    // left to right, a glint riding on the front of the wipe.
-    // The opening's water is clear; a mist settles on it as the symbol leaves.
-    const clean = REDUCED_MOTION ? 1 : smooth(0.92, 1, h) * 0.18 + smooth(0, 0.085, p) * 0.82;
-    veil.style.opacity = REDUCED_MOTION ? "0" : smooth(0.3, 0.7, h).toFixed(3);
+    // Limpar: the night lifts into a morning mist on the water, and the
+    // gesture wipes it clear from left to right as its word arrives, a glint
+    // riding on the front of the wipe. It is done by the time the scene rests.
+    const clean = REDUCED_MOTION ? 1 : smooth(0.66, 1, h) * 0.85 + smooth(0, 0.035, p) * 0.15;
+    veil.style.opacity = REDUCED_MOTION ? "0" : smooth(0.22, 0.58, h).toFixed(3);
     veil.style.setProperty("--clean", clean.toFixed(4));
     glint.style.transform = `translate3d(${((clean * 1.3 - 0.2) * width).toFixed(1)}px,0,0)`;
     glint.style.opacity = (Math.sin(Math.min(1, clean) * Math.PI) * 0.95).toFixed(3);
@@ -181,9 +185,12 @@ export function createGrounds(stage: HTMLElement) {
 
     // Slow movements inside each scene, so a hold is never a still frame.
     const span = (from: number, to: number) => (REDUCED_MOTION ? 0.5 : smooth(from, to, p));
+    // Tratar: the shaft of light crosses the bench and gathers on the serum.
     beam.style.transform = `translate3d(${(span(0.12, 0.39) * 16 - 8).toFixed(2)}vw,0,0) rotate(24deg)`;
+    beam.style.opacity = (0.45 + span(0.16, 0.3) * 0.55).toFixed(3);
+    // Hidratar: the cream is worked, turning and settling under the jar.
     const turn = span(0.28, 0.57);
-    cream.style.transform = `rotate(${(-8 + turn * 16).toFixed(2)}deg) scale(${(1.18 - turn * 0.1).toFixed(3)})`;
+    cream.style.transform = `rotate(${(-14 + turn * 26).toFixed(2)}deg) scale(${(1.28 - turn * 0.2).toFixed(3)})`;
     const day = span(0.48, 0.74);
     sunlight.style.transform = `translate3d(${(day * 10 - 7).toFixed(2)}vw,0,0) skewX(${(-18 + day * 8).toFixed(2)}deg)`;
     fps.style.transform = `translate3d(0,${(6 - day * 12).toFixed(2)}vh,0)`;
@@ -191,7 +198,8 @@ export function createGrounds(stage: HTMLElement) {
     // and softens every ray it reaches, and the factor counts up with it.
     const sun = smooth(0.46, 0.56, p) * (1 - smooth(0.66, 0.72, p));
     rays.style.opacity = sun.toFixed(3);
-    const cover = REDUCED_MOTION ? (sun > 0 ? 1 : 0) : smooth(0.545, 0.615, p);
+    // The factor reaches 50 before the scene rests, never on a late frame.
+    const cover = REDUCED_MOTION ? (sun > 0 ? 1 : 0) : smooth(0.53, 0.592, p);
     const radius = cover * Math.max(width, height) * 0.62;
     rays.style.setProperty("--sx", (tube.x).toFixed(1) + "px");
     rays.style.setProperty("--sy", (tube.y).toFixed(1) + "px");

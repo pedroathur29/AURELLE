@@ -547,8 +547,8 @@ p {
 }
 
 .hero__content {
-  max-width: 46rem;
-  width: min(100%, 46%);
+  max-width: 50rem;
+  width: min(100%, 50%);
 }
 
 /* Upright phones and tablets: the top 46% belongs to the symbol. */
@@ -565,18 +565,56 @@ p {
 }
 
 .hero__wordmark {
-  font-size: clamp(2.6rem, 7vw, 5.6rem);
-  letter-spacing: 0.08em;
-  line-height: 0.95;
+  font-size: clamp(2.9rem, min(8.6vw, 15.5vh), 9.25rem);
+  letter-spacing: 0.05em;
+  line-height: 0.9;
+  margin-left: -0.04em;
+}
+@media (max-width: 900px) and (orientation: portrait) {
+  .hero__wordmark {
+    font-size: clamp(2.9rem, 14vw, 6.5rem);
+  }
 }
 
 .hero__tagline {
   font-family: var(--font-display);
   font-style: italic;
   font-weight: 500;
-  font-size: clamp(1.35rem, 2.4vw, 1.9rem);
+  font-size: clamp(1.45rem, 2.7vw, 2.3rem);
   margin-top: 1.1rem;
   color: var(--ink);
+}
+
+/* The opening at night: the symbol's light is the only light, so the words
+   take it too, in ivory and champagne. Only while the live story runs; the
+   still version keeps its daylight. */
+.hero-night .hero {
+  color: var(--ivory);
+}
+.hero-night .hero__tagline {
+  color: var(--ochre-light);
+}
+.hero-night .hero__signature,
+.hero-night .hero__scrollcue,
+.hero-night .hero .journey-cta__label small {
+  color: rgba(241, 239, 231, 0.72);
+}
+.hero-night .hero__scrollcue i {
+  background: linear-gradient(var(--ochre-light), transparent);
+}
+.hero-night .hero .journey-cta__seal {
+  background: var(--ivory);
+  color: var(--espresso);
+}
+.hero-night .hero .journey-cta__seal circle {
+  stroke: var(--ochre);
+}
+.hero-night .hero .journey-cta:hover .journey-cta__seal,
+.hero-night .hero .journey-cta:focus-visible .journey-cta__seal {
+  background: var(--ochre-light);
+}
+.hero-night .hero :focus-visible {
+  outline-color: var(--ochre-light);
 }
 
 .hero__signature {
@@ -1354,24 +1392,34 @@ p {
   inset: 0;
   background: linear-gradient(rgba(255, 255, 255, 0.45), transparent 26%, rgba(24, 48, 30, 0.66));
 }
-/* The opening's own light: a pool of deeper green behind the symbol, so it
-   stands in something instead of on a flat sheet. It drains as the hero goes. */
-.glow {
-  left: 0;
-  top: 0;
-  width: 100%;
-  height: 100%;
+/* The opening: night over the water. A deep green air, the water darker
+   still, and the symbol's own light the only light in it. As the hero goes
+   the night lifts into the morning mist that the first gesture wipes away. */
+.shade {
+  inset: 0;
   background:
-    radial-gradient(ellipse 30% 46% at var(--hx, 71%) var(--hy, 46%), rgba(96, 140, 98, 0.55), transparent 72%),
-    radial-gradient(ellipse 60% 72% at var(--hx, 71%) calc(var(--hy, 46%) + 6%), rgba(160, 192, 152, 0.6), transparent 80%),
-    linear-gradient(100deg, rgba(241, 239, 231, 0.55), transparent 42%);
+    linear-gradient(to bottom, transparent calc(var(--hz, 80%) - 1px), rgba(6, 14, 9, 0.35) var(--hz, 80%), rgba(4, 10, 6, 0.55)),
+    radial-gradient(ellipse 85% 95% at var(--hx, 71%) var(--hy, 46%), #2c4b33 0%, #1a2f20 42%, #0d1910 100%);
+  pointer-events: none;
+}
+.glow {
+  inset: 0;
+  background:
+    radial-gradient(ellipse 22% 34% at var(--hx, 71%) var(--hy, 46%), rgba(170, 212, 160, 0.42), transparent 70%),
+    radial-gradient(ellipse 48% 62% at var(--hx, 71%) var(--hy, 46%), rgba(214, 192, 146, 0.2), transparent 78%),
+    radial-gradient(ellipse 9% 22% at var(--hx, 71%) var(--hz, 80%), rgba(246, 230, 200, 0.5), transparent 72%),
+    radial-gradient(ellipse 34% 3% at var(--hx, 71%) var(--hz, 80%), rgba(246, 236, 214, 0.55), transparent 80%);
+  mix-blend-mode: screen;
   pointer-events: none;
 }
 @media (orientation: portrait) {
+  .shade {
+    background: radial-gradient(ellipse 120% 70% at 50% var(--hy, 29%), #2c4b33 0%, #1a2f20 45%, #0d1910 100%);
+  }
   .glow {
     background:
-      radial-gradient(ellipse 62% 24% at 50% var(--hy, 29%), rgba(96, 140, 98, 0.5), transparent 72%),
-      radial-gradient(ellipse 110% 38% at 50% calc(var(--hy, 29%) - 3%), rgba(160, 192, 152, 0.55), transparent 78%);
+      radial-gradient(ellipse 48% 22% at 50% var(--hy, 29%), rgba(170, 212, 160, 0.4), transparent 72%),
+      radial-gradient(ellipse 100% 40% at 50% var(--hy, 29%), rgba(214, 192, 146, 0.18), transparent 80%);
   }
 }
 
@@ -2017,7 +2065,7 @@ p {
 .product__plinth {
   position: absolute;
   left: 50%;
-  bottom: 9%;
+  bottom: 10%;
   width: 52%;
   height: 7%;
   translate: -50% 50%;
@@ -2031,10 +2079,13 @@ p {
   position: absolute;
   left: 0;
   right: 0;
-  bottom: 9%;
+  bottom: 10%;
   margin-inline: auto;
   width: auto;
-  height: 74%;
+  /* One shelf for the whole collection: every package stands on the same
+     line and fills the same share of its niche. Only the niche changes
+     size, so the difference between cards is the layout's, never a crop. */
+  height: calc(var(--fill, 74%) * var(--form, 1));
   max-width: 80%;
   object-fit: contain;
   object-position: 50% 100%;
@@ -2043,14 +2094,8 @@ p {
   transition: scale var(--dur-l) var(--ease-out-expo);
 }
 /* The low jar keeps its proportions: less tall, as in the photographs. */
-.product[data-step="hidratar"] .product__cutout {
-  height: 46%;
-}
-.product--side[data-step="hidratar"] .product__cutout {
-  height: 55%;
-}
-.product--feature[data-step="hidratar"] .product__cutout {
-  height: 50%;
+.product[data-step="hidratar"] {
+  --form: 0.64;
 }
 .product:hover .product__cutout,
 .product:focus-within .product__cutout {
@@ -2123,8 +2168,8 @@ p {
 }
 /* The feature stands tall but not alone: the gap to the side cards stays
    under two to one, so the scale reads as chosen rather than accidental. */
-.product--feature .product__cutout {
-  height: 68%;
+.product--feature {
+  --fill: 61%;
 }
 .product--feature .product__index {
   font-size: clamp(6rem, 12vw, 10rem);
@@ -2142,12 +2187,11 @@ p {
   grid-column: span 5;
 }
 .product--side .product__stage {
-  aspect-ratio: 5 / 3.95;
-  border-radius: 50% 50% 3px 3px / 40% 40% 3px 3px;
+  aspect-ratio: 5 / 4.4;
+  border-radius: 50% 50% 3px 3px / 36% 36% 3px 3px;
 }
-.product--side .product__cutout {
-  height: 90%;
-  bottom: 7%;
+.product--side {
+  --fill: 80%;
 }
 .product--side .product__index {
   font-size: clamp(4rem, 7vw, 6rem);
@@ -2175,8 +2219,8 @@ p {
   order: 2;
   aspect-ratio: 5 / 4;
 }
-.product--wide .product__cutout {
-  height: 78%;
+.product--wide {
+  --fill: 74%;
 }
 .product--wide.is-flipped .product__stage {
   order: 0;
@@ -2413,13 +2457,10 @@ p {
   .product--wide .product__body {
     padding-top: 1.25rem;
   }
-  .product--feature .product__cutout,
-  .product--wide .product__cutout {
-    height: 80%;
-  }
-  .product--feature[data-step="hidratar"] .product__cutout,
-  .product--wide[data-step="hidratar"] .product__cutout {
-    height: 52%;
+  .product--feature,
+  .product--wide,
+  .product--half {
+    --fill: 76%;
   }
   .product--side,
   .product--third {
@@ -2438,14 +2479,13 @@ p {
     aspect-ratio: 3 / 4;
     border-radius: 50% 50% 3px 3px / 30% 30% 3px 3px;
   }
+  .product--side,
+  .product--third {
+    --fill: 78%;
+  }
   .product--side .product__cutout,
   .product--third .product__cutout {
-    height: 86%;
     max-width: 88%;
-  }
-  .product--side[data-step="hidratar"] .product__cutout,
-  .product--third[data-step="hidratar"] .product__cutout {
-    height: 56%;
   }
   .product--third .product__stage {
     grid-column: 2;
@@ -2516,9 +2556,10 @@ p {
   .product__index,
   .product--feature .product__index,
   .product--wide .product__index {
-    font-size: 2.75rem;
-    top: 1rem;
-    left: 1rem;
+    /* Below the arch's curve, so the numeral is never clipped by it. */
+    font-size: 3rem;
+    top: 19%;
+    left: 8%;
   }
   .product--side .product__index,
   .product--third .product__index {
