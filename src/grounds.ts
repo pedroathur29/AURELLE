@@ -7,7 +7,7 @@
  *   Hidratar  cream advances over the bench
  *   Proteger  sunlight sweeps in; the tube throws its shadow on the wall
  *   Marca     dusk rises: the symbol on its own
- *   Rotina    day rises, empty, for the close
+ *   Rotina    day opens from the end of the tunnel, for the close
  *
  * The textures (water, cream, paper grain) were rendered once from SVG
  * lighting filters and saved, so no visit pays to compute them again. Each ground grows over the last through a moving clip
@@ -134,7 +134,7 @@ export function createGrounds(stage: HTMLElement) {
         const x = 122 - u * 124;
         return `polygon(${x.toFixed(1)}% 0, 101% 0, 101% 101%, ${(x - 20).toFixed(1)}% 101%)`;
       }
-      default: // dusk, then day, rising like a horizon with the camera's pan
+      default: // dusk rising like a horizon with the camera's pan
         return `ellipse(${(110 + u * 60).toFixed(1)}% ${(u * 135).toFixed(1)}% at 50% 108%)`;
     }
   };
@@ -188,6 +188,7 @@ export function createGrounds(stage: HTMLElement) {
     const reached = grounds.map((_, i) => {
       if (i === 0) return 1;
       if (i === 1) return smooth(0.36, 0.9, passage(0, p));
+      if (i === 5) return smooth(0.58, 0.98, passage(4, p)) ** 1.6;
       return travel(i - 1, p);
     });
     let top = 0;
@@ -199,6 +200,14 @@ export function createGrounds(stage: HTMLElement) {
       // Grounds fully covered, or not yet begun, are not drawn at all.
       el.style.visibility = i < top || u <= 0 ? "hidden" : "";
       el.style.clipPath = i === 0 || u >= 1 || u <= 0 ? "" : reveal(i, u);
+      // Day is the light at the end of the tunnel: a glow with no edge that
+      // grows until it is everything.
+      if (i === 5) {
+        el.style.clipPath = "";
+        const r = u * Math.hypot(width, height) * 0.9;
+        el.style.maskImage =
+          u <= 0 || u >= 1 ? "" : `radial-gradient(circle at 50% 50%, #000 ${(r * 0.25).toFixed(0)}px, transparent ${r.toFixed(0)}px)`;
+      }
       // Each scene settles as it arrives.
       inner.style.transform = REDUCED_MOTION || i === 0 ? "" : `scale(${(1 + (1 - u) * 0.12).toFixed(4)})`;
     });

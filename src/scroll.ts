@@ -177,7 +177,7 @@ export function initScrollytelling(stage: HTMLElement) {
       grounds.paint(h, p);
 
       // The header takes the tone of the ground that has reached it.
-      const dusk = travel(3, p) > 0.78 && travel(4, p) < 0.78;
+      const dusk = travel(3, p) > 0.78 && passage(4, p) < 0.92;
       const bench = smooth(0.36, 0.9, passage(0, p)) > 0.7 && travel(1, p) < 0.8;
       // The opening is night: its words and the header take the light tone.
       const night = h < 0.5;

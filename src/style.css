@@ -1160,8 +1160,7 @@ p {
   color: var(--ochre-light);
 }
 
-/* The close: no packages and no list. One line, and the way into the
-   collection, set low on the day so it reads as an arrival. */
+/* The close: one line and the way into the collection, no list. */
 .finale {
   display: flex;
   flex-direction: column;
@@ -3535,4 +3534,24 @@ p {
 .is-static .finale__title {
   max-width: none;
   font-size: clamp(2rem, 6vw, 4rem);
+}
+
+/* ---------- the close, after the camera has gone through the symbol ---------- */
+
+/* The 3D packages stand in the middle: the words take the head, the way into
+   the collection the foot. The still version keeps its own layout. */
+html.story-live .finale {
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: clamp(5rem, 13vh, 8.5rem) var(--edge) clamp(1.25rem, 5vh, 3rem);
+}
+html.story-live .finale__title {
+  max-width: none;
+  font-size: min(6.4vw, 10vh);
+}
+@media (orientation: portrait) {
+  html.story-live .finale__title {
+    max-width: 12ch;
+    font-size: min(12vw, 7vh);
+  }
 }

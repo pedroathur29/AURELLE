@@ -20,7 +20,7 @@ export const PASSAGES: [number, number][] = [
   [0.27, 0.39], // drop to cream
   [0.45, 0.57], // cream to sunlight
   [0.63, 0.76], // sunlight to dusk: the symbol, alone
-  [0.82, 0.95], // the symbol leaves, the four gather
+  [0.82, 0.95], // through the symbol, to the four together
 ];
 
 /** Station i's resting point, for the progress rail. */
