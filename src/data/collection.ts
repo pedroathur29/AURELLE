@@ -2,7 +2,7 @@
  * The AURELLE collection, as data. The collection section, its step filter,
  * its layout and the routine recommendation are all built from this list:
  * adding a product means adding an entry here (and its cut-out image), never
- * touching the layout. Up to 15 products are planned.
+ * touching the layout. A first catalogue of 30 products is planned.
  *
  * Only what the project documents goes here: no invented products, photos,
  * ingredients or claims. Prices are illustrative; nothing is for sale.
@@ -36,6 +36,9 @@ export interface Product {
   packaging: string;
   /** Packaging on a transparent background (served from src/assets). */
   image: { src: string; width: number; height: number; alt: string };
+  /** Studio photograph for the collection. Without one, the cut-out is shown,
+      so products can join before their photograph is produced. */
+  photo?: { src: string; width: number; height: number; focus: string };
   /** The "Descubra sua rotina" need this product answers, if any. */
   need?: "hidratacao" | "luminosidade" | "equilibrio" | "protecao-solar";
 }
@@ -57,6 +60,7 @@ export const PRODUCTS: Product[] = [
       alt: "Frasco transparente com válvula pump dourada.",
     },
     need: "equilibrio",
+    photo: { src: "/src/assets/products/studio/gel.webp", width: 768, height: 1376, focus: "50% 56%" },
   },
   {
     slug: "serum",
@@ -74,6 +78,7 @@ export const PRODUCTS: Product[] = [
       alt: "Frasco de vidro fosco com conta-gotas e rótulo taupe.",
     },
     need: "luminosidade",
+    photo: { src: "/src/assets/products/studio/serum.webp", width: 848, height: 1264, focus: "50% 54%" },
   },
   {
     slug: "hidratante",
@@ -90,6 +95,7 @@ export const PRODUCTS: Product[] = [
       alt: "Pote baixo e fosco com tampa metálica champanhe.",
     },
     need: "hidratacao",
+    photo: { src: "/src/assets/products/studio/hidratante.webp", width: 768, height: 1376, focus: "50% 60%" },
   },
   {
     slug: "protetor",
@@ -106,7 +112,8 @@ export const PRODUCTS: Product[] = [
       alt: "Bisnaga creme com tampa champanhe e indicação FPS 50.",
     },
     need: "protecao-solar",
+    photo: { src: "/src/assets/products/studio/protetor.webp", width: 768, height: 1376, focus: "50% 50%" },
   },
 ];
 
-export const MAX_PRODUCTS = 15;
+export const MAX_PRODUCTS = 30;

@@ -27,6 +27,16 @@ export interface ProductModel {
   setOpacity(o: number): void;
   /** 0..1: the package's own small gesture (pump, pipette, lid). */
   setGesture(g: number): void;
+  /** The pipette is drawn out of the bottle, 0..1 (the serum only). */
+  setAside(k: number): void;
+  /** How much taller the package stands with it drawn out, in heights. */
+  lift: number;
+  /** Where the pipette's point is, in scene coordinates (the serum only). */
+  tip(target: THREE.Vector3): THREE.Vector3;
+  /** The bottle's opening, in scene coordinates (the serum only). */
+  mouth(target: THREE.Vector3): THREE.Vector3;
+  /** The bulb pressed and the liquid lit, both 0..1 (the serum only). */
+  press(squeeze: number, glow: number): void;
 }
 
 const ORDER: [name: string, height: number][] = [
@@ -188,7 +198,7 @@ function prepare(root: THREE.Object3D, height: number, anisotropy: number): Prod
     names
       .map((n) => root.getObjectByName(n))
       .filter((o): o is THREE.Object3D => !!o)
-      .map((o) => ({ o, y: o.position.y, ry: o.rotation.y }));
+      .map((o) => ({ o, x: o.position.x, y: o.position.y, z: o.position.z, ry: o.rotation.y }));
   const gestures: Record<string, () => (g: number) => void> = {
     gel: () => {
       const parts = moving(["gel_head", "gel_nozzle", "gel_nozzle_tip"]);
@@ -209,12 +219,79 @@ function prepare(root: THREE.Object3D, height: number, anisotropy: number): Prod
   };
   const setGesture = gestures[root.name]?.() ?? (() => {});
 
+  // The pipette as one piece, so that it can be drawn out of the bottle: its
+  // parts, the glass rod's lowest point and the bottle's opening, all in the
+  // package's own units.
+  const pipette = root.name === "serum" ? moving(["serum_pipette", "serum_rod_inner", "serum_collar"]) : [];
+  const point = new THREE.Vector3();
+  const rest = new THREE.Vector3();
+  const mouth = new THREE.Vector3();
+  const rod = pipette[1];
+  const glass = root.getObjectByName("serum_glass") as THREE.Mesh | undefined;
+  const bounds = (mesh: THREE.Mesh) => {
+    mesh.geometry.computeBoundingBox();
+    return mesh.geometry.boundingBox!;
+  };
+  // How far up it goes, in the package's own units: clear of the neck, with
+  // room under the point for a drop to fall.
+  let rise = 0;
+  let filling: THREE.Mesh | null = null;
+  if (rod && glass?.geometry) {
+    const mesh = rod.o as THREE.Mesh;
+    const { min, max } = bounds(mesh);
+    rest.set((min.x + max.x) / 2, min.y, (min.z + max.z) / 2).add(rod.o.position);
+    mouth.set(rest.x, bounds(glass).max.y + glass.position.y, rest.z);
+    rise = mouth.y - rest.y + 0.15 * unit;
+    // Serum drawn up inside the glass rod.
+    const tall = (max.y - min.y) * 0.42;
+    const thin = (max.x - min.x) * 0.24;
+    filling = new THREE.Mesh(
+      new THREE.CylinderGeometry(thin, thin * 0.6, tall, 16),
+      new THREE.MeshStandardMaterial({ color: 0xf0c4a6, roughness: 0.15, emissive: 0x33201a }),
+    );
+    filling.position.set((min.x + max.x) / 2, min.y + tall / 2 + (max.y - min.y) * 0.02, (min.z + max.z) / 2);
+    filling.visible = false;
+    rod.o.add(filling);
+  }
+  point.copy(rest);
+  // The bulb sits on the bottle's axis, so narrowing it presses it evenly.
+  const bulb = root.name === "serum" ? root.getObjectByName("serum_pipette") : undefined;
+  const lit = root.name === "serum" ? (root.getObjectByName("serum_liquid") as THREE.Mesh | undefined) : undefined;
+  const wet = lit?.material as THREE.MeshStandardMaterial | undefined;
+  const dark = wet?.emissive?.clone();
+  const warm = new THREE.Color(0x5a3826);
+
   return {
     pivot,
     reflection,
     height,
     aspect: width,
     setGesture,
+    lift: rise / unit,
+    setAside(k: number) {
+      if (!rod) return;
+      // Straight up the bottle's own axis, so the rod never crosses the glass.
+      // The gesture's small lift is already there and is absorbed into it.
+      pipette.forEach((p) => {
+        const raised = p.o.position.y - p.y;
+        p.o.position.y = p.y + raised + (rise - raised) * k;
+      });
+      point.copy(rest);
+      point.y += rod.o.position.y - rod.y;
+      if (filling) filling.visible = k > 0.5;
+    },
+    press(squeeze: number, glow: number) {
+      bulb?.scale.set(1 - squeeze * 0.16, 1, 1 - squeeze * 0.16);
+      if (dark) wet!.emissive.copy(dark).lerp(warm, glow);
+    },
+    tip(target: THREE.Vector3) {
+      root.updateWorldMatrix(true, false);
+      return root.localToWorld(target.copy(point));
+    },
+    mouth(target: THREE.Vector3) {
+      root.updateWorldMatrix(true, false);
+      return root.localToWorld(target.copy(mouth));
+    },
     setReflection(strength: number, floor: number) {
       reflection.visible = strength > 0.01;
       if (!reflection.visible) return;

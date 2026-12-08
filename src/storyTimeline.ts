@@ -57,3 +57,45 @@ export function holdAt(i: number, p: number) {
     gesture: smooth(settled - 0.04, mid, p) * (1 - smooth(leaving, leaving + 0.06, p)),
   };
 }
+
+/** How far the serum's pipette is drawn out of its bottle, 0..1. */
+export const pipetteOut = (p: number) => smooth(0.182, 0.216, p) * (1 - smooth(0.266, 0.294, p));
+
+/*
+ * How the scroll is shared out. Each pair is [timeline point, weight up to it]:
+ * the serum's scene gets three times the scroll of its length, and the long way
+ * through the symbol to the close a little less.
+ */
+const PACE: [number, number][] = [
+  [0.18, 1],
+  [0.29, 3],
+  [0.63, 1],
+  [0.95, 0.8],
+  [1, 1],
+];
+const TOTAL = PACE.reduce((sum, [to, weight], i) => sum + (to - (PACE[i - 1]?.[0] ?? 0)) * weight, 0);
+
+/** Timeline point for a share of the story's scroll, 0..1. */
+export function pace(share: number) {
+  let left = clamp(share) * TOTAL;
+  let from = 0;
+  for (const [to, weight] of PACE) {
+    const room = (to - from) * weight;
+    if (left <= room) return from + left / weight;
+    left -= room;
+    from = to;
+  }
+  return 1;
+}
+
+/** The share of the scroll at which a timeline point is reached. */
+export function unpace(p: number) {
+  let sum = 0;
+  let from = 0;
+  for (const [to, weight] of PACE) {
+    sum += (clamp(Math.min(p, to)) - from) * weight;
+    if (p <= to) break;
+    from = to;
+  }
+  return sum / TOTAL;
+}

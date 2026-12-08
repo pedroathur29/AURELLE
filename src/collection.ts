@@ -1,11 +1,8 @@
-import { layoutFor, type Variant } from "./collection/layout";
-
 const REDUCED_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-const VARIANTS: Variant[] = ["feature", "side", "third", "half", "wide"];
 
 /*
- * Filtering by routine step, and the collection's scroll-linked depth.
- * The markup comes from the data at build time (collection/render.ts).
+ * The catalogue: filtering by routine step and the sheet that opens for one
+ * product. The markup comes from the data at build time (collection/render.ts).
  */
 export function initCollection() {
   const section = document.getElementById("colecao");
@@ -14,17 +11,8 @@ export function initCollection() {
   const cards = () => Array.from(grid.querySelectorAll<HTMLElement>("[data-product]"));
   const filters = Array.from(section.querySelectorAll<HTMLButtonElement>("[data-filter]"));
   const count = section.querySelector<HTMLElement>("[data-collection-count]")!;
-
-  /** Re-deals the editorial rhythm over the cards that are shown. */
-  const relayout = () => {
-    const shown = cards().filter((c) => !c.hidden);
-    const slots = layoutFor(shown.length);
-    shown.forEach((card, i) => {
-      VARIANTS.forEach((v) => card.classList.toggle("product--" + v, v === slots[i].variant));
-      card.classList.toggle("is-flipped", slots[i].flip);
-    });
-    count.textContent = shown.length === 1 ? "1 produto" : `${shown.length} produtos`;
-  };
+  // From here on the details live in the sheet, not under each card.
+  section.dataset.ready = "";
 
   filters.forEach((button) => {
     button.addEventListener("click", () => {
@@ -41,63 +29,85 @@ export function initCollection() {
           card.classList.add("is-entering");
         }
       });
-      relayout();
+      const shown = cards().filter((c) => !c.hidden).length;
+      count.textContent = shown === 1 ? "1 produto" : `${shown} produtos`;
       // On a phone the filters scroll sideways: bring the chosen one into view.
       const rail = button.parentElement!;
-      const left = button.offsetLeft - rail.offsetLeft - 24;
-      rail.scrollTo({ left, behavior: REDUCED_MOTION ? "auto" : "smooth" });
+      rail.scrollTo({ left: button.offsetLeft - rail.offsetLeft - 24, behavior: REDUCED_MOTION ? "auto" : "smooth" });
       // Keep the filters in view when the list gets shorter.
       if (section.getBoundingClientRect().top < 0) section.scrollIntoView({ block: "start" });
     });
   });
 
-  // Tells the CSS which edge of the filter rail has more to show.
-  const rail = filters[0]?.parentElement;
-  if (rail) {
-    const edges = () => {
-      const max = rail.scrollWidth - rail.clientWidth;
-      rail.dataset.at = max < 2 ? "none" : rail.scrollLeft < 2 ? "start" : rail.scrollLeft > max - 2 ? "end" : "middle";
-    };
-    rail.addEventListener("scroll", edges, { passive: true });
-    window.addEventListener("resize", edges);
-    edges();
-  }
+  initSheet(section, grid, cards);
+}
 
-  // Exposed for checking the layout with more cards than exist today.
-  (section as HTMLElement & { relayout?: () => void }).relayout = relayout;
+/** One sheet for every product; arrows walk through whatever is filtered in. */
+function initSheet(section: HTMLElement, grid: HTMLElement, cards: () => HTMLElement[]) {
+  const sheet = section.querySelector<HTMLDialogElement>("[data-sheet]")!;
+  const find = <T extends Element = HTMLElement>(name: string) => sheet.querySelector<T>(`[data-sheet-${name}]`)!;
+  const photo = find<HTMLImageElement>("photo");
+  let current: HTMLElement | null = null;
 
-  // The depth effect is for large screens: on phones it would only cost
-  // frames while scrolling, so cards keep their entrance and stay still.
-  if (REDUCED_MOTION || window.matchMedia("(max-width: 820px), (pointer: coarse)").matches) return;
-
-  /*
-   * Depth: as a card crosses the viewport, its package drifts a little
-   * against the page and its large number drifts the other way. Only cards
-   * on screen are updated, once per frame, with a single custom property.
-   */
-  const visible = new Set<HTMLElement>();
-  let frame = 0;
-  const update = () => {
-    frame = 0;
-    const vh = window.innerHeight;
-    visible.forEach((card) => {
-      const r = card.getBoundingClientRect();
-      const drift = ((r.top + r.height / 2 - vh / 2) / (vh / 2 + r.height / 2)) || 0;
-      card.style.setProperty("--drift", Math.max(-1, Math.min(1, drift)).toFixed(3));
-    });
+  // The photograph being left stays on top and dissolves into the new one.
+  const dissolve = () => {
+    if (REDUCED_MOTION || !sheet.open) return;
+    const ghost = photo.cloneNode() as HTMLImageElement;
+    ghost.removeAttribute("data-sheet-photo");
+    ghost.alt = "";
+    photo.parentElement!.append(ghost);
+    ghost.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 520, easing: "ease", fill: "forwards" }).onfinish = () =>
+      ghost.remove();
+    find("body").animate([{ opacity: 0 }, { opacity: 1 }], { duration: 420, easing: "ease" });
   };
-  const schedule = () => {
-    if (!frame && visible.size) frame = requestAnimationFrame(update);
+
+  const fill = (card: HTMLElement) => {
+    dissolve();
+    current = card;
+    const source =
+      card.querySelector<HTMLImageElement>(".product__photo") ??
+      card.querySelector<HTMLImageElement>(".product__cutout")!;
+    photo.src = source.getAttribute("src")!;
+    photo.alt = card.querySelector<HTMLImageElement>(".product__cutout")!.alt;
+    photo.classList.toggle("is-cutout", source.classList.contains("product__cutout"));
+    find("step").textContent = card.querySelector(".product__step")!.textContent!.trim();
+    find("name").textContent = card.querySelector(".product__name")!.textContent!.trim();
+    find("price").textContent = card.querySelector(".product__price")!.textContent;
+    find("details").innerHTML = card.querySelector(".product__desc")!.innerHTML;
+    const shown = cards().filter((c) => !c.hidden);
+    find("position").textContent = `${shown.indexOf(card) + 1} de ${shown.length}`;
+    find("walk").hidden = shown.length < 2;
+    find("body").scrollTop = 0;
+    sheet.scrollTop = 0;
   };
-  const io = new IntersectionObserver((entries) => {
-    entries.forEach((e) => {
-      const card = e.target as HTMLElement;
-      if (e.isIntersecting) visible.add(card);
-      else visible.delete(card);
-    });
-    schedule();
+
+  const walk = (by: number) => {
+    const shown = cards().filter((c) => !c.hidden);
+    if (!current || shown.length < 2) return;
+    fill(shown[(shown.indexOf(current) + by + shown.length) % shown.length]);
+  };
+
+  grid.addEventListener("click", (event) => {
+    const button = (event.target as Element).closest("[data-product-open]");
+    if (!button) return;
+    fill(button.closest<HTMLElement>("[data-product]")!);
+    sheet.showModal();
+    sheet.scrollTop = 0;
   });
-  cards().forEach((card) => io.observe(card));
-  window.addEventListener("scroll", schedule, { passive: true });
-  window.addEventListener("resize", schedule);
+  find("close").addEventListener("click", () => sheet.close());
+  find("prev").addEventListener("click", () => walk(-1));
+  find("next").addEventListener("click", () => walk(1));
+  sheet.addEventListener("keydown", (event) => {
+    if (event.key === "ArrowLeft") walk(-1);
+    if (event.key === "ArrowRight") walk(1);
+  });
+  // A click on the backdrop lands on the dialog itself.
+  sheet.addEventListener("click", (event) => {
+    if (event.target === sheet) sheet.close();
+  });
+  // Leave the reader beside the product they ended on.
+  sheet.addEventListener("close", () => {
+    current?.querySelector<HTMLElement>("[data-product-open]")?.focus({ preventScroll: true });
+    current?.scrollIntoView({ block: "nearest" });
+  });
 }

@@ -10,6 +10,7 @@
     />
     <meta name="theme-color" content="#E1ECDD" />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="stylesheet" href="/src/style.css" />
 
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="AURELLE" />
@@ -22,7 +23,14 @@
     <meta name="twitter:card" content="summary_large_image" />
     <!-- Set before the first paint, so the opening is not laid out twice. -->
     <script>
-      if (!matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("story-live");
+      if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        document.documentElement.classList.add("story-live");
+        // The entrance, only when the visit starts at the top. It moves what
+        // is already there: nothing waits for it.
+        // At the top the page opens at night: the header is light from the
+        // first frame instead of fading to it.
+        if (!location.hash) document.documentElement.classList.add("opening", "hero-night", "header-dark");
+      }
     </script>
 
   </head>
@@ -164,6 +172,7 @@
 
       <section id="story" class="story" aria-label="A jornada AURELLE">
         <div class="story__sticky">
+          <a class="story-skip" href="#colecao" data-skip>Pular para os produtos <span aria-hidden="true">↓</span></a>
           <!-- Where the reader is in the four gestures; each name goes there. -->
           <nav class="rail" data-rail aria-label="Gestos da rotina">
             <i class="rail__fill" data-rail-fill aria-hidden="true"></i>
@@ -295,6 +304,7 @@
           </p>
         </div>
 
+        <!-- The symbol as photographed, opening from its own ring. -->
         <ol class="essence__points">
           <li>
             <span class="essence__medal" aria-hidden="true"><span class="essence__numeral">4</span></span>

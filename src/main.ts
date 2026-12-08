@@ -1,20 +1,19 @@
-import "./style.css";
 import { initScrollytelling, initHeaderScroll, useStaticStory } from "./scroll";
 import { initReveal } from "./reveal";
 import { initNav } from "./nav";
-import { initProducts } from "./products";
 import { initNewsletter } from "./newsletter";
 import { initRoutine } from "./routine";
 import { initCollection } from "./collection";
 import { initEssence } from "./essence";
+import { initSteps } from "./steps";
 
 initNav();
-initProducts();
 initCollection();
 initEssence();
 initRoutine();
 initNewsletter();
 initHeaderScroll();
+initSteps();
 initReveal();
 
 document.querySelector("[data-year]")!.textContent = String(new Date().getFullYear());

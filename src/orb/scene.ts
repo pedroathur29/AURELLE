@@ -3,8 +3,9 @@ import { buildSymbolGeometry, SYMBOL_RADIUS } from "./symbolGeometry";
 import { createPearlGlass } from "./pearlGlass";
 import { studioEnvironment } from "./studio";
 import { createProducts, prefetchProducts, type ProductModel } from "./products";
+import { createDrop } from "./drop";
 import { breathe, onFirstMove, whenNeeded } from "../idle";
-import { holdAt, passage, smooth, travel } from "../storyTimeline";
+import { holdAt, passage, pipetteOut, smooth, travel } from "../storyTimeline";
 import { heroFrame, measureStage, type Box, type StageBoxes } from "../storyStage";
 
 const REDUCED_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -172,6 +173,8 @@ export async function createOrbScene(canvas: HTMLCanvasElement): Promise<OrbScen
   const rim = new THREE.DirectionalLight(0xfffaf4, 1.0);
   rim.position.set(5, 3, -4);
   productScene.add(key, rim);
+  const drop = createDrop();
+  productScene.add(drop.group);
   const productCamera = new THREE.PerspectiveCamera(20, 1, 1, 100);
   // At z = 0 the visible height is VIEW units: screen fractions map to units.
   const VIEW = 10;
@@ -266,7 +269,7 @@ export async function createOrbScene(canvas: HTMLCanvasElement): Promise<OrbScen
         ? { ...base, cx: (box.x + box.w / 2) / width, cy: (box.y + box.h / 2) / height, r: box.h / 2, ry: -0.5, light: 0.15, shadow: 0 }
         : { ...hero, cx: 0.5, cy: 0.42, shadow: 0 };
     const gone: Shot = { ...hero, cy: hero.cy - PAN, r: hero.r * 0.8, ry: 0.5, shadow: 0 };
-    const rising: Shot = { ...alone, cy: alone.cy + PAN, r: alone.r * 0.85, ry: -1.6, rx: 0.5 };
+    const rising: Shot = { ...alone, cy: alone.cy + PAN, r: alone.r * 0.85, ry: -0.95, rx: 0.34 };
     hero.light = 0.22;
     shots = { hero, gone, rising, alone };
   }
@@ -308,7 +311,7 @@ export async function createOrbScene(canvas: HTMLCanvasElement): Promise<OrbScen
 
     // A slow drift of its own, plus a turn tied to the scroll in its pause.
     const float = REDUCED_MOTION ? 0 : 1;
-    const turning = back > 0 && !REDUCED_MOTION ? (p - 0.76) * 5 : 0;
+    const turning = back > 0 && !REDUCED_MOTION ? Math.max(0, p - 0.76) * 5 : 0;
     glass.group.position.y = float * Math.sin(elapsed * 0.7) * 0.09;
     glass.group.rotation.set(
       shot.rx + opening * pointer.sy * 0.09 + float * Math.sin(elapsed * 0.31) * 0.06,
@@ -398,6 +401,8 @@ export async function createOrbScene(canvas: HTMLCanvasElement): Promise<OrbScen
       model.pivot.rotation.set(0.03, (1 - here) * (i - 1.5) * 2.2 - (i - 1.5) * 0.12, 0);
       model.setReflection(0.3 * here, unitsY - scale / 2);
       model.setGesture(0);
+      model.setAside(0);
+      model.press(0, 0);
     });
   }
 
@@ -469,6 +474,10 @@ export async function createOrbScene(canvas: HTMLCanvasElement): Promise<OrbScen
   }
 
   const lerp = THREE.MathUtils.lerp;
+  const dropFrom = new THREE.Vector3();
+  const dropTo = new THREE.Vector3();
+  // When the current run of drops began, on the scene's clock; -1 when none.
+  let dripping = -1;
 
   /*
    * The packages travel as solid objects, never fading through one another.
@@ -533,9 +542,20 @@ export async function createOrbScene(canvas: HTMLCanvasElement): Promise<OrbScen
 
       model.setOpacity(shown ? 1 : 0);
       if (!shown) {
+        if (i === 1) {
+          drop.hide();
+          dripping = -1;
+          model.press(0, 0);
+        }
         model.setReflection(0, 0);
         return;
       }
+      // As the pipette is drawn out the bottle stands up and steps back, so the
+      // two together keep the same place on the stage.
+      const aside = i === 1 && !REDUCED_MOTION ? pipetteOut(p) : 0;
+      pose.size *= 1 - aside * 0.28;
+      pose.lean *= 1 - aside * 0.8;
+      pose.y += aside * pose.size * model.lift * 0.5;
       const bob = float * Math.sin(elapsed * 0.8 + i * 1.7) * 0.003;
       const unitsX = (pose.x / width - 0.5) * (width / height) * VIEW;
       const unitsY = (0.5 - pose.y / height - bob) * VIEW;
@@ -547,6 +567,20 @@ export async function createOrbScene(canvas: HTMLCanvasElement): Promise<OrbScen
       const low = (Math.cos(pose.lean) + model.aspect * Math.abs(Math.sin(pose.lean))) / 2;
       model.setReflection(mirror, unitsY - low * scale);
       model.setGesture(hold.gesture);
+      if (i === 1) {
+        model.setAside(aside);
+        // The drops start once the pipette has all but arrived, and stop as it
+        // heads back.
+        if (aside < 0.8) dripping = -1;
+        else if (aside > 0.9 && dripping < 0) dripping = elapsed;
+        if (dripping >= 0) {
+          const answer = drop.update(model.tip(dropFrom), model.mouth(dropTo), scale, elapsed - dripping);
+          model.press(answer.press, answer.glow);
+        } else {
+          drop.hide();
+          model.press(0, 0);
+        }
+      }
 
       if (i === 3 && cast && showCast) {
         // The photograph's own proportions: no layout read per frame.
@@ -663,6 +697,7 @@ export async function createOrbScene(canvas: HTMLCanvasElement): Promise<OrbScen
       shadow.material.map?.dispose();
       shadow.material.dispose();
       products?.dispose();
+      drop.dispose();
       environment?.dispose();
       renderer.dispose();
     },

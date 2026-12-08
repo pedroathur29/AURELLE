@@ -21,20 +21,14 @@ export function initRoutine() {
   const template = find<HTMLTemplateElement>("template");
   const result = find("result");
   const photos = find("photos");
-  let timer = 0;
 
   const show = (card: HTMLElement) => {
     // A filter may be hiding the card: show the whole collection first.
     if (card.hidden) document.querySelector<HTMLButtonElement>('[data-filter=""]')?.click();
-    const toggle = card.querySelector<HTMLButtonElement>("[data-product-toggle]")!;
-    toggle.setAttribute("aria-expanded", "true");
-    document
-      .querySelectorAll("[data-product]")
-      .forEach((p) => p.classList.toggle("is-highlighted", p === card));
-    toggle.focus({ preventScroll: true });
     card.scrollIntoView({ block: "center" });
-    window.clearTimeout(timer);
-    timer = window.setTimeout(() => card.classList.remove("is-highlighted"), 2600);
+    const open = card.querySelector<HTMLButtonElement>("[data-product-open]")!;
+    open.focus({ preventScroll: true });
+    open.click();
   };
 
   const options = inputs.flatMap((input) => {

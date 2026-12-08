@@ -1,6 +1,6 @@
 import type { OrbScene } from "./orb/scene";
 import { createGrounds } from "./grounds";
-import { holdAt, passage, stationAt, wordsAt, smooth, travel } from "./storyTimeline";
+import { holdAt, passage, stationAt, wordsAt, smooth, travel, pipetteOut, pace, unpace } from "./storyTimeline";
 import { measureStage } from "./storyStage";
 
 const REDUCED_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -105,7 +105,7 @@ export function initScrollytelling(stage: HTMLElement) {
   };
   stations.forEach((button, i) =>
     button.addEventListener("click", () => {
-      window.scrollTo({ top: start + length * stationAt(i), behavior: "smooth" });
+      window.scrollTo({ top: start + length * unpace(stationAt(i)), behavior: "smooth" });
     }),
   );
 
@@ -126,7 +126,7 @@ export function initScrollytelling(stage: HTMLElement) {
     if (shown === target) last = 0;
     const y = shown;
     const h = clamp(y / start);
-    const p = clamp((y - start) / length);
+    const p = pace((y - start) / length);
 
     if (!isStatic()) {
       // Opacity only, so screen readers can always read the narrative.
@@ -147,7 +147,10 @@ export function initScrollytelling(stage: HTMLElement) {
       // While a package holds, its materials are pointed out one after the
       // other: the point, then the hairline drawn out, then the name.
       specs.forEach((list, i) => {
-        const shown = smooth(0.3, 0.9, holdAt(i, p).gesture) * wordsAt(i, h, p).enter;
+        // The serum's step back: its pipette leaves the bottle, so nothing is
+        // pointed out over the drop.
+        const clear = i === 1 && !REDUCED_MOTION ? 1 - pipetteOut(p) : 1;
+        const shown = smooth(0.3, 0.9, holdAt(i, p).gesture) * wordsAt(i, h, p).enter * clear;
         list.forEach(({ el, line, label }, n) => {
           const t = smooth(n * 0.25, n * 0.25 + 0.75, shown);
           el.style.opacity = Math.min(1, t * 4).toFixed(3);
@@ -197,7 +200,7 @@ export function initScrollytelling(stage: HTMLElement) {
     // The symbol damps on its own, at the same rate.
     orb?.setTimeline(
       REDUCED_MOTION ? 0 : clamp(target / start),
-      REDUCED_MOTION ? 0 : clamp((target - start) / length),
+      REDUCED_MOTION ? 0 : pace((target - start) / length),
     );
   };
 
