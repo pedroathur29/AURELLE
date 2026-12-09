@@ -147,7 +147,8 @@ scene = bpy.context.scene
 # Satin champagne metal: the photographed collars are smooth, not mirror.
 gold = material("gold", "#e4d6c3", 0.32, metal=1.0)
 gold_brushed = material("gold_brushed", "#e4d6c3", 0.3, metal=1.0, rough_map="brushed.png")
-gold_inset = material("gold_inset", "#f1e5d2", 0.16, metal=1.0)
+# The protector's finger notch: a matte recess in the cap, not a mirror.
+gold_inset = material("gold_inset", "#c8b08a", 0.55, metal=0.3)
 
 
 def frosted(name, color, alpha, rough=0.42):
@@ -197,9 +198,18 @@ def patch(name, r, outline, mat, parent):
     """A flat convex shape (x, z) laid onto a cylinder of radius r at the front."""
     cx = sum(x for x, _ in outline) / len(outline)
     cz = sum(z for _, z in outline) / len(outline)
-    pts = [(cx, cz)] + outline
+    # Rings shrinking to the middle: a single fan would cut across the curve
+    # of the cylinder and sink under it.
+    steps = (1.0, 0.75, 0.5, 0.25)
+    n = len(outline)
+    pts = [(cx, cz)] + [(cx + (x - cx) * k, cz + (z - cz) * k) for k in steps for x, z in outline]
     verts = [(r * math.sin(x / r), -r * math.cos(x / r), z) for x, z in pts]
-    faces = [(0, i % len(outline) + 1, i) for i in range(1, len(outline) + 1)]
+    faces = []
+    for k in range(len(steps)):
+        for i in range(n):
+            a, b = 1 + k * n + i, 1 + k * n + (i + 1) % n
+            inner_a, inner_b = (a + n, b + n) if k < len(steps) - 1 else (0, 0)
+            faces.append((inner_a, inner_b, b, a) if k < len(steps) - 1 else (0, b, a))
     me = bpy.data.meshes.new(name)
     me.from_pydata(verts, [], faces)
     me.uv_layers.new(name="UVMap")
@@ -211,94 +221,220 @@ def patch(name, r, outline, mat, parent):
 # Proportions below are measured from the approved photographs (img/),
 # every package normalised to a height of 1.
 
-# ---- Gel de Limpeza: straight frosted bottle, paper label, gold pump ----
+# ---- Gel de Limpeza: thick clear glass, paper label, satin champagne pump ----
+# Measured on the photograph: 817 px tall, axis at x = 385, base at y = 1130.
 p = root("gel", 0.0)
-outer = [(0.0, 0.0), (0.141, 0.0)] + fillet(0.141, 0.014, 0.014, -90, 0)[1:]
-outer += fillet(0.125, 0.694, 0.03, 0, 90) + [(0.064, 0.724), (0.062, 0.728), (0.062, 0.748)]
-inner = [(0.051, 0.748), (0.051, 0.712), (0.118, 0.712)] + fillet(0.118, 0.69, 0.022, 90, 0)[1:]
-inner += [(0.14, 0.06)] + fillet(0.12, 0.06, 0.02, 0, -90)[1:] + [(0.0, 0.04)]
-lathe("gel_glass", shell(outer, inner), frosted("gel_glass", "#dcd4c7", 0.36, rough=0.36), p)
-liquid = material("gel_liquid", "#eee9df", 0.3, alpha=0.34)
-lathe("gel_liquid", [(0.0, 0.042), (0.12, 0.042)] + fillet(0.12, 0.062, 0.02, -90, 0)[1:] + [(0.139, 0.6), (0.0, 0.6)], liquid, p)
-lathe("gel_tube_inner", [(0.0, 0.045), (0.0055, 0.045), (0.0055, 0.75), (0.0, 0.75)], clear_glass("gel_dip", 0.32), p, seg=12)
-band("gel_label", 0.1556, 0.162, 0.564, 1.585, material("gel_paper", "#f6f3ec", 0.82, image="gel.png"), p)
-collar = [(0.0, 0.722), (0.088, 0.722)] + fillet(0.088, 0.728, 0.006, -90, 0)[1:]
-collar += [(0.094, 0.741), (0.0918, 0.744), (0.0918, 0.748), (0.094, 0.751)]  # crimp groove
-collar += fillet(0.083, 0.853, 0.011, 0, 90) + [(0.052, 0.864), (0.0, 0.864)]
-lathe("gel_collar", collar, gold, p)
-head = [(0.0, 0.858), (0.046, 0.858)] + fillet(0.046, 0.864, 0.006, -90, 0)[1:]
-head += fillet(0.04, 0.973, 0.012, 0, 90) + [(0.0, 0.985)]
-lathe("gel_head", head, gold, p, seg=40)
-spout_x = [0.0, -0.04, -0.07, -0.1, -0.13, -0.16, -0.185, -0.205, -0.218]
-spout_top = [0.985, 0.986, 0.988, 0.989, 0.989, 0.987, 0.983, 0.978, 0.973]
-spout_h = [0.021, 0.021, 0.0205, 0.0195, 0.0185, 0.0175, 0.017, 0.0168, 0.017]
-spout_w = [0.028, 0.027, 0.025, 0.023, 0.022, 0.021, 0.0205, 0.0205, 0.021]
-sweep("gel_nozzle", [(x, 0.0, t - h) for x, t, h in zip(spout_x, spout_top, spout_h)],
-      list(zip(spout_w, spout_h)), gold, p)
-lathe("gel_nozzle_tip", [(0.0, 0.0), (0.008, 0.0), (0.008, 0.004), (0.0, 0.004)],
-      material("gel_tip", "#3a3129", 0.6), p, seg=12).rotation_euler = (0, math.radians(-90), 0)
-bpy.data.objects["gel_nozzle_tip"].location = (-0.2195, 0.0, spout_top[-1] - spout_h[-1])
+R, WALL, FLOOR = 0.156, 0.014, 0.07
 
-# ---- Sérum: Boston round, taupe label, gold collar, glass pipette -------
+# The glass as two real surfaces, so the wall and the heavy base have a
+# thickness: outside (base, wall, tight shoulder, short neck under the collar)
+# and inside (the cavity the gel fills).
+outer = [(0.0, 0.004), (0.09, 0.0025), (0.128, 0.0)] + fillet(R - 0.02, 0.02, 0.02, -90, 0, 8)
+outer += fillet(R - 0.018, 0.7, 0.018, 0, 90, 8)
+outer += [(0.095, 0.719)] + fillet(0.084, 0.725, 0.006, -90, -180, 4)[1:] + [(0.078, 0.74)]
+lathe("gel_glass", outer, material("gel_glass", "#f4f1ea", 0.08, alpha=0.3), p, seg=96)
+
+ri = R - WALL
+inner = [(0.062, 0.74), (0.062, 0.718), (0.068, 0.709)] + fillet(ri - 0.016, 0.69, 0.016, 90, 0, 6)
+inner += fillet(ri - 0.034, FLOOR + 0.034, 0.034, 0, -90, 8) + [(0.06, FLOOR - 0.004), (0.0, FLOOR - 0.006)]
+lathe("gel_glass_inner", inner, material("gel_glass_inner", "#f4f1ea", 0.08, alpha=0.3), p, seg=72)
+
+# The gel itself, just inside the glass, filled to under the shoulder, its
+# surface climbing the wall a little.
+rl, level = ri - 0.0012, 0.668
+gel_body = [(0.0, FLOOR - 0.004), (0.06, FLOOR - 0.002)] + fillet(rl - 0.033, FLOOR + 0.034, 0.033, -90, 0, 8)
+gel_body += [(rl, level + 0.006), (rl - 0.004, level + 0.0016), (rl - 0.014, level), (0.0, level)]
+lathe("gel_liquid", gel_body, material("gel_liquid", "#eee7d4", 0.1, alpha=0.2), p, seg=72)
+
+# The pump inside: its housing under the neck and the dip tube, which leans to
+# the side of the base as in the photograph.
+plastic = material("gel_plastic", "#f3efe6", 0.35, alpha=0.5)
+housing = [(0.0, 0.598), (0.012, 0.598), (0.018, 0.604), (0.019, 0.622), (0.03, 0.628), (0.032, 0.636),
+           (0.032, 0.7), (0.037, 0.704), (0.037, 0.73), (0.0, 0.73)]
+lathe("gel_pump", housing, plastic, p, seg=32)
+dip_steps = 14
+dip_path = []
+for i in range(dip_steps + 1):
+    s = i / dip_steps
+    dip_path.append((-0.078 * s ** 1.8, -0.02 * s ** 2, 0.6 - 0.515 * s))
+
+
+def tube_along(name, path, radius, mat, parent, ring=10):
+    """A round tube along a path running downwards."""
+    verts, faces = [], []
+    for x, y, z in path:
+        for i in range(ring):
+            t = 2 * math.pi * i / ring
+            verts.append((x + radius * math.cos(t), y + radius * math.sin(t), z))
+    for j in range(len(path) - 1):
+        for i in range(ring):
+            a0, b0 = j * ring + i, j * ring + (i + 1) % ring
+            faces.append((a0, a0 + ring, b0 + ring, b0))
+    me = bpy.data.meshes.new(name)
+    me.from_pydata(verts, [], faces)
+    me.uv_layers.new(name="UVMap")
+    obj = bpy.data.objects.new(name, me)
+    bpy.context.collection.objects.link(obj)
+    return finish(obj, mat, parent, recalc=True)
+
+
+tube_along("gel_dip", dip_path, 0.0078, plastic, p)
+
+
+def label_sheet(name, r, z0, z1, arc, corner, mat, parent, cols=64):
+    """The paper label: lies on the glass round the front, corners rounded."""
+    half = r * arc / 2
+    # columns bunch up at the two ends, where the corners turn
+    xs = [-half + corner * (1 - math.cos(math.radians(a))) for a in range(0, 90, 15)]
+    flat = cols - 12
+    xs += [-half + corner + (2 * half - 2 * corner) * k / flat for k in range(flat + 1)]
+    xs += [half - corner * (1 - math.cos(math.radians(a))) for a in range(75, -1, -15)]
+    verts, faces, uvs = [], [], []
+    for x in xs:
+        d = half - abs(x)
+        cut = corner - math.sqrt(max(0.0, corner * corner - (corner - d) ** 2)) if d < corner else 0.0
+        ang = x / r
+        for z in (z0 + cut, z1 - cut):
+            verts.append((r * math.sin(ang), -r * math.cos(ang), z))
+            uvs.append((x / (2 * half) + 0.5, (z - z0) / (z1 - z0)))
+    for i in range(len(xs) - 1):
+        a0 = i * 2
+        faces.append((a0, a0 + 2, a0 + 3, a0 + 1))
+    me = bpy.data.meshes.new(name)
+    me.from_pydata(verts, [], faces)
+    layer = me.uv_layers.new(name="UVMap")
+    for poly in me.polygons:
+        for li, vi in zip(poly.loop_indices, poly.vertices):
+            layer.data[li].uv = uvs[vi]
+    obj = bpy.data.objects.new(name, me)
+    bpy.context.collection.objects.link(obj)
+    return finish(obj, mat, parent)
+
+
+label_sheet("gel_label", R + 0.0007, 0.165, 0.562, 1.81, 0.006,
+            material("gel_paper", "#f4f0e8", 0.78, image="gel.png"), p)
+
+# Satin champagne: soft, wide reflections, never a mirror.
+champagne = material("gel_metal", "#e2d8c8", 0.48, metal=0.8)
+collar = [(0.0, 0.729), (0.088, 0.729)] + fillet(0.088, 0.734, 0.005, -90, 0, 5)[1:]
+collar += fillet(0.085, 0.856, 0.008, 0, 90, 8) + [(0.064, 0.864), (0.0, 0.864)]
+lathe("gel_collar", collar, champagne, p, seg=80)
+ring = [(0.0, 0.862), (0.0625, 0.862)] + fillet(0.0585, 0.868, 0.004, 0, 90, 5) + [(0.0, 0.872)]
+lathe("gel_ring", ring, champagne, p, seg=48)
+# The actuator stem and, over it, the head that runs out into the spout.
+head = [(0.0, 0.87), (0.0495, 0.87), (0.0514, 0.873), (0.0514, 0.968), (0.0495, 0.974), (0.0, 0.976)]
+lathe("gel_head", head, champagne, p, seg=48)
+# (x, top, underside, half depth) read off the photograph: a rounded heel, the
+# saddle where the finger rests, then the spout thinning and bending down to a
+# tip cut at an angle.
+SPOUT = [
+    (0.0732, 0.9885, 0.9825, 0.014), (0.0712, 0.9945, 0.9785, 0.030), (0.066, 0.998, 0.976, 0.042),
+    (0.056, 0.9992, 0.9745, 0.049), (0.04, 0.997, 0.973, 0.052), (0.02, 0.9927, 0.972, 0.052),
+    (0.004, 0.9915, 0.9715, 0.051), (-0.018, 0.9935, 0.9712, 0.045), (-0.04, 0.9962, 0.971, 0.035),
+    (-0.07, 0.9976, 0.9706, 0.027), (-0.111, 0.9952, 0.9682, 0.0235), (-0.151, 0.989, 0.9633, 0.0215),
+    (-0.172, 0.9855, 0.9575, 0.0205), (-0.189, 0.981, 0.9515, 0.0195), (-0.2, 0.977, 0.961, 0.018),
+    (-0.2095, 0.9735, 0.9695, 0.014),
+]
+sweep("gel_nozzle", [(x, 0.0, (t + u) / 2) for x, t, u, _ in SPOUT],
+      [(w, (t - u) / 2) for _, t, u, w in SPOUT], champagne, p, ring=28, n=2.7)
+# The outlet, on the slanted face under the tip.
+tip = lathe("gel_nozzle_tip", [(0.0, 0.0), (0.0052, 0.0), (0.0052, 0.0016), (0.0, 0.0016)],
+            material("gel_tip", "#4a3d2c", 0.5), p, seg=16)
+tip.rotation_euler = (0, math.radians(-137), 0)
+tip.location = (-0.1966, 0.0, 0.9585)
+
+# ---- Sérum: frosted Boston round, taupe label, champagne dropper -----------
+# Measured on the photograph: 754 px tall, axis at x = 424, base at y = 1060.
 p = root("serum", 1.5)
-shoulder = [(0.068 + 0.094 * math.cos(math.radians(a)), 0.555 + 0.101 * math.sin(math.radians(a))) for a in range(0, 91, 10)]
-outer = [(0.0, 0.0), (0.146, 0.0)] + fillet(0.146, 0.016, 0.016, -90, 0)[1:] + shoulder + [(0.064, 0.66), (0.064, 0.682)]
-ishoulder = [(0.056 + 0.093 * math.cos(math.radians(a)), 0.55 + 0.09 * math.sin(math.radians(a))) for a in range(90, -1, -10)]
-inner = [(0.054, 0.682), (0.054, 0.64)] + ishoulder + [(0.149, 0.075)] + fillet(0.129, 0.075, 0.02, 0, -90)[1:] + [(0.0, 0.055)]
-lathe("serum_glass", shell(outer, inner), frosted("serum_glass", "#e9ddd3", 0.32, rough=0.4), p)
-liquid = material("serum_liquid", "#efc4ac", 0.3, alpha=0.88)
-lshoulder = [(0.054 + 0.092 * math.cos(math.radians(a)), 0.548 + 0.087 * math.sin(math.radians(a))) for a in (0, 15, 30, 42)]
-lathe("serum_liquid", [(0.0, 0.057), (0.127, 0.057)] + fillet(0.127, 0.077, 0.02, -90, 0)[1:] + lshoulder + [(0.0, lshoulder[-1][1])], liquid, p)
-lathe("serum_rod_inner", [(0.0, 0.2), (0.004, 0.2), (0.008, 0.23), (0.008, 0.84), (0.0, 0.84)], clear_glass("serum_rod", 0.3), p, seg=12)
-band("serum_label", 0.1636, 0.12, 0.497, 2.6, material("serum_paper", "#a69482", 0.78, image="serum.png"), p)
-collar = [(0.0, 0.652), (0.089, 0.652), (0.093, 0.655), (0.093, 0.667), (0.0955, 0.669), (0.097, 0.672)]  # seam step
-collar += fillet(0.084, 0.828, 0.013, 0, 90) + [(0.05, 0.841), (0.0, 0.841)]
-lathe("serum_collar", collar, gold, p)
-bulb = [(0.0, 0.836), (0.051, 0.836)] + fillet(0.048, 0.848, 0.003, -60, 90)[1:]
-bulb += [(0.044, 0.858), (0.046, 0.88), (0.049, 0.91), (0.049, 0.955)]
-bulb += fillet(0.0, 0.955, 0.049, 0, 75)[1:] + [(0.012, 0.995), (0.007, 1.0), (0.0, 1.0)]
-lathe("serum_pipette", bulb, clear_glass("serum_bulb", 0.34), p, seg=36)
+R = 0.161
+
+
+def arc(rc, a, zc, b, angles):
+    """Points on a quarter ellipse: the bottle's round shoulder."""
+    return [(rc + a * math.cos(math.radians(t)), zc + b * math.sin(math.radians(t))) for t in angles]
+
+
+outer = [(0.0, 0.006), (0.1, 0.002)] + fillet(R - 0.027, 0.027, 0.027, -90, 0, 10)
+outer += arc(0.07, 0.091, 0.51, 0.12, range(0, 81, 8))
+outer += [(0.0858, 0.638), (0.0858, 0.646), (0.0935, 0.65), (0.0935, 0.664), (0.089, 0.668), (0.07, 0.67)]
+lathe("serum_glass", outer, material("serum_glass", "#ece6dd", 0.4, alpha=0.4), p, seg=96)
+
+inner = [(0.062, 0.67), (0.062, 0.634)] + arc(0.056, 0.092, 0.508, 0.11, range(80, -1, -10))
+inner += fillet(0.118, 0.09, 0.03, 0, -90, 8) + [(0.0, 0.056)]
+lathe("serum_glass_inner", inner, material("serum_glass_inner", "#ece6dd", 0.4, alpha=0.4), p, seg=72)
+
+# The serum, filled to the turn of the shoulder.
+rl = 0.1468
+fill = [(0.0, 0.058)] + fillet(rl - 0.029, 0.088, 0.029, -90, 0, 8) + arc(0.056, 0.0908, 0.508, 0.109, (0, 7, 14, 19))
+top_r, top_z = fill[-1]
+fill += [(top_r - 0.004, top_z - 0.0022), (top_r - 0.014, top_z - 0.0035), (0.0, top_z - 0.0035)]
+lathe("serum_liquid", fill, material("serum_liquid", "#efc4ac", 0.2, alpha=0.88), p, seg=72)
+
+lathe("serum_rod_inner", [(0.0, 0.2), (0.0045, 0.2), (0.0095, 0.235), (0.0095, 0.84), (0.0, 0.84)],
+      clear_glass("serum_rod", 0.3), p, seg=16)
+
+label_sheet("serum_label", R + 0.0007, 0.113, 0.498, 2.45, 0.006,
+            material("serum_paper", "#a69482", 0.76, image="serum.png"), p, cols=80)
+
+satin = material("serum_metal", "#e4d4c0", 0.44, metal=0.82)
+collar = [(0.0, 0.666), (0.0945, 0.666)] + fillet(0.0945, 0.67, 0.0041, -90, 0, 5)[1:]
+collar += fillet(0.0916, 0.808, 0.007, 0, 90, 8) + [(0.06, 0.815), (0.0, 0.815)]
+lathe("serum_collar", collar, satin, p, seg=80)
+
+# The dropper's clear top: a grooved flange on the collar and the bulb over it.
+clear = clear_glass("serum_bulb", 0.3)
+flange = [(0.0, 0.815), (0.057, 0.815), (0.0585, 0.819), (0.0545, 0.823), (0.057, 0.828),
+          (0.0525, 0.833), (0.055, 0.838), (0.0497, 0.848), (0.0, 0.848)]
+lathe("serum_flange", flange, clear, p, seg=56)
+bulb = [(0.0, 0.846), (0.047, 0.846), (0.0488, 0.852), (0.049, 0.95)] + fillet(0.0, 0.951, 0.049, 0, 90, 14)[1:]
+lathe("serum_pipette", bulb, clear, p, seg=56)
 
 # ---- Hidratante: frosted cream jar, printed wordmark, brushed lid -------
 p = root("hidratante", 3.0)
 # The photograph shows the thick glass foot below the cream: its own glossier,
 # cooler material.
-foot = [(0.0, 0.0), (0.44, 0.0)] + fillet(0.44, 0.058, 0.058, -90, 0)[1:] + [(0.498, 0.098)]
-lathe("hidratante_foot", foot, material("hidratante_foot", "#dcd8cb", 0.16, coat=1.0, coat_rough=0.04), p)
-jar = [(0.498, 0.098), (0.4965, 0.103), (0.498, 0.108), (0.498, 0.662)] + fillet(0.49, 0.662, 0.008, 0, 90)[1:] + [(0.478, 0.672), (0.474, 0.7), (0.0, 0.7)]
+foot = [(0.0, 0.0), (0.412, 0.0)] + fillet(0.412, 0.1, 0.1, -90, 0, 12)[1:]  # the photographed round heel
+lathe("hidratante_foot", foot, material("hidratante_foot", "#e9dfcc", 0.4, coat=0.5, coat_rough=0.2), p, seg=96)
+jar = [(0.512, 0.1), (0.512, 0.644)] + fillet(0.484, 0.644, 0.028, 0, 90, 8)[1:] + [(0.466, 0.676), (0.462, 0.7), (0.0, 0.7)]
 lathe("hidratante_jar", jar, material("hidratante_glass", "#f2ebde", 0.42, coat=0.5, coat_rough=0.25,
-      image="hidratante.png", rough_map="matte.png"), p, v_of=lambda z: min(1.0, z / 0.66))
-lid = [(0.0, 0.69), (0.497, 0.69), (0.504, 0.694), (0.507, 0.702)]
-lid += fillet(0.487, 0.98, 0.02, 0, 90)
+      image="hidratante.png", rough_map="matte.png"), p, seg=96, v_of=lambda z: min(1.0, (z - 0.022) / 0.66))
+# A hair narrower than the jar, as photographed.
+lid = [(0.0, 0.69), (0.49, 0.69)] + fillet(0.49, 0.702, 0.012, -90, 0, 5)[1:]
+lid += fillet(0.478, 0.976, 0.024, 0, 90, 8)
 # A fine groove inside the rim and a slight crown, so the top catches light.
 lid += [(0.452, 1.0), (0.447, 0.996), (0.436, 0.996), (0.431, 1.0), (0.3, 1.004), (0.15, 1.0065), (0.0, 1.0072)]
-lathe("hidratante_lid", lid, gold_brushed, p, u_scale=10.0, seg=64)
+lathe("hidratante_lid", lid, gold_brushed, p, u_scale=10.0, seg=96)
 
 # ---- Protetor: soft tube standing on its gold flip cap -------------------
 p = root("protetor", 4.5)
-cap = [(0.0, 0.0), (0.104, 0.0)] + fillet(0.104, 0.01, 0.01, -90, 0)[1:]
-cap += [(0.114, 0.085), (0.112, 0.088), (0.11, 0.089), (0.11, 0.092)]  # lid seam
-cap += fillet(0.1, 0.092, 0.01, 0, 90) + [(0.0, 0.102)]
+# Measured on the photograph: 758 px tall, the cap 125 px of it, a ring at its
+# foot and the finger notch (a dome) cut into the lid above the seam.
+CAP_R, CAP_H = 0.12, 0.164
+cap = [(0.0, 0.0), (0.106, 0.0)] + fillet(0.106, 0.014, 0.014, -90, 0, 6)[1:]
+cap += [(CAP_R, 0.045), (CAP_R - 0.0025, 0.0475), (CAP_R - 0.0025, 0.0505), (CAP_R, 0.053)]  # lid seam
+cap += [(CAP_R, CAP_H - 0.014)] + fillet(CAP_R - 0.014, CAP_H - 0.014, 0.014, 0, 90, 6)[1:] + [(0.0, CAP_H)]
 lathe("protetor_cap", cap, gold, p)
-hw = 0.034
-d_shape = [(-hw, 0.08), (hw, 0.08), (hw, 0.052)]
-d_shape += [(hw * math.cos(math.radians(a)), 0.052 + hw * 0.8 * math.sin(math.radians(a))) for a in range(-15, -180, -15)]
-d_shape += [(-hw, 0.052)]
-patch("protetor_notch", 0.1146, d_shape, gold_inset, p)
+hw, nb = 0.049, 0.037
+d_shape = [(-hw, nb), (-hw, nb + 0.02)]
+d_shape += [(hw * math.cos(math.radians(a)), nb + 0.02 + 0.037 * math.sin(math.radians(a))) for a in range(165, 0, -15)]
+d_shape += [(hw, nb + 0.02), (hw, nb)]
+# the flat foot of the notch needs points too, or it cuts across the curve
+d_shape += [(hw * k / 6, nb) for k in range(5, -6, -1)]
+patch("protetor_notch", CAP_R + 0.002, d_shape, gold_inset, p)
 
 tube_mat = material("protetor_tube", "#ece6dc", 0.5, coat=0.25, coat_rough=0.3, image="protetor.png", rough_map="matte.png")
-z0, z1, w_max, rows = 0.1, 0.966, 0.183, 30
+z0, z1, w_max, rows = CAP_H - 0.004, 0.966, 0.193, 44
 verts, faces = [], []
 for j in range(rows + 1):
     z = z0 + (z1 - z0) * j / rows
-    if z < 0.13:  # rolled shoulder into the cap
+    if z < z0 + 0.03:  # rolled shoulder into the cap
         t = (z - z0) / 0.03
-        w = d = 0.099 + 0.013 * math.sin(t * math.pi / 2)
+        w = d = CAP_R - 0.013 + 0.013 * math.sin(t * math.pi / 2)
         n = 2.0
     else:
-        s = (z - 0.13) / (z1 - 0.13)
-        w = 0.112 + (w_max - 0.112) * s ** 0.9
-        d = 0.112 * (1 - s) ** 1.2 + 0.0105 * s
+        s = (z - z0 - 0.03) / (z1 - z0 - 0.03)
+        w = CAP_R + (w_max - CAP_R) * s ** 0.9
+        d = CAP_R * (1 - s) ** 1.2 + 0.0105 * s
         n = 2.0 + 1.6 * s
     for i in range(SEG + 1):
         t = -math.pi + 2 * math.pi * i / SEG
@@ -332,7 +468,7 @@ xs = [-cw + 2 * cw * k / (ribs * 4) for k in range(ribs * 4 + 1)]
 
 
 def rib(x):
-    return 0.0108 + 0.0016 * abs(math.sin(math.pi * ribs * (x + cw) / (2 * cw)))
+    return 0.0108 + 0.0003 * abs(math.sin(math.pi * ribs * (x + cw) / (2 * cw)))  # the photographed band is smooth
 
 
 section = [(x, -rib(x)) for x in xs] + [(cw + 0.004 * math.cos(math.radians(a)), 0.011 * math.sin(math.radians(a))) for a in range(-60, 61, 30)]

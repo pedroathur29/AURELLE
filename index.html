@@ -38,33 +38,33 @@
     <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
 
     <div id="orb-stage" class="orb-stage" aria-hidden="true">
-      <!-- One continuous journey, a ground per station. Each grows out of the
-           one before with a movement of its own (water rises, a drop opens the
-           dark bench, cream advances, sunlight sweeps in, dusk falls, day
-           opens). grounds.ts drives them from the scroll. -->
+      <!-- One continuous journey, a ground per station, passing from right to
+           left as the packages do. grounds.ts drives them from the scroll; the
+           first is also seen through the symbol (orb/scene.ts). -->
       <div class="grounds" data-grounds>
+        <!-- The opening's night over the water, and the symbol's light in it. -->
+        <div class="night" data-night>
+          <i class="water water--night">
+            <i class="mirror" data-mirror></i>
+          </i>
+          <i class="shade"></i>
+          <!-- The name at monument scale, standing on the water line behind
+               the symbol; it sinks into the water as the camera sets off. Its
+               reflection lies on the dark water below. -->
+          <svg class="orbit" data-orbit viewBox="0 0 200 200">
+            <circle cx="100" cy="100" r="99" />
+          </svg>
+          <div class="monument" data-monument><span data-monument-word>AURELLE</span></div>
+          <div class="echo" data-echo><span>AURELLE</span></div>
+          <i class="glow"></i>
+        </div>
+        <!-- The first scene: morning on the water, behind the symbol's opening. -->
         <div class="ground ground--limpar" data-ground>
-          <div class="ground__inner">
+          <div class="ground__inner" data-window-first>
             <i class="water" data-water>
               <i class="veil" data-veil></i>
-              <i class="mirror" data-mirror></i>
               <i class="glint" data-glint></i>
             </i>
-            <!-- The opening's night over the water, and the symbol's light in
-                 it; both lift as the first gesture clears the scene. -->
-            <i class="shade" data-shade></i>
-            <!-- The name at monument scale, standing on the water line behind
-                 the symbol; it sinks into the water as the first gesture
-                 begins. Its reflection lies on the dark water below. -->
-            <svg class="orbit" data-orbit viewBox="0 0 200 200">
-              <circle cx="100" cy="100" r="99" />
-            </svg>
-            <div class="monument" data-monument><span data-monument-word>AURELLE</span></div>
-            <div class="echo" data-echo><span>AURELLE</span></div>
-            <i class="glow" data-glow></i>
-            <svg class="ripples ripples--hero" data-touch viewBox="0 0 200 200" preserveAspectRatio="none">
-              <circle cx="100" cy="100" r="99" /><circle cx="100" cy="100" r="99" />
-            </svg>
             <svg class="ripples" data-ripples viewBox="0 0 200 200" preserveAspectRatio="none">
               <circle cx="100" cy="100" r="99" /><circle cx="100" cy="100" r="99" /><circle cx="100" cy="100" r="99" />
             </svg>
@@ -100,8 +100,6 @@
             <i class="floor"></i>
           </div>
         </div>
-        <!-- The drop that carries the water scene into the serum's. -->
-        <i class="drop" data-drop></i>
       </div>
       <canvas id="orb-canvas"></canvas>
     </div>
@@ -186,27 +184,27 @@
                version (reduced motion, no WebGL). -->
           <div class="act act--limpar" data-act="0">
             <div class="act__slot" data-slot aria-hidden="true"><img src="/src/assets/products/cutout/gel.webp" alt="" loading="lazy" decoding="async" /></div>
-            <p class="sr-only">Frasco de vidro transparente com válvula pump champanhe.</p>
             <div class="act__copy">
               <h2 class="act__gesture">Limpar</h2>
               <p class="act__line">A natureza inspira.</p>
               <p class="act__name">Gel de Limpeza Facial</p>
             </div>
+            <p class="sr-only">Frasco de vidro transparente com válvula pump champanhe.</p>
             <!-- The package's materials, pointed out while it holds. The same facts
                  are in the sentence above for screen readers. -->
             <ul class="act__specs" aria-hidden="true">
               <li class="spec spec--left" data-at="0.5,0.25"><i></i><span>Válvula pump champanhe</span></li>
-              <li class="spec spec--left" data-at="0.42,0.62"><i></i><span>Vidro transparente</span></li>
+              <li class="spec spec--left" data-at="0.4,0.85"><i></i><span>Vidro transparente</span></li>
             </ul>
           </div>
           <div class="act act--tratar" data-act="1">
             <div class="act__slot" data-slot aria-hidden="true"><img src="/src/assets/products/cutout/serum.webp" alt="" loading="lazy" decoding="async" /></div>
-            <p class="sr-only">Frasco de vidro fosco com conta-gotas.</p>
             <div class="act__copy">
               <h2 class="act__gesture">Tratar</h2>
               <p class="act__line">A ciência transforma.</p>
               <p class="act__name">Sérum Facial</p>
             </div>
+            <p class="sr-only">Frasco de vidro fosco com conta-gotas.</p>
             <!-- The package's materials, pointed out while it holds. The same facts
                  are in the sentence above for screen readers. -->
             <ul class="act__specs" aria-hidden="true">
@@ -216,12 +214,12 @@
           </div>
           <div class="act act--hidratar" data-act="2">
             <div class="act__slot" data-slot aria-hidden="true"><img src="/src/assets/products/cutout/hidratante.webp" alt="" loading="lazy" decoding="async" /></div>
-            <p class="sr-only">Pote baixo e fosco com tampa metálica champanhe.</p>
             <div class="act__copy">
               <h2 class="act__gesture">Hidratar</h2>
               <p class="act__line">Textura macia, pele confortável.</p>
               <p class="act__name">Hidratante Facial</p>
             </div>
+            <p class="sr-only">Pote baixo e fosco com tampa metálica champanhe.</p>
             <!-- The package's materials, pointed out while it holds. The same facts
                  are in the sentence above for screen readers. -->
             <ul class="act__specs" aria-hidden="true">
@@ -231,12 +229,12 @@
           </div>
           <div class="act act--proteger" data-act="3">
             <div class="act__slot" data-slot aria-hidden="true"><img src="/src/assets/products/cutout/protetor.webp" alt="" loading="lazy" decoding="async" /></div>
-            <p class="sr-only">Bisnaga creme com tampa champanhe.</p>
             <div class="act__copy">
               <h2 class="act__gesture">Proteger</h2>
               <p class="act__line">Toque seco fecha a rotina.</p>
               <p class="act__name">Protetor Solar FPS 50</p>
             </div>
+            <p class="sr-only">Bisnaga creme com tampa champanhe.</p>
             <!-- The package's materials, pointed out while it holds. The same facts
                  are in the sentence above for screen readers. -->
             <ul class="act__specs" aria-hidden="true">
@@ -248,11 +246,11 @@
                behind it or across it. -->
           <div class="act act--marca" data-act="4">
             <div class="act__symbol" data-symbol-slot aria-hidden="true"><img src="/src/assets/symbol.webp" alt="" loading="lazy" decoding="async" /></div>
-            <p class="sr-only">O símbolo da AURELLE: uma fita em anel, sozinha.</p>
             <div class="act__copy">
               <h2 class="act__gesture">O equilíbrio revela.</h2>
               <p class="act__line">Botânica e ciência, entrelaçadas.</p>
             </div>
+            <p class="sr-only">O símbolo da AURELLE: uma fita em anel, sozinha.</p>
           </div>
           <!-- The close: the 3D packages stand behind these words; here, only the way into the collection. -->
           <div class="finale" data-finale>

@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { DRACOLoader } from "three/examples/jsm/loaders/DRACOLoader.js";
 import modelsUrl from "../assets/products/aurelle-products.glb?url";
+import { dress, glassMaterial, serumGlow, type Layer } from "./glass";
 
 /*
  * The four AURELLE packages, modelled in Blender from the approved product
@@ -47,34 +48,106 @@ const ORDER: [name: string, height: number][] = [
 ];
 
 /*
- * Frosted glass for the browser, without a transmission pass: a wall seen
- * edge-on is thicker glass, so it gets denser and catches more of the studio
- * (the outline that tells glass from plastic); where the wall faces the eye,
- * light scattered through the frosting lifts it with a soft warm glow.
- * Clear parts (pipette, dip tube) keep only the denser, brighter edge.
+ * The jar's satin glass over cream, without a transmission pass: its two
+ * pieces are shaded by height and by how edge-on they are seen. The cream ends
+ * in a soft rounded line above the thick foot and short of the outline (the
+ * wall), the shoulder rolls over under the lid's shade, and one tall window
+ * lights the left side. (The two bottles have their own materials, in glass.ts.)
  */
-function glassShading(material: THREE.Material, glow: THREE.Color, edge: number) {
-  const m = material as THREE.MeshPhysicalMaterial;
-  m.envMapIntensity = 1.35;
-  m.onBeforeCompile = (shader) => {
-    shader.uniforms.glassGlow = { value: glow };
-    shader.uniforms.glassEdge = { value: edge };
+function jarShading(material: THREE.Material) {
+  material.onBeforeCompile = (shader) => {
+    shader.vertexShader = shader.vertexShader
+      .replace("void main() {", "varying float vJarY;\nvoid main() {")
+      .replace("#include <begin_vertex>", "#include <begin_vertex>\nvJarY = position.y;");
     shader.fragmentShader = shader.fragmentShader
-      .replace("void main() {", "uniform vec3 glassGlow;\nuniform float glassEdge;\nvoid main() {")
+      .replace(
+        "void main() {",
+        `varying float vJarY;
+float jarLine(float v, float at, float width) { float d = (v - at) / width; return exp(-d * d); }
+void main() {`,
+      )
+      .replace(
+        "#include <color_fragment>",
+        `#include <color_fragment>
+        vec3 jarN = normalize(vNormal);
+        float jarB = clamp(abs(jarN.x), 0.0, 1.0);
+        // 1 below the cream, where there is only glass.
+        float cream = 0.128 + 0.07 * pow(jarB, 6.0);
+        float foot = 1.0 - smoothstep(cream - 0.022, cream + 0.03, vJarY);
+        float wall = smoothstep(0.88, 0.955, jarB);
+        // The printed name keeps the photographed taupe, not a near black.
+        diffuseColor.rgb = max(diffuseColor.rgb, vec3(0.215, 0.145, 0.092));
+        diffuseColor.rgb *= vec3(0.99, 1.0, 1.035);
+        diffuseColor.rgb *= mix(vec3(1.0), vec3(0.72, 0.7, 0.66), max(foot, wall * 0.7));
+        diffuseColor.rgb *= 1.0 - 0.17 * jarLine(vJarY, cream, 0.017);
+        diffuseColor.rgb *= mix(vec3(1.0), vec3(0.83, 0.775, 0.69), smoothstep(0.1, 0.92, jarN.x));
+        diffuseColor.rgb *= 1.0 - 0.17 * jarLine(vJarY, 0.628, 0.022);
+        diffuseColor.rgb *= 1.0 - 0.12 * jarLine(vJarY, 0.004, 0.012);`,
+      )
       .replace(
         "#include <opaque_fragment>",
-        `float facing = saturate( dot( geometryNormal, geometryViewDir ) );
-        float rim = pow( 1.0 - facing, 2.2 );
-        diffuseColor.a = clamp( mix( diffuseColor.a, diffuseColor.a * glassEdge, rim ), 0.0, 0.94 );
-        outgoingLight += glassGlow * facing * facing + reflectedLight.indirectSpecular * rim * 0.6;
+        `float jarWindow = jarLine(jarN.x, -0.55, 0.2) * (1.0 - 0.5 * foot);
+        outgoingLight += vec3(0.12, 0.116, 0.105) * jarWindow;
+        outgoingLight += vec3(0.14, 0.13, 0.11) * jarLine(vJarY, 0.665, 0.008);
+        outgoingLight += vec3(0.11, 0.1, 0.082) * jarLine(vJarY, 0.05, 0.02);
+        outgoingLight += vec3(0.16, 0.148, 0.125) * smoothstep(0.972, 0.999, jarB);
         #include <opaque_fragment>`,
       );
   };
-  m.customProgramCacheKey = () => `aurelle-glass-${edge}-${glow.getHexString()}`;
+  material.customProgramCacheKey = () => "aurelle-jar";
 }
 
-const FROSTED_GLOW = new THREE.Color(0.17, 0.16, 0.145);
-const CLEAR_GLOW = new THREE.Color(0, 0, 0);
+/* The lid's broad light on the left and brown fall-off, as photographed. */
+function lidShading(material: THREE.Material) {
+  material.onBeforeCompile = (shader) => {
+    shader.fragmentShader = shader.fragmentShader.replace(
+      "#include <color_fragment>",
+      `#include <color_fragment>
+      float lidX = normalize(vNormal).x;
+      float lidLight = exp(-pow((lidX + 0.45) / 0.24, 2.0));
+      float lidShade = exp(-pow((lidX - 0.5) / 0.28, 2.0));
+      diffuseColor.rgb *= 1.0 + 0.16 * lidLight - lidShade * vec3(0.22, 0.27, 0.34);`,
+    );
+    // The grain belongs to the side: on the top it would draw rings.
+    shader.vertexShader = shader.vertexShader
+      .replace("void main() {", "varying float vLidUp;\nvoid main() {")
+      .replace("#include <begin_vertex>", "#include <begin_vertex>\nvLidUp = normal.y;");
+    shader.fragmentShader = shader.fragmentShader
+      .replace("void main() {", "varying float vLidUp;\nvoid main() {")
+      .replace(
+        "#include <roughnessmap_fragment>",
+        "#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, 0.5, smoothstep(0.5, 0.85, vLidUp));",
+      );
+  };
+  material.customProgramCacheKey = () => "aurelle-lid";
+}
+
+/* The tube's pearly plastic: soft light on both edges, a quiet shade on the right. */
+function tubeShading(material: THREE.Material) {
+  material.onBeforeCompile = (shader) => {
+    shader.fragmentShader = shader.fragmentShader
+      .replace(
+        "void main() {",
+        "float tubeLine(float v, float at, float width) { float d = (v - at) / width; return exp(-d * d); }\nvoid main() {",
+      )
+      .replace(
+        "#include <color_fragment>",
+        `#include <color_fragment>
+        // The printed name keeps the photographed taupe, not a near black.
+        diffuseColor.rgb = max(diffuseColor.rgb, vec3(0.2, 0.14, 0.1));
+        float tubeX = normalize(vNormal).x;
+        diffuseColor.rgb *= vec3(0.985, 0.99, 1.03);
+        diffuseColor.rgb *= mix(vec3(1.0), vec3(0.86, 0.82, 0.76), smoothstep(0.2, 0.95, tubeX));`,
+      )
+      .replace(
+        "#include <opaque_fragment>",
+        `outgoingLight += vec3(0.1, 0.095, 0.085) * tubeLine(tubeX, -0.5, 0.2);
+        outgoingLight += vec3(0.07, 0.065, 0.055) * tubeLine(tubeX, 0.72, 0.12);
+        #include <opaque_fragment>`,
+      );
+  };
+  material.customProgramCacheKey = () => "aurelle-tube";
+}
 
 function contactShadow() {
   const canvas = document.createElement("canvas");
@@ -94,17 +167,19 @@ function contactShadow() {
   return new THREE.Sprite(new THREE.SpriteMaterial({ map, transparent: true, depthWrite: false }));
 }
 
-const isFrosted = (name: string) => /_glass$/.test(name);
-const isClear = (name: string) => /_(dip|rod|bulb)$/.test(name);
+const isJar = (name: string) => /^hidratante_(glass|foot)$/.test(name);
+const isSatin = (name: string) => name === "gold_brushed" || name === "gold";
 
 /*
  * A copy of a material for the mirror image: the same look, fading out with
  * the distance below the surface.
  */
-function mirrored(source: THREE.Material, uniforms: Record<string, THREE.IUniform>) {
-  const m = source.clone() as THREE.MeshStandardMaterial;
-  if (isFrosted(m.name)) glassShading(m, FROSTED_GLOW, 2.6);
-  else if (isClear(m.name)) glassShading(m, CLEAR_GLOW, 3.2);
+function mirrored(source: THREE.Material, uniforms: Record<string, THREE.IUniform>, layer?: Layer) {
+  // The bottles' layers are built anew: a clone would lose what they share.
+  const m = (layer ? glassMaterial(layer) : source.clone()) as THREE.MeshStandardMaterial;
+  if (!layer && isJar(m.name)) jarShading(m);
+  if (!layer && isSatin(m.name)) lidShading(m);
+  if (!layer && m.name === "protetor_tube") tubeShading(m);
   const shade = m.onBeforeCompile;
   const key = m.customProgramCacheKey();
   m.onBeforeCompile = (shader, renderer) => {
@@ -147,10 +222,17 @@ function prepare(root: THREE.Object3D, height: number, anisotropy: number): Prod
   holder.position.y = -0.5;
   pivot.add(holder);
 
+  dress(root);
+
   const materials: { m: THREE.Material; opacity: number; transparent: boolean }[] = [];
   pivot.traverse((o) => {
     const mesh = o as THREE.Mesh;
     if (!mesh.isMesh && !(o as THREE.Sprite).isSprite) return;
+    if (mesh.userData.glass) {
+      const own = mesh.material as THREE.Material;
+      materials.push({ m: own, opacity: own.opacity, transparent: true });
+      return;
+    }
     // Materials such as the gold are shared in the file; each product fades
     // on its own, so it gets its own copies.
     const m = (mesh.material as THREE.Material).clone();
@@ -158,8 +240,30 @@ function prepare(root: THREE.Object3D, height: number, anisotropy: number): Prod
     // Labels are read at an angle as the products turn: keep them crisp.
     const map = (m as THREE.MeshStandardMaterial).map;
     if (map) map.anisotropy = Math.min(8, anisotropy);
-    if (isFrosted(m.name)) glassShading(m, FROSTED_GLOW, 2.6);
-    else if (isClear(m.name)) glassShading(m, CLEAR_GLOW, 3.2);
+    if (isJar(m.name)) jarShading(m);
+    if (m.name === "gold_brushed") {
+      // Brushed satin: the grain stays, its streaks and mirror edges go.
+      const metal = m as THREE.MeshStandardMaterial;
+      metal.roughness = 1.55;
+      metal.metalness = 0.86;
+      lidShading(m);
+    }
+    if (m.name === "gold") {
+      // The sunscreen's cap: the same satin, smooth.
+      const metal = m as THREE.MeshStandardMaterial;
+      metal.roughness = 0.5;
+      metal.metalness = 0.88;
+      lidShading(m);
+    }
+    if (m.name === "protetor_tube") tubeShading(m);
+    if (m.name === "serum_paper") {
+      // The taupe paper keeps its grey under the bench's low side light, and
+      // stays legible on its shaded side: part of its colour is its own.
+      const paper = m as THREE.MeshStandardMaterial;
+      paper.color.setRGB(0.76, 0.79, 0.82);
+      paper.emissive.setRGB(0.15, 0.15, 0.155);
+      paper.emissiveMap = paper.map;
+    }
     if (m.transparent && mesh.isMesh) {
       // Glass over liquid: draw the liquid and inner parts first, the glass
       // shell on top, and let neither hide what is behind it.
@@ -178,8 +282,9 @@ function prepare(root: THREE.Object3D, height: number, anisotropy: number): Prod
     if ((o as THREE.Sprite).isSprite) sprites.push(o);
     const mesh = o as THREE.Mesh;
     if (!mesh.isMesh) return;
-    mesh.material = mirrored(mesh.material as THREE.Material, mirrorUniforms);
-    mesh.renderOrder = -1;
+    mesh.material = mirrored(mesh.material as THREE.Material, mirrorUniforms, mesh.userData.glass);
+    // Still before everything else, its own layers still in order.
+    mesh.renderOrder = -10 + mesh.renderOrder * 0.5;
   });
   sprites.forEach((o) => o.removeFromParent());
   const reflection = new THREE.Group();
@@ -205,7 +310,7 @@ function prepare(root: THREE.Object3D, height: number, anisotropy: number): Prod
       return (g) => parts.forEach((p) => (p.o.position.y = p.y - g * 0.022 * unit));
     },
     serum: () => {
-      const parts = moving(["serum_pipette", "serum_rod_inner", "serum_collar"]);
+      const parts = moving(["serum_pipette", "serum_rod_inner", "serum_collar", "serum_flange"]);
       return (g) => parts.forEach((p) => (p.o.position.y = p.y + g * 0.075 * unit));
     },
     hidratante: () => {
@@ -222,7 +327,7 @@ function prepare(root: THREE.Object3D, height: number, anisotropy: number): Prod
   // The pipette as one piece, so that it can be drawn out of the bottle: its
   // parts, the glass rod's lowest point and the bottle's opening, all in the
   // package's own units.
-  const pipette = root.name === "serum" ? moving(["serum_pipette", "serum_rod_inner", "serum_collar"]) : [];
+  const pipette = root.name === "serum" ? moving(["serum_pipette", "serum_rod_inner", "serum_collar", "serum_flange"]) : [];
   const point = new THREE.Vector3();
   const rest = new THREE.Vector3();
   const mouth = new THREE.Vector3();
@@ -233,18 +338,27 @@ function prepare(root: THREE.Object3D, height: number, anisotropy: number): Prod
     return mesh.geometry.boundingBox!;
   };
   // How far up it goes, in the package's own units: clear of the neck, with
-  // room under the point for a drop to fall.
+  // room under the point for a drop to fall. Drawn out, the glass tube is seen
+  // shorter and stouter than it is inside the bottle, so that cap, tube and
+  // bottle read as one dropper and not as parts come loose.
   let rise = 0;
+  const SHORT = 0.3;
+  const STOUT = 1.5;
+  const tube = { x: 0, z: 0, length: 0, top: 0 };
   let filling: THREE.Mesh | null = null;
   if (rod && glass?.geometry) {
     const mesh = rod.o as THREE.Mesh;
     const { min, max } = bounds(mesh);
     rest.set((min.x + max.x) / 2, min.y, (min.z + max.z) / 2).add(rod.o.position);
     mouth.set(rest.x, bounds(glass).max.y + glass.position.y, rest.z);
-    rise = mouth.y - rest.y + 0.15 * unit;
+    tube.x = (min.x + max.x) / 2;
+    tube.z = (min.z + max.z) / 2;
+    tube.length = max.y - min.y;
+    tube.top = max.y;
+    rise = mouth.y - rest.y - tube.length * SHORT + 0.1 * unit;
     // Serum drawn up inside the glass rod.
-    const tall = (max.y - min.y) * 0.42;
-    const thin = (max.x - min.x) * 0.24;
+    const tall = (max.y - min.y) * 0.72;
+    const thin = (max.x - min.x) * 0.36;
     filling = new THREE.Mesh(
       new THREE.CylinderGeometry(thin, thin * 0.6, tall, 16),
       new THREE.MeshStandardMaterial({ color: 0xf0c4a6, roughness: 0.15, emissive: 0x33201a }),
@@ -256,10 +370,6 @@ function prepare(root: THREE.Object3D, height: number, anisotropy: number): Prod
   point.copy(rest);
   // The bulb sits on the bottle's axis, so narrowing it presses it evenly.
   const bulb = root.name === "serum" ? root.getObjectByName("serum_pipette") : undefined;
-  const lit = root.name === "serum" ? (root.getObjectByName("serum_liquid") as THREE.Mesh | undefined) : undefined;
-  const wet = lit?.material as THREE.MeshStandardMaterial | undefined;
-  const dark = wet?.emissive?.clone();
-  const warm = new THREE.Color(0x5a3826);
 
   return {
     pivot,
@@ -276,13 +386,21 @@ function prepare(root: THREE.Object3D, height: number, anisotropy: number): Prod
         const raised = p.o.position.y - p.y;
         p.o.position.y = p.y + raised + (rise - raised) * k;
       });
+      // The tube thickens and shortens from its tip while it is still inside.
+      const wide = 1 + (STOUT - 1) * k;
+      const high = 1 - SHORT * k;
+      const up = tube.top * (1 - high);
+      rod.o.scale.set(wide, high, wide);
+      rod.o.position.x = rod.x + tube.x * (1 - wide);
+      rod.o.position.z = rod.z + tube.z * (1 - wide);
       point.copy(rest);
-      point.y += rod.o.position.y - rod.y;
-      if (filling) filling.visible = k > 0.5;
+      point.y += rod.o.position.y - rod.y + tube.length * SHORT * k;
+      rod.o.position.y += up;
+      if (filling) filling.visible = k > 0.2;
     },
     press(squeeze: number, glow: number) {
       bulb?.scale.set(1 - squeeze * 0.16, 1, 1 - squeeze * 0.16);
-      if (dark) wet!.emissive.copy(dark).lerp(warm, glow);
+      if (root.name === "serum") serumGlow.value = glow;
     },
     tip(target: THREE.Vector3) {
       root.updateWorldMatrix(true, false);

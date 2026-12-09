@@ -5,14 +5,13 @@ import { smooth } from "../storyTimeline";
  * The serum's scene. The scroll draws the pipette up out of the bottle; once it
  * is there the drops keep their own, unhurried time, however fast the page was
  * moved: the bulb is pressed, a drop gathers at the point, lets go and falls
- * back through the neck, and the mouth and the liquid answer.
+ * back through the neck, and the liquid answers.
  */
 
 /* One cycle, in seconds. */
 const CYCLE = 3.8;
 const SWELL: [number, number] = [0.15, 1.8];
 const FALL: [number, number] = [1.8, 2.4];
-const RIPPLE: [number, number] = [2.3, 3.5];
 
 const span = ([a, b]: [number, number], t: number) => Math.min(1, Math.max(0, (t - a) / (b - a)));
 
@@ -53,24 +52,6 @@ export function createDrop() {
   drop.renderOrder = 4;
   group.add(drop);
 
-  const ringShape = new THREE.RingGeometry(0.93, 1, 72);
-  const rings = Array.from({ length: 2 }, () => {
-    const ring = new THREE.Mesh(
-      ringShape,
-      new THREE.MeshBasicMaterial({
-        color: 0xf6dfcc,
-        transparent: true,
-        opacity: 0,
-        blending: THREE.AdditiveBlending,
-        depthWrite: false,
-        depthTest: false,
-      }),
-    );
-    ring.renderOrder = 5;
-    group.add(ring);
-    return ring;
-  });
-
   group.visible = false;
 
   return {
@@ -87,18 +68,16 @@ export function createDrop() {
       const t = time % CYCLE;
       const swell = span(SWELL, t);
       const fall = span(FALL, t);
-      const ripple = span(RIPPLE, t);
       const answer = {
         press: smooth(0, 1.6, t) * (1 - smooth(2, 2.9, t)),
         glow: Math.sin(Math.PI * span([2.35, 3.7], t)),
       };
-      group.visible = swell > 0 && ripple < 1;
+      group.visible = swell > 0 && fall < 1;
       if (!group.visible) return answer;
 
       // Hanging, it grows and its neck draws out; free, it rounds up, falls
       // faster and faster and slips into the bottle.
       const radius = unit * 0.04 * (0.35 + 0.65 * smooth(0, 1, swell));
-      drop.visible = fall < 1;
       shape(fall > 0 ? 0.25 * (1 - smooth(0, 0.35, fall)) : 0.35 + 0.65 * swell);
       const stretch = 1 + smooth(0.2, 1, fall) * 0.35;
       drop.scale.set(radius / Math.sqrt(stretch), radius * stretch, radius / Math.sqrt(stretch));
@@ -109,22 +88,11 @@ export function createDrop() {
         THREE.MathUtils.lerp(hung, mouth.y - radius * 1.5, k),
         THREE.MathUtils.lerp(tip.z, mouth.z, k),
       );
-
-      rings.forEach((ring, i) => {
-        const t = Math.min(1, Math.max(0, (ripple - i * 0.22) / 0.78));
-        ring.visible = t > 0 && t < 1;
-        const reach = unit * (0.05 + (1 - Math.pow(1 - t, 2)) * 0.13);
-        ring.scale.set(reach, reach * 0.24, 1);
-        ring.position.copy(mouth);
-        (ring.material as THREE.MeshBasicMaterial).opacity = (1 - t) * (0.75 - i * 0.2);
-      });
       return answer;
     },
     dispose() {
       geometry.dispose();
       liquid.dispose();
-      ringShape.dispose();
-      rings.forEach((ring) => (ring.material as THREE.Material).dispose());
     },
   };
 }

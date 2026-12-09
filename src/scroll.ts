@@ -23,9 +23,14 @@ const ramp = (from: number, to: number, v: number) => {
   return t * t * (3 - 2 * t);
 };
 
+/** The fastest the story plays, in screens of scroll a second. */
+const FASTEST = 1.8;
+
 /**
- * Native scrolling plus a sticky panel: nothing is pinned or snapped. Every
- * value is a pure function of the scroll position, so it reverses cleanly.
+ * Native scrolling plus a sticky panel: nothing is pinned, snapped or taken
+ * over. Every value is a pure function of one playhead that follows the scroll,
+ * so it reverses cleanly; however hard the page is flung, the story plays no
+ * faster than FASTEST, so no scene is jumped over.
  * Only transform, opacity and a few paint-only custom properties change per
  * frame; measurements are taken on resize, never while scrolling.
  */
@@ -54,8 +59,7 @@ export function initScrollytelling(stage: HTMLElement) {
   const heroContent = document.querySelector<HTMLElement>(".hero__content")!;
   let orb: OrbScene | null = null;
   let frame = 0;
-  // The page eases towards the scroll position with the same damping as the
-  // 3D symbol, so words, photographs and symbol glide as one.
+  // The playhead: words, grounds, symbol and packages all read this one value.
   let shown = window.scrollY;
   let last = 0;
   let start = 1;
@@ -82,17 +86,15 @@ export function initScrollytelling(stage: HTMLElement) {
   };
 
   /*
-   * Each act's words travel their own way, as part of the scene: carried in on
-   * the water, falling like the drop, surfacing through the cream, sliding with
-   * the light. [x, y] as shares of the screen: where they come from, where they
-   * go.
+   * The words move the way the scene does, but only a little: the packages
+   * lead. [x, y] as shares of the screen: where they come from, where they go.
    */
   const PATHS: { from: [number, number]; to: [number, number] }[] = [
-    { from: [0, 0.1], to: [0, -0.14] },
-    { from: [0, -0.2], to: [0, -0.16] },
-    { from: [0, 0.18], to: [0, -0.18] },
-    { from: [0.14, 0], to: [0, -0.12] },
-    { from: [0, 0.14], to: [0, -0.14] },
+    { from: [0, 0.03], to: [-0.05, 0] },
+    { from: [0.04, 0], to: [-0.05, 0] },
+    { from: [0.04, 0], to: [-0.05, 0] },
+    { from: [0.04, 0], to: [-0.05, 0] },
+    { from: [0.03, 0], to: [0, 0] },
   ];
 
   // Which station fills the screen, for the rail and for ink colour.
@@ -120,7 +122,15 @@ export function initScrollytelling(stage: HTMLElement) {
     // The first frame after a pause steps as if one frame had passed.
     const dt = last ? Math.min((now - last) / 1000, 0.05) : 1 / 60;
     last = now;
-    shown += (target - shown) * (REDUCED_MOTION ? 1 : 1 - Math.exp(-dt * 7.5));
+    const screen = window.innerHeight;
+    const gap = target - shown;
+    // A jump (a link, the skip, a restored page) or leaving the story is
+    // followed at once; scrolling is eased and held to the story's own speed.
+    if (REDUCED_MOTION || Math.abs(gap) > screen * 3 || target > start + length + screen * 0.5) shown = target;
+    else {
+      const most = screen * FASTEST * dt;
+      shown += Math.max(-most, Math.min(most, gap * (1 - Math.exp(-dt * 7.5))));
+    }
     if (Math.abs(target - shown) < 0.5) shown = target;
     else frame = requestAnimationFrame(update);
     if (shown === target) last = 0;
@@ -131,6 +141,8 @@ export function initScrollytelling(stage: HTMLElement) {
     if (!isStatic()) {
       // Opacity only, so screen readers can always read the narrative.
       const w = sticky.clientWidth;
+      // The last passage is the page going on: one screen up, the next below.
+      const down = travel(4, p);
       acts.forEach((words, i) => {
         const { enter, leave } = wordsAt(i, h, p);
         const { from, to } = PATHS[i];
@@ -139,7 +151,7 @@ export function initScrollytelling(stage: HTMLElement) {
           const gone = smooth(n * 0.08, n * 0.08 + 0.84, leave);
           const deep = 1 + n * 0.35;
           const x = (from[0] * (1 - t) + to[0] * gone) * w * deep;
-          const y = (from[1] * (1 - t) + to[1] * gone) * stageHeight * deep;
+          const y = (from[1] * (1 - t) + to[1] * gone) * stageHeight * deep - (i === 4 ? down * stageHeight : 0);
           move(line, t * (1 - gone), x, y);
         });
       });
@@ -159,17 +171,13 @@ export function initScrollytelling(stage: HTMLElement) {
         });
       });
 
-      const close = wordsAt(5, h, p).enter;
-      closing.forEach((el, n) => {
-        const t = smooth(n * 0.08, n * 0.08 + 0.55, close);
-        move(el, t, 0, (1 - t) * 28);
-      });
+      closing.forEach((el) => move(el, down > 0 ? 1 : 0, 0, (1 - down) * stageHeight));
 
       // The rail: present through the four gestures, filling as they pass.
       let station = 0;
       for (let i = 0; i < 5; i++) if (passage(i, p) > 0.5) station = i + 1;
       setStation(station);
-      const present = smooth(0.8, 1, h) * (1 - smooth(0.2, 0.6, passage(3, p)));
+      const present = smooth(0.86, 1, h) * (1 - smooth(0.2, 0.6, passage(3, p)));
       rail.style.opacity = present.toFixed(3);
       rail.style.visibility = present > 0.01 ? "visible" : "hidden";
       railFill.style.transform = `scaleX(${smooth(-0.04, 0.66, p).toFixed(4)})`;
@@ -180,14 +188,19 @@ export function initScrollytelling(stage: HTMLElement) {
       grounds.paint(h, p);
 
       // The header takes the tone of the ground that has reached it.
-      const dusk = travel(3, p) > 0.78 && passage(4, p) < 0.92;
-      const bench = smooth(0.36, 0.9, passage(0, p)) > 0.7 && travel(1, p) < 0.8;
-      // The opening is night: its words and the header take the light tone.
-      const night = h < 0.5;
+      // (At the end, only once the day rising from below is under the header.)
+      const dusk = travel(3, p) > 0.6 && down < 0.9;
+      const bench = travel(0, p) > 0.6 && travel(1, p) < 0.5;
+      // The opening is night until the morning in the symbol reaches the top:
+      // its words and the header take the light tone.
+      const night = h < 0.76;
       document.documentElement.classList.toggle("hero-night", night);
       document.documentElement.classList.toggle("header-dark", night || ((bench || dusk) && target < start + length + 40));
 
-      heroContent.style.opacity = (1 - ramp(0.08, 0.55, h)).toFixed(3);
+      // Upright, the words stand under the symbol and would scroll across its
+      // opening: they leave sooner.
+      const upright = w < stageHeight;
+      heroContent.style.opacity = (1 - (upright ? ramp(0.01, 0.17, h) : ramp(0.08, 0.55, h))).toFixed(3);
       heroContent.style.transform = "translate3d(0," + (-h * 60).toFixed(1) + "px,0)";
 
       // Once the story ends, the orb scrolls away together with its panel.
@@ -197,12 +210,23 @@ export function initScrollytelling(stage: HTMLElement) {
       stage.style.visibility = past > stageHeight ? "hidden" : "visible";
     }
 
-    // The symbol damps on its own, at the same rate.
-    orb?.setTimeline(
-      REDUCED_MOTION ? 0 : clamp(target / start),
-      REDUCED_MOTION ? 0 : pace((target - start) / length),
-    );
+    orb?.setTimeline(REDUCED_MOTION ? 0 : h, REDUCED_MOTION ? 0 : p);
   };
+
+  // "Pular para os produtos" is offered while there is story left to skip; the
+  // close has its own link.
+  const skip = story.querySelector<HTMLAnchorElement>("[data-skip]")!;
+  const offer = () => {
+    const y = window.scrollY;
+    // Not before the story's panel has arrived, or it would cross the product.
+    skip.classList.toggle("is-offered", y > start - 24 && y < start + length * unpace(stationAt(4)) + 4);
+  };
+  skip.addEventListener("click", (event) => {
+    event.preventDefault();
+    document.getElementById("colecao")?.scrollIntoView({ behavior: "instant", block: "start" });
+  });
+  window.addEventListener("scroll", offer, { passive: true });
+  window.addEventListener("resize", offer);
 
   const schedule = () => {
     if (!frame) frame = requestAnimationFrame(update);
@@ -226,6 +250,7 @@ export function initScrollytelling(stage: HTMLElement) {
   });
   measure();
   update();
+  offer();
   document.fonts?.ready.then(() => {
     measure();
     schedule();

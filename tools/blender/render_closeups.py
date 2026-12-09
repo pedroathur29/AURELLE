@@ -58,7 +58,9 @@ glass_look = {
     "serum_glass": ((0.98, 0.94, 0.9, 1), 0.28, False),
     "gel_liquid": ((0.97, 0.96, 0.93, 1), 0.08, True),
     "serum_liquid": ((0.96, 0.74, 0.62, 1), 0.12, True),
-    "gel_dip": ((0.98, 0.98, 0.97, 1), 0.02, False),
+    "gel_glass_inner": ((0.98, 0.95, 0.89, 1), 0.2, False),
+    "gel_plastic": ((0.98, 0.98, 0.97, 1), 0.3, False),
+    "serum_glass_inner": ((0.98, 0.94, 0.9, 1), 0.28, False),
     "serum_rod": ((0.98, 0.98, 0.97, 1), 0.02, False),
     "serum_bulb": ((0.98, 0.97, 0.95, 1), 0.03, False),
 }

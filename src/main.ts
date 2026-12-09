@@ -5,7 +5,6 @@ import { initNewsletter } from "./newsletter";
 import { initRoutine } from "./routine";
 import { initCollection } from "./collection";
 import { initEssence } from "./essence";
-import { initSteps } from "./steps";
 
 initNav();
 initCollection();
@@ -13,7 +12,6 @@ initEssence();
 initRoutine();
 initNewsletter();
 initHeaderScroll();
-initSteps();
 initReveal();
 
 document.querySelector("[data-year]")!.textContent = String(new Date().getFullYear());

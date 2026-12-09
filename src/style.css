@@ -1047,7 +1047,8 @@ p {
   left: 29%;
   width: 34%;
   top: 17%;
-  height: 80%;
+  /* The bench, and the bottle on it, stay clear of the rail. */
+  height: 75%;
 }
 .act--tratar .act__copy {
   inset: 0;
@@ -1476,10 +1477,19 @@ p {
   position: absolute;
   inset: 0;
 }
-.ground__inner > * {
+.ground__inner > *,
+.night > * {
   position: absolute;
 }
-.ground__inner::after {
+.night {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  /* The camera's approach: everything draws a little apart round the ring. */
+  transform-origin: var(--hx, 71%) var(--hy, 46%);
+}
+.ground__inner::after,
+.night::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -1489,8 +1499,14 @@ p {
 }
 
 /* Water: cool air above, a surface below that deepens towards the reader. */
-.ground--limpar {
+/* The first ground paints on its inner layer, which is what gets clipped to the
+   symbol's opening. Until the 3D scene is there to cut it, it comes up as the
+   opening scrolls away. */
+.ground--limpar .ground__inner {
   background: linear-gradient(#eef4ea, #d5e4d0 80%);
+}
+html.story-live:not(.has-opening) .ground--limpar {
+  opacity: var(--lift, 0);
 }
 .water {
   left: 0;
@@ -1500,6 +1516,14 @@ p {
   background: var(--tx-water) center top / 100% 100%, #b9cfb4;
   box-shadow: 0 -1px 0 rgba(255, 255, 255, 0.9);
 }
+/* It may be lifted to the line of a smaller, farther scene. */
+.ground--limpar .water {
+  bottom: -110%;
+  background-size: 100% 46vh;
+}
+.water--night {
+  top: var(--hz, 80%);
+}
 .water::after {
   content: "";
   position: absolute;
@@ -1507,8 +1531,8 @@ p {
   background: linear-gradient(rgba(255, 255, 255, 0.45), transparent 26%, rgba(24, 48, 30, 0.66));
 }
 /* The opening: night over the water. A deep green air, the water darker
-   still, and the symbol's own light the only light in it. As the hero goes
-   the night lifts into the morning mist that the first gesture wipes away. */
+   still, and the symbol's own light the only light in it. The morning shows
+   through the symbol and takes its place once the camera is through. */
 .shade {
   inset: 0;
   background:
@@ -1622,9 +1646,6 @@ p {
   mix-blend-mode: screen;
   opacity: 0;
 }
-.ripples--hero {
-  position: absolute;
-}
 .ripples {
   overflow: visible;
   fill: none;
@@ -1634,15 +1655,6 @@ p {
   stroke-width: 1.4;
   vector-effect: non-scaling-stroke;
   transform-origin: 100px 100px;
-}
-.drop {
-  position: absolute;
-  top: 0;
-  width: 1.1rem;
-  height: 1.7rem;
-  border-radius: 50% / 66% 66% 34% 34%;
-  background: radial-gradient(circle at 38% 68%, #fff 0 8%, #cfe0c9 22%, #2f5133 68%, #15261b);
-  opacity: 0;
 }
 
 /* The bench: deep green, one raking shaft of light, a polished top. */
@@ -3283,7 +3295,7 @@ html:has(.sheet[open]) {
   font-size: clamp(2rem, 6vw, 4rem);
 }
 
-/* ---------- the close, after the camera has gone through the symbol ---------- */
+/* ---------- the close: the four packages together ---------- */
 
 /* The 3D packages stand in the middle: the words take the head, the way into
    the collection the foot. The still version keeps its own layout. */
@@ -3417,14 +3429,16 @@ html.story-live .story-skip {
     white-space: nowrap;
   }
 }
-/* On a phone on its side the header stays, and the bottom edge is free. */
+/* On a phone on its side the header stays: the way out takes the bottom
+   corner, clear of the centred words. */
 @media (orientation: landscape) and (max-height: 500px) {
   .story-skip {
     top: auto;
     bottom: 0.4rem;
-    right: 50%;
-    translate: 50% 0;
+    right: 0.5rem;
     min-height: 1.9rem;
+    padding-inline: 0.7rem;
+    font-size: 0.68rem;
     white-space: nowrap;
   }
 }

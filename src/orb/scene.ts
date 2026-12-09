@@ -4,8 +4,10 @@ import { createPearlGlass } from "./pearlGlass";
 import { studioEnvironment } from "./studio";
 import { createProducts, prefetchProducts, type ProductModel } from "./products";
 import { createDrop } from "./drop";
+import { behind, radius } from "./glass";
+import { createOpening } from "./opening";
 import { breathe, onFirstMove, whenNeeded } from "../idle";
-import { holdAt, passage, pipetteOut, smooth, travel } from "../storyTimeline";
+import { holdAt, pipetteOut, smooth, travel } from "../storyTimeline";
 import { heroFrame, measureStage, type Box, type StageBoxes } from "../storyStage";
 
 const REDUCED_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -17,18 +19,18 @@ const REDUCED_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)").mat
  * the surface under it reflects.
  */
 const POSES = [
-  { lean: 0, nod: 0.02, from: -0.28, to: 0.24, mirror: 0.42 },
-  { lean: 0.16, nod: 0.04, from: -0.4, to: 0.34, mirror: 0.2 },
+  { lean: 0, nod: 0.02, from: -0.28, to: 0.24, mirror: 0.13 },
+  { lean: 0.16, nod: 0.04, from: -0.4, to: 0.34, mirror: 0.1 },
   { lean: 0, nod: 0.34, from: -0.5, to: 0.2, mirror: 0 },
   { lean: -0.3, nod: 0.02, from: -0.34, to: 0.34, mirror: 0 },
 ];
 /*
- * Between scenes that never share the stage (hero to the first package, the
- * last package to the symbol) the screen pans: one
- * leaves upwards while the next rises right behind it, on the same curve, this
- * many screen heights apart. So the stage is never empty and they never touch.
+ * The way through the symbol: the camera ends this far past its centre, on a
+ * curve that grows the ring at a steady rate (see approach).
  */
-const PAN = 1.05;
+const PAST = -1.4;
+const CURVE = 2.4;
+const NOWHERE = "polygon(0 0, 0 0, 0 0)";
 
 /*
  * Each station has its own light, as a photographer would set it: clear over
@@ -47,7 +49,7 @@ interface Lighting {
   exposure: number;
 }
 const STUDIO: Lighting = { key: [-4, 6, 5], colour: 0xfff6ee, strength: 1.35, rim: 1.3, rimColour: 0xfffaf4, env: 0.9, exposure: 1.02 };
-const LIGHTS: Lighting[] = [
+export const LIGHTS: Lighting[] = [
   { key: [-3, 5, 6], colour: 0xf5faf2, strength: 1.2, rim: 1.2, rimColour: 0xe4f2e0, env: 0.92, exposure: 1.0 },
   { key: [-7, 2.5, 2.5], colour: 0xffeedb, strength: 1.9, rim: 3.2, rimColour: 0xd9f0d4, env: 0.62, exposure: 1.06 },
   { key: [-1.5, 8, 2.5], colour: 0xfff8ee, strength: 1.45, rim: 0.9, rimColour: 0xf0f6ea, env: 0.98, exposure: 0.98 },
@@ -60,7 +62,10 @@ const LIGHTS: Lighting[] = [
 const CAST_OFFSET: [number, number] = [-0.2, 0.05];
 
 export interface OrbScene {
-  /** hero: 0 at the top, 1 when the story starts. story: 0..1 through it. */
+  /**
+   * hero: 0 at the top, 1 when the story starts. story: 0..1 through it. Both
+   * already eased by the page, which shares them with the words and grounds.
+   */
   setTimeline(hero: number, story: number): void;
   destroy(): void;
 }
@@ -141,21 +146,11 @@ export async function createOrbScene(canvas: HTMLCanvasElement): Promise<OrbScen
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 200);
 
-  const geometry = buildSymbolGeometry(light ? 150 : 240, light ? 10 : 18);
+  const segments = light ? 150 : 240;
+  const geometry = buildSymbolGeometry(segments, light ? 10 : 18);
+  const opening = createOpening(geometry, segments);
   const glass = createPearlGlass(geometry);
   scene.add(glass.group);
-  // For the close the same ribbon opens into a tunnel of itself, which the
-  // camera flies through. Farther rings are drawn first.
-  const tunnel: THREE.Object3D[] = [];
-  const rings = REDUCED_MOTION ? 0 : light ? 5 : 8;
-  for (let k = 1; k <= rings; k++) {
-    const ring = glass.group.clone();
-    ring.children.forEach((mesh, side) => (mesh.renderOrder = (rings - k) * 2 + side + 1));
-    ring.visible = false;
-    tunnel.push(ring);
-    scene.add(ring);
-  }
-  glass.group.children.forEach((mesh, side) => (mesh.renderOrder = rings * 2 + side + 1));
   await breathe();
 
   const shadow = createShadow();
@@ -186,8 +181,8 @@ export async function createOrbScene(canvas: HTMLCanvasElement): Promise<OrbScen
   let destroyed = false;
 
   /*
-   * The packages are not in the first screen: their studio, files, shaders
-   * and textures are prepared after it, one step at a time, so no single step
+   * The packages are not in the first screen: their studio, files,
+   * shaders and textures are prepared after it, one step at a time, so no single step
    * holds the page. Nothing is drawn until all of it is ready.
    */
   async function loadProducts() {
@@ -225,9 +220,22 @@ export async function createOrbScene(canvas: HTMLCanvasElement): Promise<OrbScen
   }
   let boxes: StageBoxes | null = null;
 
-  const target = { hero: 0, story: 0 };
   const current = { hero: 0, story: 0 };
-  let started = false;
+  // What stands behind the symbol's openings, in the page behind the canvas.
+  const night = document.querySelector<HTMLElement>("[data-night]");
+  const firstScene = document.querySelector<HTMLElement>("[data-window-first]");
+  const water = document.querySelector<HTMLElement>("[data-water]");
+  const written = new Map<HTMLElement, Record<string, string>>();
+  const lightParts = LIGHTS.map((l) => ({ ...l, tint: new THREE.Color(l.colour), rimTint: new THREE.Color(l.rimColour) }));
+  /** Writes a style only when it changes: most frames change nothing. */
+  const write = (el: HTMLElement | null, name: "clipPath" | "opacity" | "visibility" | "transform", value: string) => {
+    if (!el) return;
+    const known = written.get(el) ?? {};
+    if (known[name] === value) return;
+    known[name] = value;
+    written.set(el, known);
+    el.style[name] = value;
+  };
   let width = 1;
   let height = 1;
   let visible = true;
@@ -247,8 +255,7 @@ export async function createOrbScene(canvas: HTMLCanvasElement): Promise<OrbScen
   }
   let slowFrames = 0;
   let last = 0;
-  let shots: { hero: Shot; gone: Shot; rising: Shot; alone: Shot };
-  const lightParts = LIGHTS.map((l) => ({ ...l, tint: new THREE.Color(l.colour), rimTint: new THREE.Color(l.rimColour) }));
+  let shots: { hero: Shot; coming: Shot; alone: Shot };
   const cast = document.querySelector<HTMLElement>("[data-cast]");
 
   function compose() {
@@ -262,16 +269,16 @@ export async function createOrbScene(canvas: HTMLCanvasElement): Promise<OrbScen
     // it floats over the name it casts no contact shadow across the letters.
     const hero: Shot = { ...base, cx: frame.cx, cy: frame.cy, r: frame.r, shadow: frame.upright ? 1 : 0 };
     // While the products lead the symbol is not on stage at all. It comes
-    // back once, alone, in its own pause, and leaves before they return.
+    // back once, from further along the same way, alone in its own pause.
     const box = boxes?.symbol;
     const alone: Shot =
       box && box.h > 0
         ? { ...base, cx: (box.x + box.w / 2) / width, cy: (box.y + box.h / 2) / height, r: box.h / 2, ry: -0.5, light: 0.15, shadow: 0 }
         : { ...hero, cx: 0.5, cy: 0.42, shadow: 0 };
-    const gone: Shot = { ...hero, cy: hero.cy - PAN, r: hero.r * 0.8, ry: 0.5, shadow: 0 };
-    const rising: Shot = { ...alone, cy: alone.cy + PAN, r: alone.r * 0.85, ry: -0.95, rx: 0.34 };
+    // Wholly past the right edge, and a little further away.
+    const coming: Shot = { ...alone, cx: 1 + (alone.r * 0.75) / width, r: alone.r * 0.6, ry: -1.15, rx: 0.2 };
     hero.light = 0.22;
-    shots = { hero, gone, rising, alone };
+    shots = { hero, coming, alone };
   }
 
   const ease = (from: number, to: number, v: number) => THREE.MathUtils.smoothstep(v, from, to);
@@ -284,18 +291,22 @@ export async function createOrbScene(canvas: HTMLCanvasElement): Promise<OrbScen
   function render() {
     const h = current.hero;
     const p = current.story;
-    // Leaves as the first package rises; comes back as the last one leaves.
-    const away = ease(0, 1, h);
     const back = travel(3, p);
-    let shot = mix(shots.hero, shots.gone, away);
-    // It does not leave from there: the camera goes through it (see dive).
-    if (back > 0) shot = mix(shots.rising, shots.alone, back);
-    glass.group.visible = back > 0 || away < 1;
+    const gone = travel(4, p);
+    // 0..1 from the opening, through the symbol, into the first scene.
+    const u = REDUCED_MOTION || back > 0 ? 0 : h;
+    const shot = back > 0 ? mix(shots.coming, shots.alone, back) : { ...shots.hero };
+    // After its pause it scrolls up with its screen, straight and without the
+    // camera moving: it goes through the symbol only once, in the opening.
+    if (gone > 0) shot.cy -= gone;
+    glass.group.visible = (back > 0 && gone < 1) || h < 1;
 
-    // The opening: the symbol turns into place once, then follows the cursor.
-    const opening = (1 - away) * (back > 0 ? 0 : 1);
+    // The opening: the symbol turns into place once and follows the cursor,
+    // then holds still while the camera comes to it.
+    const calm = back > 0 ? 1 : 1 - smooth(0, 0.22, u);
+    const answering = back > 0 ? 0 : calm;
     const intro = REDUCED_MOTION ? 1 : THREE.MathUtils.smoothstep(elapsed, 0.15, 2.6);
-    shot.r *= 1 - (1 - intro) * 0.1 * opening;
+    shot.r *= 1 - (1 - intro) * 0.1 * answering;
 
     camera.fov = shot.fov;
     // Shift the window rather than the object, so the orbit stays centred.
@@ -310,31 +321,59 @@ export async function createOrbScene(canvas: HTMLCanvasElement): Promise<OrbScen
     camera.lookAt(0, 0, 0);
 
     // A slow drift of its own, plus a turn tied to the scroll in its pause.
-    const float = REDUCED_MOTION ? 0 : 1;
+    const float = REDUCED_MOTION ? 0 : calm;
     const turning = back > 0 && !REDUCED_MOTION ? Math.max(0, p - 0.76) * 5 : 0;
     glass.group.position.y = float * Math.sin(elapsed * 0.7) * 0.09;
     glass.group.rotation.set(
-      shot.rx + opening * pointer.sy * 0.09 + float * Math.sin(elapsed * 0.31) * 0.06,
-      shot.ry + turning + opening * (pointer.sx * 0.15 - (1 - intro) * 1.05) + float * Math.sin(elapsed * 0.23) * 0.16,
+      shot.rx + answering * pointer.sy * 0.09 + float * Math.sin(elapsed * 0.31) * 0.06,
+      shot.ry + turning + answering * (pointer.sx * 0.15 - (1 - intro) * 1.05) + float * Math.sin(elapsed * 0.23) * 0.16,
       shot.rz + float * Math.sin(elapsed * 0.19) * 0.04,
     );
     glass.uniforms.uLight.value = shot.light;
 
-    dive(p, distance, shot);
+    const hole = u > 0 ? approach(u, shot) : null;
+
+    // The first scene stands behind the symbol, seen only through it until the
+    // camera is through.
+    const first = u > 0 && u < 1 ? opening.read(glass.group, camera, width, height) : null;
+    const through = u >= 1 || back > 0 || REDUCED_MOTION || !!first?.covered;
+    if (first?.covered) glass.group.visible = false;
+    write(firstScene, "visibility", u > 0 || through ? "" : "hidden");
+    write(firstScene, "clipPath", through ? "" : (first?.clip ?? NOWHERE));
+    // The morning comes up inside the ring as the camera sets off.
+    write(firstScene, "opacity", through ? "" : smooth(0, 0.12, u).toFixed(3));
+    write(night, "visibility", through ? "hidden" : "");
 
     // The contact shadow tightens as the symbol drifts down towards it.
     shadow.sprite.position.set(0.55, -SYMBOL_RADIUS - 0.12, 0);
-    shadow.material.opacity = shot.shadow * (1 - float * Math.sin(elapsed * 0.7) * 0.15);
-    shadow.sprite.visible = glass.group.visible && passage(4, p) === 0;
+    shadow.material.opacity = shot.shadow * calm * (1 - float * Math.sin(elapsed * 0.7) * 0.15);
+    shadow.sprite.visible = glass.group.visible && gone === 0;
 
     const exposure = setLight(p);
+    placeProducts(h, p, hole);
+    placeClose(p);
+    renderer.getDrawingBufferSize(behind.uRes.value);
+    behind.uWipe.value = travel(0, p);
+    behind.uWipe2.value = travel(1, p);
+    behind.uClose.value = gone > 0 ? 1 : 0;
 
     renderer.clear();
-    renderer.render(scene, camera);
-    renderer.clearDepth();
-    placeProducts(h, p);
-    placeClose(p);
-    // Nothing of theirs on screen (the hero, the symbol's pause): no pass.
+    if (first && !first.covered) {
+      // Behind the ring: the sheet round the hole hides everything outside it,
+      // and the ribbon is drawn over what is left.
+      renderer.render(opening.mask, camera);
+      drawProducts(exposure);
+      renderer.clearDepth();
+      renderer.render(scene, camera);
+    } else {
+      renderer.render(scene, camera);
+      renderer.clearDepth();
+      drawProducts(exposure);
+    }
+  }
+
+  function drawProducts(exposure: number) {
+    // Nothing of theirs on screen (the opening, the symbol's pause): no pass.
     if (!staged || !products?.models.some((m) => m.pivot.visible)) return;
     // Products only: a filmic curve keeps the highlights on glass, metal and
     // white plastic from clipping; the symbol keeps its own tuned shading.
@@ -345,61 +384,58 @@ export async function createOrbScene(canvas: HTMLCanvasElement): Promise<OrbScen
   }
 
   /*
-   * The camera turns to face the ring, the ring opens
-   * into a tunnel of itself, and the scroll flies the camera through it.
+   * The camera sets off towards the opening and goes through it. The symbol
+   * does not move: the lens widens a little and the distance closes so that
+   * the ring grows at a steady rate. Returns where the hole is on screen.
    */
-  function dive(p: number, distance: number, shot: Shot) {
-    const u = Math.min(1, Math.max(0, (p - 0.8) / 0.145));
-    const going = u > 0 && u < 1;
-    tunnel.forEach((ring) => (ring.visible = going));
-    if (u <= 0 || travel(3, p) < 1) return;
-    glass.group.visible = u < 1;
-    const turn = smooth(0, 0.34, u);
-    const open = smooth(0.02, 0.42, u);
-    const gap = 2.3;
-    const end = -(tunnel.length * gap + 3);
-    const z = THREE.MathUtils.lerp(distance * Math.cos(shot.el), end, Math.pow(smooth(0.06, 1, u), 1.15));
-    camera.setViewOffset(width, height, (0.5 - shot.cx) * width * (1 - turn), (0.5 - shot.cy) * height * (1 - turn), width, height);
-    camera.fov = shot.fov + 48 * smooth(0.1, 0.7, u);
-    camera.updateProjectionMatrix();
-    camera.position.set(0, distance * Math.sin(shot.el) * (1 - turn), z);
-    camera.lookAt(0, 0, THREE.MathUtils.lerp(0, z - 10, turn));
-    glass.group.position.y *= 1 - turn;
-    const r = glass.group.rotation;
-    r.set(r.x * (1 - turn), r.y * (1 - turn), r.z * (1 - turn) + u * 1.6);
-    glass.uniforms.uLight.value = 0.15 + 0.85 * smooth(0.3, 0.9, u);
-    tunnel.forEach((ring, k) => {
-      const n = k + 1;
-      ring.position.set(0, 0, -n * gap * open);
-      ring.rotation.set(r.x, r.y, r.z + n * 0.52 * open + elapsed * 0.06 * (n % 2 ? 1 : -1));
-      ring.scale.setScalar(1 + Math.sin(n * 1.9) * 0.08 * open);
-    });
+  function approach(u: number, shot: Shot) {
+    const eased = lerp(u, smooth(0, 1, u), 0.5);
+    const goal = boxes?.slots[0];
+    // The way in bends towards where the first package will stand.
+    const gx = goal ? lerp(0.5, (goal.x + goal.w / 2) / width, 0.5) : 0.5;
+    const aim = smooth(0, 0.7, u);
+    const cx = lerp(shot.cx, gx, aim);
+    const cy = lerp(shot.cy, 0.5, aim);
+    const fov = shot.fov + 14 * smooth(0.1, 0.9, u);
+    const half = Math.tan(THREE.MathUtils.degToRad(fov / 2));
+    const from = (SYMBOL_RADIUS * (height / 2)) / (shot.r * half);
+    const d = (from + CURVE) * Math.pow((PAST + CURVE) / (from + CURVE), eased) - CURVE;
+    const turn = smooth(0, 0.3, u);
+    camera.fov = fov;
+    camera.setViewOffset(width, height, (0.5 - cx) * width, (0.5 - cy) * height, width, height);
+    camera.position.set(0, d * Math.sin(shot.el) * (1 - turn), d * Math.cos(shot.el));
+    camera.lookAt(0, 0, lerp(0, camera.position.z - 10, turn));
+    return { x: cx * width, y: cy * height };
   }
 
   /*
-   * Out of the light at the end of the tunnel the four packages come towards
-   * the reader and stand for the close: in a row, or two by two upright.
+   * The four packages rise from below with the close, as part of that screen,
+   * and stand there: in a row, or two by two upright.
    */
   function placeClose(p: number) {
     if (!staged || !products || products.models.length < 4) return;
+    const into = travel(4, p);
+    if (into <= 0) return;
     const upright = width / height < 1;
     const float = REDUCED_MOTION ? 0 : 1;
+    const below = (1 - into) * height;
     products.models.forEach((model, i) => {
-      const here = smooth(0.915 + i * 0.01, 0.96 + i * 0.012, p);
-      if (here <= 0) return;
       const base = upright ? Math.min(height * 0.23, width * 0.5) : Math.min(height * 0.43, width * 0.27);
-      const x = lerp(width / 2, upright ? width * (0.29 + (i % 2) * 0.42) : width * (0.5 + (i - 1.5) * 0.19), here);
-      const foot = lerp(height * 0.55, upright ? height * (i < 2 ? 0.52 : 0.78) : height * 0.775, here);
-      const size = base * model.height * lerp(0.08, 1, here);
+      const standX = upright ? width * (0.29 + (i % 2) * 0.42) : width * (0.5 + (i - 1.5) * 0.19);
+      const foot = upright ? height * (i < 2 ? 0.52 : 0.78) : height * 0.775;
+      const full = base * model.height;
+      const size = full * (0.84 + 0.16 * into);
       const bob = float * Math.sin(elapsed * 0.8 + i * 1.7) * 0.004;
-      const unitsX = (x / width - 0.5) * (width / height) * VIEW;
-      const unitsY = (0.5 - (foot - size / 2) / height - bob) * VIEW;
+      const unitsX = (standX / width - 0.5) * (width / height) * VIEW;
+      const unitsY = (0.5 - (foot + below - size / 2) / height - bob) * VIEW;
       const scale = (size / height) * VIEW;
       model.setOpacity(1);
       model.pivot.position.set(unitsX, unitsY, 0);
       model.pivot.scale.setScalar(scale);
-      model.pivot.rotation.set(0.03, (1 - here) * (i - 1.5) * 2.2 - (i - 1.5) * 0.12, 0);
-      model.setReflection(0.3 * here, unitsY - scale / 2);
+      model.pivot.rotation.set(0.03, (1 - into) * 0.9 - (i - 1.5) * 0.12, 0);
+      model.setReflection(0.1 * into, unitsY - scale / 2);
+      if (i === 0) radius.gel.value = (size * 0.156) / width;
+      if (i === 1) radius.serum.value = (size * 0.161) / width;
       model.setGesture(0);
       model.setAside(0);
       model.press(0, 0);
@@ -455,22 +491,21 @@ export async function createOrbScene(canvas: HTMLCanvasElement): Promise<OrbScen
   }
 
   /*
-   * The shortest trip that takes one package fully off an edge and brings the
-   * next fully in from the opposite one: the further they went, the longer
-   * the stage would stand empty. Both travel it together, so they stay apart.
+   * The shortest trip that takes one package fully off the left edge and brings
+   * the next fully in from the right: the further they went, the longer the
+   * stage would stand empty. Both travel it together, so they stay apart.
    */
-  function trip(i: number, axis: "x" | "y") {
+  function trip(i: number) {
     const [leaving, coming] = [i, i + 1].map((n) => {
-      const model = products!.models[n];
-      const look = POSES[n];
-      const pose = fit(model, boxes!.slots[n], look.lean, look.nod);
-      const c = Math.cos(look.lean);
-      const s = Math.abs(Math.sin(look.lean));
-      const half = (pose.size * (axis === "x" ? model.aspect * c + s : c + model.aspect * s)) / 2;
-      return { at: pose[axis], half: half * 1.15 };
+      const model = products!.models[Math.min(n, 3)];
+      const look = POSES[Math.min(n, 3)];
+      const pose = fit(model, boxes!.slots[Math.min(n, 3)], look.lean, look.nod);
+      const half = (pose.size * (model.aspect * Math.cos(look.lean) + Math.abs(Math.sin(look.lean)))) / 2;
+      return { at: pose.x, half: half * 1.15 };
     });
-    const span = axis === "x" ? width : height;
-    return Math.max(leaving.at + leaving.half, span - coming.at + coming.half);
+    // The last one leaves by itself: the symbol follows it in.
+    if (i === 3) return leaving.at + leaving.half;
+    return Math.max(leaving.at + leaving.half, width - coming.at + coming.half);
   }
 
   const lerp = THREE.MathUtils.lerp;
@@ -480,65 +515,59 @@ export async function createOrbScene(canvas: HTMLCanvasElement): Promise<OrbScen
   let dripping = -1;
 
   /*
-   * The packages travel as solid objects, never fading through one another.
-   * Each passage moves in its own way: the water carries the first off
-   * sideways as the second slides in, the second lifts away while the jar
-   * surfaces from below, the jar slides off as the tube swings down from the
-   * corner, and the tube rises out of the light with the symbol behind it.
-   * Each package has the stage to itself.
+   * The packages travel as solid objects, never fading through one another,
+   * and always the same way, as if the camera moved on along one counter: the
+   * one in front falls behind to the left, turning, while the next comes
+   * forward from the right. Between passages they keep drifting that way, and
+   * the camera's height changes gradually from one scene's view to the next.
+   * The first one is seen through the symbol before it is reached.
    */
-  function placeProducts(h: number, p: number) {
+  function placeProducts(h: number, p: number, hole: { x: number; y: number } | null) {
     // Nothing to place until the models have arrived.
     if (!staged || !products || products.models.length < 4 || !boxes || boxes.slots.length < 4) return;
     const float = REDUCED_MOTION ? 0 : 1;
-    const t = [travel(0, p), travel(1, p), travel(2, p)];
-    const trips = [trip(0, "x"), trip(1, "y"), trip(2, "x")];
+    const t = [travel(0, p), travel(1, p), travel(2, p), travel(3, p)];
+    const trips = [trip(0), trip(1), trip(2), trip(3)];
     let showCast = false;
+    let waterline = 0;
 
     products.models.forEach((model, i) => {
       const look = POSES[i];
       const hold = holdAt(i, p);
       const box = boxes!.slots[i];
-      const turned = lerp(look.from, look.to, smooth(0, 1, hold.t));
-      const pose: Pose = { ...fit(model, box, look.lean, look.nod), lean: look.lean, nod: look.nod, turn: turned };
-      // It keeps coming slightly closer for as long as it is on stage.
-      pose.size *= 0.94 + 0.06 * hold.t;
-
       const into = i === 0 ? 1 : t[i - 1];
-      const out = i < 3 ? t[i] : travel(3, p);
-      let shown = i === 0 ? out < 1 : into > 0 && out < 1;
-      const mirror = look.mirror * (i === 0 ? ease(0.8, 1, h) : 1);
+      const out = t[i];
+      const turned = lerp(look.from, look.to, smooth(0, 1, hold.t));
+      const nod = out > 0 ? lerp(look.nod, POSES[Math.min(i + 1, 3)].nod, out) : lerp(POSES[Math.max(i - 1, 0)].nod, look.nod, into);
+      const pose: Pose = { ...fit(model, box, look.lean, look.nod), lean: look.lean, nod, turn: turned };
+      // It keeps coming slightly closer for as long as it is on stage, and
+      // sits further back while it is on its way in or out.
+      pose.size *= (0.94 + 0.06 * hold.t) * (1 - 0.16 * (1 - into + out));
+      pose.x += float * (0.5 - hold.t) * width * 0.016;
+      pose.x += (1 - into) * (i ? trips[i - 1] : 0) - out * trips[i];
+      pose.lean *= 0.4 + 0.6 * into;
+      pose.turn += (1 - into) * 0.9 - out * 0.9;
 
-      if (i === 0) {
-        // Rises out of the water right behind the departing symbol.
-        const arrive = ease(0, 1, h);
-        pose.y += (1 - arrive) * height * PAN;
-        pose.turn -= (1 - arrive) * 0.9;
-        pose.x -= out * trips[0];
-        pose.lean += out * 0.4;
-        pose.turn -= out * 1.2;
-        shown &&= arrive > 0;
-      } else if (i === 1) {
-        pose.x += (1 - into) * trips[0];
-        pose.lean += (1 - into) * 0.5;
-        pose.turn += (1 - into) * 1.2;
-        pose.y -= out * trips[1];
-        pose.turn += out * 1.6;
-      } else if (i === 2) {
-        pose.y += (1 - into) * trips[1];
-        pose.turn -= (1 - into) * 1.6;
-        pose.x -= out * trips[2];
-        pose.turn -= out * 1.4;
-      } else {
-        pose.x += (1 - into) * trips[2];
-        pose.y -= (1 - into) * height * 0.28;
-        pose.lean -= (1 - into) * 0.8;
-        pose.turn += (1 - into) * 1.4;
-        pose.y -= out * height * PAN;
-        pose.lean += out * 0.35;
-        pose.turn += out * 0.9;
-        showCast = shown;
+      let shown = i === 0 ? out < 1 : into > 0 && out < 1;
+      let mirror = look.mirror;
+      if (i === 0 && !REDUCED_MOTION) {
+        const foot = pose.y + pose.size / 2;
+        if (h < 1 && boxes) {
+          // Far behind the ring at first, in the middle of its opening; it
+          // comes to its place as the camera arrives.
+          const settle = smooth(0.35, 0.95, h);
+          const from = hole ?? { x: shots.hero.cx * width, y: shots.hero.cy * height };
+          pose.size = lerp(shots.hero.r * 0.62, pose.size, Math.pow(smooth(0, 0.92, h), 1.3)) * smooth(0.02, 0.16, h);
+          pose.x = lerp(from.x, pose.x, settle);
+          pose.y = lerp(from.y, pose.y, settle);
+          pose.turn -= (1 - settle) * 0.5;
+          // The water it stands on comes with it.
+          waterline = (pose.y + pose.size / 2 - foot) * (1 - smooth(0.86, 1, h));
+        }
+        mirror *= ease(0.55, 0.95, h);
+        shown &&= h > 0.02;
       }
+      if (i === 3) showCast = shown;
 
       model.setOpacity(shown ? 1 : 0);
       if (!shown) {
@@ -562,6 +591,8 @@ export async function createOrbScene(canvas: HTMLCanvasElement): Promise<OrbScen
       const scale = (pose.size / height) * VIEW;
       model.pivot.position.set(unitsX, unitsY, 0);
       model.pivot.scale.setScalar(scale);
+      if (i === 0) radius.gel.value = (pose.size * 0.156) / width;
+      if (i === 1) radius.serum.value = (pose.size * 0.161) / width;
       model.pivot.rotation.set(pose.nod, pose.turn, pose.lean);
       // The surface meets the lowest point of the (possibly tipped) package.
       const low = (Math.cos(pose.lean) + model.aspect * Math.abs(Math.sin(pose.lean))) / 2;
@@ -593,6 +624,9 @@ export async function createOrbScene(canvas: HTMLCanvasElement): Promise<OrbScen
           `${(pose.y - pose.size / 2 + CAST_OFFSET[1] * pose.size).toFixed(1)}px,0) rotate(${(-pose.lean).toFixed(3)}rad)`;
       }
     });
+    write(water, "transform", `translate3d(0,${waterline.toFixed(1)}px,0)`);
+    // The water line the glass sees behind it (see grounds.ts).
+    behind.uHorizon.value = (boxes.slots[0].y + boxes.slots[0].h * 0.97 + waterline) / height;
     if (cast) cast.style.visibility = showCast ? "visible" : "hidden";
   }
 
@@ -620,11 +654,6 @@ export async function createOrbScene(canvas: HTMLCanvasElement): Promise<OrbScen
     pointer.sx += (pointer.x - pointer.sx) * follow;
     pointer.sy += (pointer.y - pointer.sy) * follow;
 
-    // Light damping hides wheel steps without detaching from the scroll.
-    const k = started ? 1 - Math.exp(-dt * 7.5) : 1;
-    started = true;
-    current.hero += (target.hero - current.hero) * k;
-    current.story += (target.story - current.story) * k;
     render();
 
     // Sustained slow frames: trade resolution for smoothness, once.
@@ -652,6 +681,7 @@ export async function createOrbScene(canvas: HTMLCanvasElement): Promise<OrbScen
   // Compile the symbol's shaders off the main thread before the first frame.
   await renderer.compileAsync(scene, camera);
 
+  document.documentElement.classList.add("has-opening");
   const resizeObserver = new ResizeObserver(resize);
   resizeObserver.observe(canvas.parentElement!);
   // The slots move with the panel and with late fonts.
@@ -683,8 +713,8 @@ export async function createOrbScene(canvas: HTMLCanvasElement): Promise<OrbScen
 
   return {
     setTimeline(hero: number, story: number) {
-      target.hero = THREE.MathUtils.clamp(hero, 0, 1);
-      target.story = THREE.MathUtils.clamp(story, 0, 1);
+      current.hero = THREE.MathUtils.clamp(hero, 0, 1);
+      current.story = THREE.MathUtils.clamp(story, 0, 1);
     },
     destroy() {
       destroyed = true;
@@ -698,6 +728,7 @@ export async function createOrbScene(canvas: HTMLCanvasElement): Promise<OrbScen
       shadow.material.dispose();
       products?.dispose();
       drop.dispose();
+      opening.dispose();
       environment?.dispose();
       renderer.dispose();
     },

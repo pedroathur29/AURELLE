@@ -5,9 +5,10 @@
  * joined by five passages. Passages are long and holds short, so the page is
  * nearly always moving with the finger and never cuts from frame to frame.
  *
- * Inside a passage the order is fixed: the words leave, the next ground grows
- * over the last while the packages travel (opaque, never through one
- * another), then the next words arrive.
+ * Inside a passage the order is fixed: the words leave, the next ground passes
+ * in from the right while the packages travel with it (opaque, never through
+ * one another), then the next words arrive. The last passage is the exception:
+ * it goes down, as the page does (see travel).
  */
 const clamp = (v: number) => Math.min(1, Math.max(0, v));
 export const smooth = (from: number, to: number, v: number) => {
@@ -20,7 +21,7 @@ export const PASSAGES: [number, number][] = [
   [0.27, 0.39], // drop to cream
   [0.45, 0.57], // cream to sunlight
   [0.63, 0.76], // sunlight to dusk: the symbol, alone
-  [0.82, 0.95], // through the symbol, to the four together
+  [0.82, 0.95], // the symbol scrolls up; the four rise from below
 ];
 
 /** Station i's resting point, for the progress rail. */
@@ -29,19 +30,23 @@ export const stationAt = (i: number) => (i === 0 ? 0.04 : (PASSAGES[i - 1][1] + 
 /** Linear 0..1 progress of a passage. */
 export const passage = (i: number, p: number) => clamp((p - PASSAGES[i][0]) / (PASSAGES[i][1] - PASSAGES[i][0]));
 
-/** How far the packages and grounds have travelled in a passage. */
-export const travel = (i: number, p: number) => smooth(0.06, 0.94, passage(i, p));
+/**
+ * How far the packages and grounds have travelled in a passage. The last one is
+ * linear: it is the page scrolling on, so it keeps step with the finger.
+ */
+export const travel = (i: number, p: number) => (i === 4 ? passage(i, p) : smooth(0.06, 0.94, passage(i, p)));
 
 /**
- * Words of station i (0..4; 5 is the close). h: 0..1 as the hero scrolls
- * away.
+ * Words of station i (0..4). h: 0..1 as the hero scrolls away. The symbol's
+ * words never fade out: they scroll up with their screen.
  */
 export function wordsAt(i: number, h: number, p: number) {
-  // Where the scene pans vertically (symbol and close), the words wait until
-  // what rises from below has passed their place, and leave early.
-  const from = i === 4 ? 0.72 : i === 5 ? 0.76 : 0.6;
-  const enter = i === 0 ? smooth(0.65, 1, h) : smooth(from, 0.99, passage(i - 1, p));
-  const leave = i === 4 ? smooth(0, 0.24, passage(i, p)) : i < 5 ? smooth(0.02, 0.4, passage(i, p)) : 0;
+  // They wait until the passing ground has crossed their place; the first ones
+  // until the camera is all but through the symbol.
+  // Tratar's tall word stands at the very edge, where the bottle leaves last.
+  const from = i === 1 ? 0.8 : 0.7;
+  const enter = i === 0 ? smooth(0.68, 0.98, h) : smooth(from, 0.99, passage(i - 1, p));
+  const leave = i < 4 ? smooth(0, 0.32, passage(i, p)) : 0;
   return { enter, leave };
 }
 
@@ -63,14 +68,11 @@ export const pipetteOut = (p: number) => smooth(0.182, 0.216, p) * (1 - smooth(0
 
 /*
  * How the scroll is shared out. Each pair is [timeline point, weight up to it]:
- * the serum's scene gets three times the scroll of its length, and the long way
- * through the symbol to the close a little less.
+ * the serum's scene gets some more scroll than its length, for the dropper.
  */
 const PACE: [number, number][] = [
   [0.18, 1],
-  [0.29, 3],
-  [0.63, 1],
-  [0.95, 0.8],
+  [0.29, 1.7],
   [1, 1],
 ];
 const TOTAL = PACE.reduce((sum, [to, weight], i) => sum + (to - (PACE[i - 1]?.[0] ?? 0)) * weight, 0);
