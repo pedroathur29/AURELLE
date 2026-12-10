@@ -1,3 +1,4 @@
+import { existsSync, readdirSync } from "node:fs";
 import { defineConfig, type Plugin } from "vite";
 import { renderCollection } from "./src/collection/render";
 
@@ -6,11 +7,15 @@ import { renderCollection } from "./src/collection/render";
  * before Vite processes the page, so its images are bundled like any other
  * and the products are in the HTML without JavaScript.
  */
+const catalog = new URL("./src/assets/products/catalog/", import.meta.url);
+
 const collection = (): Plugin => ({
   name: "aurelle-collection",
   transformIndexHtml: {
     order: "pre",
-    handler: (html) => html.replace("<!-- collection:items -->", renderCollection()),
+    // Only pictures that are really there are written into the page.
+    handler: (html) =>
+      html.replace("<!-- collection:items -->", renderCollection(new Set(existsSync(catalog) ? readdirSync(catalog) : []))),
   },
 });
 

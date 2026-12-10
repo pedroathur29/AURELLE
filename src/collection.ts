@@ -47,6 +47,7 @@ function initSheet(section: HTMLElement, grid: HTMLElement, cards: () => HTMLEle
   const sheet = section.querySelector<HTMLDialogElement>("[data-sheet]")!;
   const find = <T extends Element = HTMLElement>(name: string) => sheet.querySelector<T>(`[data-sheet-${name}]`)!;
   const photo = find<HTMLImageElement>("photo");
+  const pending = find("pending");
   let current: HTMLElement | null = null;
 
   // The photograph being left stays on top and dissolves into the new one.
@@ -64,12 +65,20 @@ function initSheet(section: HTMLElement, grid: HTMLElement, cards: () => HTMLEle
   const fill = (card: HTMLElement) => {
     dissolve();
     current = card;
-    const source =
-      card.querySelector<HTMLImageElement>(".product__photo") ??
-      card.querySelector<HTMLImageElement>(".product__cutout")!;
-    photo.src = source.getAttribute("src")!;
-    photo.alt = card.querySelector<HTMLImageElement>(".product__cutout")!.alt;
-    photo.classList.toggle("is-cutout", source.classList.contains("product__cutout"));
+    // The studio photograph, the one catalogue picture or the cut-out; a
+    // product whose picture is not made yet says so instead.
+    const image = (name: string) => card.querySelector<HTMLImageElement>(name);
+    const source = image(".product__photo") ?? image(".product__shot") ?? image(".product__cutout");
+    photo.hidden = !source;
+    pending.hidden = !!source;
+    if (source) {
+      photo.src = source.getAttribute("src")!;
+      photo.alt = (image(".product__cutout") ?? source).alt;
+      photo.classList.toggle("is-cutout", source.classList.contains("product__cutout"));
+    } else {
+      photo.removeAttribute("src");
+      photo.alt = "";
+    }
     find("step").textContent = card.querySelector(".product__step")!.textContent!.trim();
     find("name").textContent = card.querySelector(".product__name")!.textContent!.trim();
     find("price").textContent = card.querySelector(".product__price")!.textContent;

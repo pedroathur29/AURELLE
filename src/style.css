@@ -2209,6 +2209,45 @@ html.story-live:not(.has-opening) .ground--limpar {
 .product--low .product__cutout {
   height: 46%;
 }
+/* A catalogue picture is a whole photograph: it fills the card. */
+.product__shot {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* With a catalogue picture, the cut-out stays only for the routine's drawing. */
+.product__cutout:has(~ .product__shot) {
+  display: none;
+}
+/* No picture yet: the two rings and a plain note, on the step's tint. */
+.product__pending {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 1rem;
+  text-align: center;
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--taupe-ink);
+}
+.product__pending[hidden] {
+  display: none;
+}
+.product__pending svg {
+  width: 3.5rem;
+  height: 3.5rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 0.8;
+  opacity: 0.7;
+}
 /* The studio photograph waits for the product sheet. */
 .product__photo {
   display: none;
@@ -2256,6 +2295,7 @@ html.story-live:not(.has-opening) .ground--limpar {
   margin-top: 0.35rem;
   font-size: clamp(1.05rem, 1.6vw, 1.35rem);
   line-height: 1.2;
+  text-wrap: balance;
 }
 /* The name is the button; its target covers the whole card. */
 .product__open {
@@ -2791,6 +2831,36 @@ html:has(.sheet[open]) {
 }
 .routine__match .cta {
   margin-top: 1rem;
+}
+.routine__also {
+  margin-top: 1.25rem;
+  font-size: 0.82rem;
+}
+.routine__also[hidden] {
+  display: none;
+}
+.routine__also p {
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--taupe-ink);
+}
+.routine__also ul {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  column-gap: 1.25rem;
+  margin: 0.15rem 0 0;
+  padding: 0;
+}
+.routine__also a {
+  display: inline-block;
+  padding-block: 0.45rem;
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+  text-decoration-thickness: 1px;
 }
 .routine__note {
   grid-area: note;

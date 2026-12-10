@@ -50,6 +50,26 @@ export function initRoutine() {
       event.preventDefault();
       show(card);
     });
+    // The other products of the same step, each a way to its card.
+    const others = Array.from(
+      document.querySelectorAll<HTMLElement>(`[data-product][data-step="${card.dataset.step}"]`),
+    ).filter((other) => other !== card);
+    const also = find("also", panel);
+    also.hidden = !others.length;
+    find("also-list", also).append(
+      ...others.map((other) => {
+        const item = document.createElement("li");
+        const link = document.createElement("a");
+        link.href = "#" + other.id;
+        link.textContent = other.querySelector(".product__name")!.textContent!.trim();
+        link.addEventListener("click", (event) => {
+          event.preventDefault();
+          show(other);
+        });
+        item.append(link);
+        return item;
+      }),
+    );
     result.append(panel);
 
     const source = card.querySelector<HTMLImageElement>(".product__cutout")!;

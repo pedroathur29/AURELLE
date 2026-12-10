@@ -12,29 +12,46 @@ const escape = (s: string) =>
 export const formatPrice = (value: number) =>
   "R$ " + value.toFixed(2).replace(".", ",").replace(/\B(?=(\d{3})+(?!\d))/g, ".");
 
-function card(product: Product) {
+/* A card's picture: the cut-out (with its studio photograph for the sheet),
+   the one catalogue picture, or the note that it is still being made. */
+function pictures(product: Product, files: ReadonlySet<string>) {
+  // A compressed copy (.webp) of the picture wins over the file as received.
+  const file = product.file && [product.file.replace(/\.png$/, ".webp"), product.file].find((f) => files.has(f));
+  const shot = file
+    ? `<img class="product__shot" src="/src/assets/products/catalog/${escape(file)}" width="800" height="1000" alt="${escape(product.name)}" loading="lazy" decoding="async" />`
+    : "";
+  if (product.image) {
+    const { src, width, height, alt } = product.image;
+    const photo = product.photo && !shot
+      ? `
+              <img class="product__photo" src="${escape(product.photo.src)}" width="${product.photo.width}" height="${product.photo.height}" style="object-position: ${product.photo.focus}" alt="" loading="lazy" decoding="async" />`
+      : "";
+    return `<img class="product__cutout" src="${escape(src)}" width="${width}" height="${height}" alt="${escape(alt)}" loading="lazy" decoding="async" />${shot}${photo}`;
+  }
+  if (shot) return shot;
+  return `<span class="product__pending">
+                <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="20" cy="22" r="12.5" /><circle cx="28" cy="26" r="12.5" /></svg>
+                Imagem em breve
+              </span>`;
+}
+
+function card(product: Product, files: ReadonlySet<string>) {
   const step = STEPS.find((s) => s.id === product.step)!;
   const stepNo = STEPS.indexOf(step) + 1;
   const id = escape(product.slug);
-  const { src, width, height, alt } = product.image;
   // A low, wide package stands less tall than a bottle or a tube.
-  const low = width / height > 0.7;
+  const low = !!product.image && product.image.width / product.image.height > 0.7;
   return `
           <li id="produto-${id}" class="product${low ? " product--low" : ""}" data-product data-step="${product.step}"${
             product.need ? ` data-need="${product.need}"` : ""
           }>
             <div class="product__stage">
-              <img class="product__cutout" src="${escape(src)}" width="${width}" height="${height}" alt="${escape(alt)}" loading="lazy" decoding="async" />${
-                product.photo
-                  ? `
-              <img class="product__photo" src="${escape(product.photo.src)}" width="${product.photo.width}" height="${product.photo.height}" style="object-position: ${product.photo.focus}" alt="" loading="lazy" decoding="async" />`
-                  : ""
-              }
+              ${pictures(product, files)}
               <span class="product__more" aria-hidden="true"></span>
             </div>
             <p class="product__step">${step.number} · ${escape(step.label)}</p>
             <h3 class="product__name">
-              <button class="product__open" type="button" data-product-open aria-haspopup="dialog">${escape(product.name)}</button>
+              <button class="product__open" type="button" data-product-open aria-haspopup="dialog">${escape(product.name).replace(/FPS (\d+)/, "FPS&nbsp;$1")}</button>
             </h3>
             <p class="product__price">${formatPrice(product.price)}</p>
             <div class="product__desc">
@@ -42,8 +59,7 @@ function card(product: Product) {
               <dl class="product__facts">
                 <div><dt>Na rotina</dt><dd>Passo ${stepNo} de ${STEPS.length}: ${escape(step.label.toLowerCase())}</dd></div>
                 <div><dt>Destaques</dt><dd>${product.highlights.map(escape).join(" · ")}</dd></div>
-                <div><dt>Embalagem</dt><dd>${escape(product.packaging)}</dd></div>
-              </dl>
+${product.packaging ? `                <div><dt>Embalagem</dt><dd>${escape(product.packaging)}</dd></div>\n` : ""}              </dl>
             </div>
           </li>`;
 }
@@ -54,7 +70,10 @@ const sheet = `
         <dialog class="sheet" data-sheet aria-labelledby="ficha-nome">
           <button type="button" class="sheet__close" data-sheet-close aria-label="Fechar">×</button>
           <div class="sheet__inner">
-            <div class="sheet__visual"><img data-sheet-photo alt="" /></div>
+            <div class="sheet__visual">
+              <img data-sheet-photo alt="" />
+              <p class="product__pending" data-sheet-pending hidden>Imagem em breve</p>
+            </div>
             <div class="sheet__body" data-sheet-body>
               <p class="product__step" data-sheet-step></p>
               <h3 id="ficha-nome" class="sheet__name" data-sheet-name></h3>
@@ -70,7 +89,8 @@ const sheet = `
           </div>
         </dialog>`;
 
-export function renderCollection(products: Product[] = PRODUCTS) {
+/** `files` are the pictures that exist in src/assets/products/catalog. */
+export function renderCollection(files: ReadonlySet<string> = new Set(), products: Product[] = PRODUCTS) {
   // Only steps that have products get a filter.
   const steps = STEPS.filter((s) => products.some((p) => p.step === s.id));
   const filter = (id: string, label: string, n: number, on: boolean) =>
@@ -88,6 +108,6 @@ export function renderCollection(products: Product[] = PRODUCTS) {
           </div>
           <p class="collection__count" data-collection-count aria-live="polite">${plural(products.length)}</p>
         </div>
-        <ol class="collection__grid" data-collection-grid>${products.map(card).join("")}
+        <ol class="collection__grid" data-collection-grid>${products.map((p) => card(p, files)).join("")}
         </ol>${sheet}`;
 }
