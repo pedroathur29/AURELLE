@@ -8,10 +8,8 @@ const REASONS: Record<string, string> = {
 };
 
 /**
- * Name, price and photograph come from the collection cards, which stay the
- * one source. All four recommendations are built up front and stacked, so the
- * area keeps the height of the tallest at any width and choosing one moves
- * nothing. Choosing never scrolls the page.
+ * Name and price come from the collection cards, which stay the
+ * one source. Each recommendation is built up front inside its own panel. Choosing never scrolls the page.
  */
 export function initRoutine() {
   const section = document.getElementById("rotina")!;
@@ -19,8 +17,6 @@ export function initRoutine() {
     from.querySelector<T>("[data-routine-" + name + "]")!;
   const inputs = Array.from(section.querySelectorAll<HTMLInputElement>("input[name='need']"));
   const template = find<HTMLTemplateElement>("template");
-  const result = find("result");
-  const photos = find("photos");
 
   const show = (card: HTMLElement) => {
     // A filter may be hiding the card: show the whole collection first.
@@ -70,31 +66,19 @@ export function initRoutine() {
         return item;
       }),
     );
-    result.append(panel);
+    input.closest(".need")!.querySelector("[data-routine-slot]")!.append(panel);
 
-    const source = card.querySelector<HTMLImageElement>(".product__cutout")!;
-    const photo = document.createElement("img");
-    photo.className = "routine__photo";
-    photo.dataset.need = input.value;
-    photo.loading = "lazy";
-    photo.decoding = "async";
-    photo.alt = source.alt;
-    photo.src = source.getAttribute("src")!;
-    photos.append(photo);
-
-    return [{ input, need, name, panel, photo }];
+    return [{ input, need, name, panel }];
   });
 
   const select = (input: HTMLInputElement) => {
     const chosen = options.find((o) => o.input === input);
     if (!chosen) return;
-    // Drives the section's tint and which drawing is shown.
+    // Drives the section's tint.
     section.dataset.view = input.value;
     options.forEach((o) => {
       o.panel.classList.toggle("is-active", o === chosen);
-      o.photo.classList.toggle("is-active", o === chosen);
     });
-    find("empty").classList.add("is-gone");
     find("status").textContent = `${chosen.need}: produto recomendado, ${chosen.name}.`;
   };
 

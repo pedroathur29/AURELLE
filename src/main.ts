@@ -4,11 +4,9 @@ import { initNav } from "./nav";
 import { initNewsletter } from "./newsletter";
 import { initRoutine } from "./routine";
 import { initCollection } from "./collection";
-import { initEssence } from "./essence";
 
 initNav();
 initCollection();
-initEssence();
 initRoutine();
 initNewsletter();
 initHeaderScroll();

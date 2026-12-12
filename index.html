@@ -279,97 +279,76 @@
         <!-- collection:items -->
       </section>
 
-      <section id="essencia" class="essence" aria-labelledby="essencia-titulo" data-essence>
-        <!-- The brand's two rings: nature and science come together as the
-             section scrolls into place (essence.ts writes --meet). -->
-        <div class="essence__meet" aria-hidden="true">
-          <span class="essence__term essence__term--left">Natureza</span>
-          <svg class="essence__rings" viewBox="0 0 240 140">
-            <circle class="essence__ring essence__ring--left" cx="86" cy="70" r="56" />
-            <circle class="essence__ring essence__ring--right" cx="154" cy="70" r="56" />
-            <circle class="essence__core" cx="120" cy="70" r="3" />
-          </svg>
-          <span class="essence__term essence__term--right">Ciência</span>
+      <section id="essencia" class="essence" aria-labelledby="essencia-titulo">
+        <div class="essence__inner">
+          <div class="essence__media">
+            <img class="essence__photo" src="/src/assets/textures/essencia.webp" width="1376" height="768" alt="Um ramo de folhas verdes, uma placa de Petri e um tubo de ensaio sobre pedra travertino." loading="lazy" decoding="async" />
+            <img class="essence__symbol" src="/src/assets/symbol.webp" width="720" height="720" alt="O símbolo da AURELLE: duas fitas entrelaçadas em anel." loading="lazy" decoding="async" />
+          </div>
+          <div class="essence__intro">
+            <p class="essence__kicker">Nossa essência</p>
+            <h2 id="essencia-titulo" class="essence__heading">Duas fitas, um só <em>equilíbrio.</em></h2>
+            <p class="essence__lead">
+              <span>O símbolo da AURELLE são duas fitas que se entrelaçam. Uma é a cosmética botânica que nos inspira; a outra, a ciência cosmética que dá forma a cada fórmula. Nenhuma pesa mais que a outra: é esse encontro que chamamos de ciência do equilíbrio.</span>
+            </p>
+          </div>
         </div>
-
-        <div class="essence__intro">
-          <p class="essence__kicker">Nossa essência</p>
-          <h2 id="essencia-titulo" class="essence__heading">Duas fitas, <em>um só equilíbrio.</em></h2>
-          <p class="essence__lead">
-            O símbolo da AURELLE são duas fitas que se entrelaçam. Uma é a cosmética botânica que
-            nos inspira; a outra, a ciência cosmética que dá forma a cada fórmula. Nenhuma pesa
-            mais que a outra: é esse encontro que chamamos de ciência do equilíbrio.
-          </p>
-        </div>
-
-        <!-- The symbol as photographed, opening from its own ring. -->
-        <ol class="essence__points">
-          <li>
-            <span class="essence__medal" aria-hidden="true"><span class="essence__numeral">4</span></span>
-            <h3>Gestos, nada a mais</h3>
-            <p>Cada produto tem um papel na rotina, e nenhum repete o outro.</p>
-          </li>
-          <li>
-            <span class="essence__medal" aria-hidden="true">
-              <svg class="essence__texture" viewBox="0 0 96 40" aria-hidden="true">
-              <path d="M2 10C18 2 30 18 48 10S78 2 94 10" />
-              <path d="M2 20C18 12 30 28 48 20S78 12 94 20" />
-              <path d="M2 30C18 22 30 38 48 30S78 22 94 30" />
-            </svg>
-            </span>
-            <h3>Texturas para todo dia</h3>
-            <p>Gel suave, sérum leve, creme macio e protetor de toque seco: pensados para o uso diário, sem pesar.</p>
-          </li>
-          <li>
-            <span class="essence__medal" aria-hidden="true"><span class="essence__swatches"><i></i><i></i><i></i><i></i></span></span>
-            <h3>Uma paleta que acalma</h3>
-            <p>Vidro fosco, metal champanhe e tons de marfim, areia e rosé nas embalagens.</p>
-          </li>
-        </ol>
-
+        <dl class="essence__facts">
+          <div><dt>Gestos na rotina</dt><dd>4</dd></div>
+          <div><dt>Produtos na coleção</dt><dd>12</dd></div>
+          <div><dt>Opções em cada etapa</dt><dd>3</dd></div>
+        </dl>
       </section>
 
       <section id="rotina" class="routine" data-view="">
         <div class="routine__inner">
           <div class="routine__head">
-            <h2>Descubra <em>sua rotina</em></h2>
-            <p>O que a sua pele pede agora? Escolha uma necessidade.</p>
+            <div>
+              <p class="routine__kicker">Sua rotina</p>
+              <h2>Descubra <em>sua rotina</em></h2>
+            </div>
+            <p>O que a sua pele pede agora? Abra uma necessidade e veja por onde começar.</p>
           </div>
 
           <fieldset class="routine__choices">
             <legend class="sr-only">Necessidade do momento</legend>
-            <label class="need">
-              <input class="sr-only" type="radio" name="need" value="hidratacao" aria-controls="routine-result" checked />
-              <span class="need__word">Hidratação</span>
-              <span class="need__hint">Conforto que permanece</span>
-            </label>
-            <label class="need">
-              <input class="sr-only" type="radio" name="need" value="luminosidade" aria-controls="routine-result" />
-              <span class="need__word">Luminosidade</span>
-              <span class="need__hint">Leveza para revelar a pele</span>
-            </label>
-            <label class="need">
-              <input class="sr-only" type="radio" name="need" value="equilibrio" aria-controls="routine-result" />
-              <span class="need__word">Equilíbrio</span>
-              <span class="need__hint">Começar com uma limpeza suave</span>
-            </label>
-            <label class="need">
-              <input class="sr-only" type="radio" name="need" value="protecao-solar" aria-controls="routine-result" />
-              <span class="need__word">Proteção Solar</span>
-              <span class="need__hint">Fechar a rotina do dia</span>
-            </label>
+            <div class="routine__panels">
+              <div class="need">
+                <label class="need__pick">
+                  <input class="sr-only" type="radio" name="need" value="hidratacao" checked />
+                  <img src="/src/assets/textures/creme.webp" alt="" loading="lazy" decoding="async" />
+                  <span class="need__word">Hidratação</span>
+                </label>
+                <div class="need__body" data-routine-slot></div>
+              </div>
+              <div class="need">
+                <label class="need__pick">
+                  <input class="sr-only" type="radio" name="need" value="luminosidade" />
+                  <img src="/src/assets/textures/serum.webp" alt="" loading="lazy" decoding="async" />
+                  <span class="need__word">Luminosidade</span>
+                </label>
+                <div class="need__body" data-routine-slot></div>
+              </div>
+              <div class="need">
+                <label class="need__pick">
+                  <input class="sr-only" type="radio" name="need" value="equilibrio" />
+                  <img src="/src/assets/textures/gel.webp" alt="" loading="lazy" decoding="async" />
+                  <span class="need__word">Equilíbrio</span>
+                </label>
+                <div class="need__body" data-routine-slot></div>
+              </div>
+              <div class="need">
+                <label class="need__pick">
+                  <input class="sr-only" type="radio" name="need" value="protecao-solar" />
+                  <img src="/src/assets/textures/protetor.webp" alt="" loading="lazy" decoding="async" />
+                  <span class="need__word">Proteção Solar</span>
+                </label>
+                <div class="need__body" data-routine-slot></div>
+              </div>
+            </div>
           </fieldset>
 
-          <div class="routine__stage">
-            <div class="routine__visual">
-              <div class="routine__photos" data-routine-photos></div>
-            </div>
-
-            <p class="sr-only" role="status" data-routine-status></p>
-            <div id="routine-result" class="routine__result" data-routine-result>
-              <p class="routine__empty" data-routine-empty>Sua recomendação aparece aqui.</p>
-              <!-- One panel per need is built from this (routine.ts). All of them
-                   share a cell, so the tallest sets the height once. -->
+          <p class="sr-only" role="status" data-routine-status></p>
               <template data-routine-template>
                 <div class="routine__match">
                   <p class="routine__kicker">Para <span data-routine-need></span>, recomendamos</p>
@@ -391,8 +370,6 @@
                   </div>
                 </div>
               </template>
-            </div>
-          </div>
 
           <p class="routine__note">AURELLE é um projeto conceitual de portfólio: não há venda.</p>
         </div>
