@@ -3438,3 +3438,21 @@ html.story-live .story-skip {
     transform-origin: left;
   }
 }
+
+/* The product sheet and the filtered shelf move at the routine panels' pace. */
+@media (prefers-reduced-motion: no-preference) {
+  .sheet[open] {
+    animation: sheet-in 0.9s cubic-bezier(0.25, 1, 0.5, 1);
+  }
+  .sheet[open]::backdrop {
+    animation: fade-in 0.9s ease;
+  }
+  .sheet.is-closing::backdrop {
+    opacity: 0;
+    animation: none;
+    transition: opacity 0.6s ease;
+  }
+  .product.is-entering {
+    animation: product-in 0.9s cubic-bezier(0.25, 1, 0.5, 1) both;
+  }
+}

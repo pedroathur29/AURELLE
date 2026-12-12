@@ -14,28 +14,39 @@ export function initCollection() {
   // From here on the details live in the sheet, not under each card.
   section.dataset.ready = "";
 
+  let swap: Animation | undefined;
+
+  const apply = (button: HTMLButtonElement) => {
+    const step = button.dataset.filter!;
+    cards().forEach((card) => {
+      card.hidden = !!step && card.dataset.step !== step;
+      card.classList.remove("is-entering");
+      if (!card.hidden && !REDUCED_MOTION) {
+        void card.offsetWidth;
+        card.classList.add("is-entering");
+      }
+    });
+    const shown = cards().filter((c) => !c.hidden).length;
+    count.textContent = shown === 1 ? "1 produto" : `${shown} produtos`;
+    // Keep the filters in view when the list gets shorter.
+    if (section.getBoundingClientRect().top < 0) section.scrollIntoView({ block: "start" });
+  };
+
   filters.forEach((button) => {
     button.addEventListener("click", () => {
-      const step = button.dataset.filter!;
+      if (button.getAttribute("aria-pressed") === "true") return;
       filters.forEach((b) => b.setAttribute("aria-pressed", String(b === button)));
-      cards().forEach((card) => {
-        const show = !step || card.dataset.step === step;
-        const was = !card.hidden;
-        card.hidden = !show;
-        // Cards that come back rise in; the rest re-settle in place.
-        if (show && !was && !REDUCED_MOTION) {
-          card.classList.remove("is-entering");
-          void card.offsetWidth;
-          card.classList.add("is-entering");
-        }
-      });
-      const shown = cards().filter((c) => !c.hidden).length;
-      count.textContent = shown === 1 ? "1 produto" : `${shown} produtos`;
       // On a phone the filters scroll sideways: bring the chosen one into view.
       const rail = button.parentElement!;
       rail.scrollTo({ left: button.offsetLeft - rail.offsetLeft - 24, behavior: REDUCED_MOTION ? "auto" : "smooth" });
-      // Keep the filters in view when the list gets shorter.
-      if (section.getBoundingClientRect().top < 0) section.scrollIntoView({ block: "start" });
+      if (REDUCED_MOTION) return apply(button);
+      // The old selection fades away before the new one rises.
+      swap?.cancel();
+      const fade = (swap = grid.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 350, easing: "ease", fill: "forwards" }));
+      fade.onfinish = () => {
+        apply(button);
+        fade.cancel();
+      };
     });
   });
 
@@ -114,7 +125,31 @@ function initSheet(section: HTMLElement, grid: HTMLElement, cards: () => HTMLEle
     sheet.showModal();
     sheet.scrollTop = 0;
   });
-  find("close").addEventListener("click", () => sheet.close());
+  // The sheet leaves the way it came instead of vanishing.
+  let closing = false;
+  const dismiss = () => {
+    if (closing) return;
+    if (REDUCED_MOTION) return sheet.close();
+    closing = true;
+    grid.querySelector(".is-open")?.classList.remove("is-open");
+    sheet.classList.add("is-closing");
+    const leave = sheet.animate([{ opacity: 1, translate: "0 0" }, { opacity: 0, translate: "0 2rem" }], {
+      duration: 600,
+      easing: "cubic-bezier(0.45, 0, 0.15, 1)",
+      fill: "forwards",
+    });
+    leave.onfinish = () => {
+      sheet.close();
+      sheet.classList.remove("is-closing");
+      leave.cancel();
+      closing = false;
+    };
+  };
+  sheet.addEventListener("cancel", (event) => {
+    event.preventDefault();
+    dismiss();
+  });
+  find("close").addEventListener("click", dismiss);
   find("prev").addEventListener("click", () => walk(-1));
   find("next").addEventListener("click", () => walk(1));
   sheet.addEventListener("keydown", (event) => {
@@ -123,12 +158,11 @@ function initSheet(section: HTMLElement, grid: HTMLElement, cards: () => HTMLEle
   });
   // A click on the backdrop lands on the dialog itself.
   sheet.addEventListener("click", (event) => {
-    if (event.target === sheet) sheet.close();
+    if (event.target === sheet) dismiss();
   });
   // Leave the reader beside the product they ended on.
   sheet.addEventListener("close", () => {
-    // A frame later, so the cross is seen turning back into a plus.
-    requestAnimationFrame(() => grid.querySelector(".is-open")?.classList.remove("is-open"));
+    grid.querySelector(".is-open")?.classList.remove("is-open");
     current?.querySelector<HTMLElement>("[data-product-open]")?.focus({ preventScroll: true });
     current?.scrollIntoView({ block: "nearest" });
   });
