@@ -16,7 +16,7 @@ import * as THREE from "three";
 export const behind = {
   /** The canvas in device pixels. */
   uRes: { value: new THREE.Vector2(1, 1) },
-  /** The water line of the first scene, as a fraction from the top. */
+  /** Where the first scene's backdrop turns into its floor, from the top. */
   uHorizon: { value: 0.8 },
   /** 0..1: the dark bench passing in from the right. */
   uWipe: { value: 0 },
@@ -94,13 +94,9 @@ vec3 ground(vec2 q, float soft) {
       ? mix(rgb(243.0, 241.0, 232.0), rgb(235.0, 238.0, 226.0), clamp(q.y * 2.0, 0.0, 1.0))
       : mix(rgb(235.0, 238.0, 226.0), rgb(225.0, 236.0, 221.0), clamp(q.y * 2.0 - 1.0, 0.0, 1.0));
   }
-  vec3 col = mix(rgb(238.0, 244.0, 234.0), rgb(213.0, 228.0, 208.0), clamp(q.y / 0.8, 0.0, 1.0));
-  float d = clamp((q.y - uHorizon) / max(0.2, 2.1 - uHorizon), 0.0, 1.0);
-  vec3 water = rgb(185.0, 207.0, 180.0);
-  water = d < 0.26
-    ? mix(water, vec3(1.0), 0.45 * (1.0 - d / 0.26))
-    : mix(water, rgb(24.0, 48.0, 30.0), 0.66 * (d - 0.26) / 0.74);
-  col = mix(col, water, smoothstep(uHorizon - soft, uHorizon + soft, q.y));
+  // The first scene: a seamless backdrop, the wall turning into the floor
+  // with no line between them.
+  vec3 col = mix(rgb(240.0, 243.0, 235.0), rgb(214.0, 225.0, 209.0), smoothstep(0.1, uHorizon + 0.15, q.y));
   if (uWipe > 0.0) col = mix(col, bench(q), passed(q, uWipe));
   if (uWipe2 > 0.0) col = mix(col, rgb(228.0, 231.0, 214.0), passed(q, uWipe2));
   return col;

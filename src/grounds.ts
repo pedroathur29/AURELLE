@@ -2,7 +2,7 @@
  * The grounds behind the story: one continuous journey.
  *
  *   Hero      night over the water, the symbol its only light
- *   Limpar    morning on the water, first seen through the symbol
+ *   Limpar    morning light on a seamless ground, first seen through the symbol
  *   Tratar    a deep green bench
  *   Hidratar  cream
  *   Proteger  sunlight; the tube throws its shadow on the wall
@@ -22,7 +22,7 @@ import creamUrl from "./assets/textures/cream.webp?url";
 import grainUrl from "./assets/textures/grain.webp?url";
 import { whenNeeded } from "./idle";
 import { heroFrame, measureStage } from "./storyStage";
-import { passage, smooth, travel } from "./storyTimeline";
+import { holdAt, passage, smooth, travel } from "./storyTimeline";
 
 const TEXTURES = { water: waterUrl, cream: creamUrl, grain: grainUrl };
 const REDUCED_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -34,9 +34,8 @@ export function createGrounds(stage: HTMLElement) {
     inner: el.firstElementChild as HTMLElement,
   }));
   const pick = <T extends Element = HTMLElement>(name: string) => root.querySelector<T>(`[data-${name}]`)!;
-  const ripples = pick<SVGSVGElement>("ripples");
-  const rings = Array.from(ripples.querySelectorAll<SVGCircleElement>("circle"));
   const beam = pick("beam");
+  const morning = pick("morning");
   const cream = pick("cream");
   const sunlight = pick("sunlight");
   const fps = pick("fps");
@@ -98,13 +97,9 @@ export function createGrounds(stage: HTMLElement) {
     tube = { x: tubeBox.x + tubeBox.w / 2, y: tubeBox.y + tubeBox.h / 2, r: Math.hypot(width, height) };
     shield.style.left = tube.x + "px";
     shield.style.top = tube.y + "px";
-    // The water line meets the foot of the bottle.
+    // The backdrop turns into the floor at the foot of the bottle.
     horizon = bottle.y + bottle.h * 0.97;
     root.style.setProperty("--horizon", horizon.toFixed(1) + "px");
-    ripples.style.left = bottle.x + bottle.w / 2 - bottle.h * 0.42 + "px";
-    ripples.style.top = horizon - bottle.h * 0.07 + "px";
-    ripples.style.width = bottle.h * 0.84 + "px";
-    ripples.style.height = bottle.h * 0.14 + "px";
     // The serum stands on the bench's polished top.
     pick("bench").style.top = serum.y + serum.h - serum.h * 0.04 + "px";
   };
@@ -130,9 +125,8 @@ export function createGrounds(stage: HTMLElement) {
       orbit.style.transform = `rotate(${(h * 50).toFixed(2)}deg) scale(${(1 + smooth(0, 0.5, h) * 1.4).toFixed(3)})`;
       mirror.style.opacity = (0.7 * (1 - smooth(0, 0.45, h))).toFixed(3);
     }
-    ripples.style.opacity = smooth(0.84, 1, h).toFixed(3);
 
-    // Limpar: a light mist lies on the water as the camera arrives, and the
+    // Limpar: a light mist lies on the ground as the camera arrives, and the
     // gesture wipes it clear from left to right as its word comes, a glint
     // riding on the front of the wipe. It is done by the time the scene rests.
     const clean = REDUCED_MOTION ? 1 : smooth(0.82, 1, h) * 0.85 + smooth(0, 0.035, p) * 0.15;
@@ -170,17 +164,13 @@ export function createGrounds(stage: HTMLElement) {
       inner.style.transform = REDUCED_MOTION ? "" : `translate3d(${((1 - u) * 4).toFixed(2)}%,0,0) scale(${(1 + (1 - u) * 0.09).toFixed(4)})`;
     });
 
-    // Water: faint rings spread from the foot of the bottle while it holds.
-    if (top === 0) {
-      rings.forEach((ring, i) => {
-        const wave = (p * 12 + i / rings.length) % 1;
-        ring.style.transform = `scale(${(0.2 + wave * 0.8).toFixed(3)})`;
-        ring.style.opacity = (Math.sin(wave * Math.PI) * 0.28).toFixed(3);
-      });
-    }
 
     // Slow movements inside each scene, so a hold is never a still frame.
     const span = (from: number, to: number) => (REDUCED_MOTION ? 0.5 : smooth(from, to, p));
+    // Limpar: a wide band of morning light drifts across the
+    // backdrop while the bottle holds.
+    const dawn = REDUCED_MOTION ? 0.5 : holdAt(0, p).t;
+    morning.style.transform = `translate3d(${(dawn * 14 - 7).toFixed(2)}vw,0,0) rotate(-24deg)`;
     // Tratar: the shaft of light crosses the bench and gathers on the serum.
     beam.style.transform = `translate3d(${(span(0.12, 0.39) * 16 - 8).toFixed(2)}vw,0,0) rotate(24deg)`;
     beam.style.opacity = (0.45 + span(0.16, 0.3) * 0.55).toFixed(3);

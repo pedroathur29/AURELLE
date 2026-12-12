@@ -1031,11 +1031,22 @@ p {
 }
 .act--limpar .act__copy {
   left: var(--edge);
-  top: 29%;
-  width: 46%;
+  top: 24%;
+  width: 50%;
 }
+/* The word carries the left half of the screen, so the scene is not a small
+   caption beside an empty middle. */
 .act--limpar .act__gesture {
-  font-size: clamp(3.5rem, min(11.5vw, 19vh), 11rem);
+  font-size: clamp(3.5rem, min(13vw, 25vh), 14rem);
+}
+.act--limpar .act__line {
+  font-size: clamp(1.4rem, 2.4vw, 2.35rem);
+}
+/* Narrower, the valve's call-out comes closer: the word stops short of it. */
+@media (max-width: 1299px) {
+  .act--limpar .act__gesture {
+    font-size: clamp(3.5rem, min(10vw, 25vh), 14rem);
+  }
 }
 
 /* 2. The bench, in the dark: the serum close, the word set on its side up the
@@ -1503,7 +1514,9 @@ p {
    symbol's opening. Until the 3D scene is there to cut it, it comes up as the
    opening scrolls away. */
 .ground--limpar .ground__inner {
-  background: linear-gradient(#eef4ea, #d5e4d0 80%);
+  background:
+    radial-gradient(ellipse 50% 65% at 70% 42%, rgba(250, 252, 246, 0.95), transparent 72%),
+    linear-gradient(#ecf1e8, #e1eadc 55%, #d3e0ce);
 }
 html.story-live:not(.has-opening) .ground--limpar {
   opacity: var(--lift, 0);
@@ -1516,10 +1529,32 @@ html.story-live:not(.has-opening) .ground--limpar {
   background: var(--tx-water) center top / 100% 100%, #b9cfb4;
   box-shadow: 0 -1px 0 rgba(255, 255, 255, 0.9);
 }
-/* It may be lifted to the line of a smaller, farther scene. */
+/* The first scene has no water: a seamless backdrop turns into the floor
+   below the bottle without a line, and a broad band of morning light drifts
+   across it. The element keeps its place so the veil and the camera's move
+   still ride on it. */
 .ground--limpar .water {
+  top: calc(var(--horizon, 76%) - 18vh);
   bottom: -110%;
-  background-size: 100% 46vh;
+  background: linear-gradient(rgba(206, 220, 200, 0), rgba(200, 216, 194, 0.85) 18vh, #c8d8c2 40vh);
+  box-shadow: none;
+}
+.ground--limpar .water::after,
+.ground--limpar .glint {
+  display: none;
+}
+.ground--limpar .veil {
+  top: 0;
+}
+.morning {
+  top: -40%;
+  left: 18%;
+  width: 34vw;
+  height: 180%;
+  background: linear-gradient(90deg, transparent, rgba(255, 253, 240, 0.6) 40%, rgba(255, 252, 236, 0.85) 52%, transparent);
+  filter: blur(18px);
+  mix-blend-mode: soft-light;
+  pointer-events: none;
 }
 .water--night {
   top: var(--hz, 80%);
@@ -1645,16 +1680,6 @@ html.story-live:not(.has-opening) .ground--limpar {
   box-shadow: 0 -2px 0 rgba(255, 255, 255, 1);
   mix-blend-mode: screen;
   opacity: 0;
-}
-.ripples {
-  overflow: visible;
-  fill: none;
-}
-.ripples circle {
-  stroke: rgba(255, 255, 255, 0.95);
-  stroke-width: 1.4;
-  vector-effect: non-scaling-stroke;
-  transform-origin: 100px 100px;
 }
 
 /* The bench: deep green, one raking shaft of light, a polished top. */
@@ -3149,7 +3174,9 @@ html:has(.sheet[open]) {
   height: min(18rem, 40vh);
 }
 .is-static .act--limpar {
-  background: linear-gradient(#eef4ea 68%, #b9cfb4 68%, #a2bd9d);
+  background:
+    radial-gradient(ellipse 50% 65% at 30% 42%, rgba(250, 252, 246, 0.95), transparent 72%),
+    linear-gradient(#ecf1e8, #e1eadc 55%, #c8d8c2);
 }
 .is-static .act--tratar {
   background: radial-gradient(ellipse 80% 70% at 40% 40%, #3b6040, #101e15);
@@ -3455,4 +3482,68 @@ html.story-live .story-skip {
   .product.is-entering {
     animation: product-in 0.9s cubic-bezier(0.25, 1, 0.5, 1) both;
   }
+}
+
+/* ---------- story legibility ---------- */
+
+/* The product's name reads as a label, not a whisper: darker, a touch larger,
+   led by a short ochre rule. */
+.act__name {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+.act__name::before {
+  content: "";
+  display: inline-block;
+  width: 1.75rem;
+  height: 1px;
+  margin-right: 0.75rem;
+  vertical-align: 0.3em;
+  background: var(--ochre);
+}
+.act--tratar .act__name {
+  color: var(--ivory);
+}
+.act--tratar .act__name::before {
+  background: var(--ochre-light);
+}
+
+/* Call-outs and the rail sit over water, cloth and light: a soft halo of the
+   ground's own tone keeps every letter clear of what passes behind it. */
+.spec span {
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-shadow:
+    0 0 2px rgba(var(--ivory-rgb), 0.9),
+    0 0 12px rgba(var(--ivory-rgb), 0.85);
+}
+.spec i {
+  opacity: 0.8;
+}
+.act--tratar .spec span {
+  text-shadow:
+    0 0 2px rgba(var(--espresso-rgb), 0.8),
+    0 0 12px rgba(var(--espresso-rgb), 0.7);
+}
+@media (min-width: 901px) and (orientation: landscape) and (min-height: 501px) {
+  .rail button {
+    font-size: 0.74rem;
+  }
+}
+.rail button {
+  text-shadow:
+    0 0 2px rgba(var(--ivory-rgb), 0.95),
+    0 0 14px rgba(var(--ivory-rgb), 0.9);
+}
+.rail button:not([aria-current]) {
+  color: color-mix(in srgb, currentColor 78%, transparent);
+}
+.story__sticky[data-tone="dark"] .rail button {
+  text-shadow:
+    0 0 2px rgba(var(--espresso-rgb), 0.8),
+    0 0 14px rgba(var(--espresso-rgb), 0.7);
+}
+.rail::before {
+  background: color-mix(in srgb, currentColor 35%, transparent);
 }

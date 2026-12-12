@@ -162,12 +162,14 @@ export function initScrollytelling(stage: HTMLElement) {
         // The serum's step back: its pipette leaves the bottle, so nothing is
         // pointed out over the drop.
         const clear = i === 1 && !REDUCED_MOTION ? 1 - pipetteOut(p) : 1;
-        const shown = smooth(0.3, 0.9, holdAt(i, p).gesture) * wordsAt(i, h, p).enter * clear;
+        // Early in the hold and quickly whole, so a reader who stops is never left
+        // with half-lit names.
+        const shown = smooth(0.12, 0.55, holdAt(i, p).gesture) * wordsAt(i, h, p).enter * clear;
         list.forEach(({ el, line, label }, n) => {
           const t = smooth(n * 0.25, n * 0.25 + 0.75, shown);
           el.style.opacity = Math.min(1, t * 4).toFixed(3);
           line.style.transform = `scaleX(${smooth(0.1, 0.6, t).toFixed(3)})`;
-          label.style.opacity = smooth(0.5, 1, t).toFixed(3);
+          label.style.opacity = smooth(0.35, 0.7, t).toFixed(3);
         });
       });
 

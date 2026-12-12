@@ -19,7 +19,7 @@ const REDUCED_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)").mat
  * the surface under it reflects.
  */
 const POSES = [
-  { lean: 0, nod: 0.02, from: -0.28, to: 0.24, mirror: 0.13 },
+  { lean: 0, nod: 0.02, from: -0.28, to: 0.24, mirror: 0 },
   { lean: 0.16, nod: 0.04, from: -0.4, to: 0.34, mirror: 0.1 },
   { lean: 0, nod: 0.34, from: -0.5, to: 0.2, mirror: 0 },
   { lean: -0.3, nod: 0.02, from: -0.34, to: 0.34, mirror: 0 },
