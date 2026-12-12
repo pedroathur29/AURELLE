@@ -3352,3 +3352,89 @@ html.story-live .story-skip {
     white-space: nowrap;
   }
 }
+
+/* ---------- small gestures ---------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  /* The three figures spring up as their row arrives. */
+  .essence__facts dd {
+    transform-origin: left bottom;
+  }
+  .essence__facts .reveal dd {
+    opacity: 0;
+    scale: 0.5;
+    translate: 0 1.5rem;
+  }
+  .essence__facts .reveal.is-in dd {
+    opacity: 1;
+    scale: 1;
+    translate: 0 0;
+    transition:
+      opacity 0.5s ease calc(var(--delay, 0s) + 0.25s),
+      scale 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) calc(var(--delay, 0s) + 0.25s),
+      translate 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) calc(var(--delay, 0s) + 0.25s);
+  }
+
+  /* Plus to cross: the card's button while open, the sheet's as it arrives. */
+  .product__more {
+    transition:
+      rotate 0.5s cubic-bezier(0.34, 1.56, 0.64, 1),
+      scale 0.3s ease;
+  }
+  .product:hover .product__more {
+    scale: 1.12;
+  }
+  .product.is-open .product__more {
+    rotate: 45deg;
+  }
+  .sheet[open] .sheet__close {
+    animation: cross-in 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) 0.15s both;
+  }
+
+  /* Links that lead on: the arrow steps forward and the line draws again. */
+  .cta {
+    position: relative;
+  }
+  .cta::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 1px;
+    background: currentColor;
+  }
+  .cta svg {
+    transition: translate 0.4s var(--ease-out-expo);
+  }
+  .cta:hover svg,
+  .cta:focus-visible svg {
+    translate: 0.3rem 0;
+  }
+  .cta:hover::after,
+  .cta:focus-visible::after {
+    animation: line-again 0.6s var(--ease-out-expo);
+  }
+  .routine .cta,
+  .routine__match .cta {
+    border-bottom-color: transparent;
+  }
+  .cta:not(.routine__match .cta)::after {
+    content: none;
+  }
+}
+@keyframes cross-in {
+  from {
+    rotate: -45deg;
+  }
+}
+@keyframes line-again {
+  from {
+    scale: 0 1;
+    transform-origin: left;
+  }
+  to {
+    scale: 1 1;
+    transform-origin: left;
+  }
+}

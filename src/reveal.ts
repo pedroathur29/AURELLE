@@ -6,6 +6,7 @@ export function initReveal() {
     ".collection__intro > *",
     ".collection__grid > .product",
     ".essence__intro > *",
+    ".essence__facts > div",
     ".routine__head > *",
     ".footer__top > *",
   ];

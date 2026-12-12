@@ -84,7 +84,18 @@ function initSheet(section: HTMLElement, grid: HTMLElement, cards: () => HTMLEle
     find("price").textContent = card.querySelector(".product__price")!.textContent;
     find("details").innerHTML = card.querySelector(".product__desc")!.innerHTML;
     const shown = cards().filter((c) => !c.hidden);
-    find("position").textContent = `${shown.indexOf(card) + 1} de ${shown.length}`;
+    const position = find("position");
+    position.textContent = `${shown.indexOf(card) + 1} de ${shown.length}`;
+    // Walking the sheet, the new place in the list rolls up into view.
+    if (sheet.open && !REDUCED_MOTION) {
+      position.animate([{ opacity: 0, translate: "0 0.7em" }, { opacity: 1, translate: "0 0" }], {
+        duration: 420,
+        easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+      });
+    }
+    // The card's plus turns into a cross while its product is open.
+    grid.querySelector(".is-open")?.classList.remove("is-open");
+    card.classList.add("is-open");
     find("walk").hidden = shown.length < 2;
     find("body").scrollTop = 0;
     sheet.scrollTop = 0;
@@ -116,6 +127,8 @@ function initSheet(section: HTMLElement, grid: HTMLElement, cards: () => HTMLEle
   });
   // Leave the reader beside the product they ended on.
   sheet.addEventListener("close", () => {
+    // A frame later, so the cross is seen turning back into a plus.
+    requestAnimationFrame(() => grid.querySelector(".is-open")?.classList.remove("is-open"));
     current?.querySelector<HTMLElement>("[data-product-open]")?.focus({ preventScroll: true });
     current?.scrollIntoView({ block: "nearest" });
   });
