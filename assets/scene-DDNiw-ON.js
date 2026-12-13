@@ -1,4 +1,4 @@
-import{b as Bn,s as Ct,w as du,o as fu,m as pu,h as mu,t as cn,a as gu,p as _u}from"./index-twsEVGei.js";/**
+import{b as Bn,s as Ct,w as du,o as fu,m as pu,h as mu,t as cn,a as gu,p as _u}from"./index-ClEIflZj.js";/**
  * @license
  * Copyright 2010-2024 Three.js Authors
  * SPDX-License-Identifier: MIT
@@ -3763,7 +3763,7 @@ void main() {
 	`;return r.precision==="highp"?e+=`
 #define HIGH_PRECISION`:r.precision==="mediump"?e+=`
 #define MEDIUM_PRECISION`:r.precision==="lowp"&&(e+=`
-#define LOW_PRECISION`),e}function $m(r){let e="SHADOWMAP_TYPE_BASIC";return r.shadowMapType===hl?e="SHADOWMAP_TYPE_PCF":r.shadowMapType===Mu?e="SHADOWMAP_TYPE_PCF_SOFT":r.shadowMapType===Sn&&(e="SHADOWMAP_TYPE_VSM"),e}function Zm(r){let e="ENVMAP_TYPE_CUBE";if(r.envMap)switch(r.envMapMode){case zi:case ki:e="ENVMAP_TYPE_CUBE";break;case ws:e="ENVMAP_TYPE_CUBE_UV";break}return e}function Jm(r){let e="ENVMAP_MODE_REFLECTION";if(r.envMap)switch(r.envMapMode){case ki:e="ENVMAP_MODE_REFRACTION";break}return e}function Qm(r){let e="ENVMAP_BLENDING_NONE";if(r.envMap)switch(r.combine){case pl:e="ENVMAP_BLENDING_MULTIPLY";break;case Fu:e="ENVMAP_BLENDING_MIX";break;case Ou:e="ENVMAP_BLENDING_ADD";break}return e}function eg(r){const e=r.envMapCubeUVHeight;if(e===null)return null;const t=Math.log2(e)-2,n=1/e;return{texelWidth:1/(3*Math.max(Math.pow(2,t),7*16)),texelHeight:n,maxMip:t}}function tg(r,e,t,n){const i=r.getContext(),s=t.defines;let o=t.vertexShader,a=t.fragmentShader;const c=$m(t),l=Zm(t),u=Jm(t),h=Qm(t),d=eg(t),p=Vm(t),g=Gm(s),_=i.createProgram();let m,f,T=t.glslVersion?"#version "+t.glslVersion+`
+#define LOW_PRECISION`),e}function $m(r){let e="SHADOWMAP_TYPE_BASIC";return r.shadowMapType===hl?e="SHADOWMAP_TYPE_PCF":r.shadowMapType===Mu?e="SHADOWMAP_TYPE_PCF_SOFT":r.shadowMapType===Sn&&(e="SHADOWMAP_TYPE_VSM"),e}function Zm(r){let e="ENVMAP_TYPE_CUBE";if(r.envMap)switch(r.envMapMode){case zi:case ki:e="ENVMAP_TYPE_CUBE";break;case ws:e="ENVMAP_TYPE_CUBE_UV";break}return e}function Jm(r){let e="ENVMAP_MODE_REFLECTION";if(r.envMap)switch(r.envMapMode){case ki:e="ENVMAP_MODE_REFRACTION";break}return e}function Qm(r){let e="ENVMAP_BLENDING_NONE";if(r.envMap)switch(r.combine){case pl:e="ENVMAP_BLENDING_MULTIPLY";break;case Fu:e="ENVMAP_BLENDING_MIX";break;case Ou:e="ENVMAP_BLENDING_ADD";break}return e}function eg(r){const e=r.envMapCubeUVHeight;if(e===null)return null;const t=Math.log2(e)-2,n=1/e;return{texelWidth:1/(3*Math.max(Math.pow(2,t),112)),texelHeight:n,maxMip:t}}function tg(r,e,t,n){const i=r.getContext(),s=t.defines;let o=t.vertexShader,a=t.fragmentShader;const c=$m(t),l=Zm(t),u=Jm(t),h=Qm(t),d=eg(t),p=Vm(t),g=Gm(s),_=i.createProgram();let m,f,T=t.glslVersion?"#version "+t.glslVersion+`
 `:"";t.isRawShaderMaterial?(m=["#define SHADER_TYPE "+t.shaderType,"#define SHADER_NAME "+t.shaderName,g].filter(mr).join(`
 `),m.length>0&&(m+=`
 `),f=["#define SHADER_TYPE "+t.shaderType,"#define SHADER_NAME "+t.shaderName,g].filter(mr).join(`
