@@ -3547,3 +3547,157 @@ html.story-live .story-skip {
 .rail::before {
   background: color-mix(in srgb, currentColor 35%, transparent);
 }
+
+/* ---------- product sheet, set like a product page ---------- */
+
+/* The photograph as a card on the left, the facts beside it, and the three
+   highlights in a row underneath, each on its own hairline. */
+.sheet {
+  width: min(64rem, calc(100% - 2rem));
+}
+.sheet__inner {
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  column-gap: clamp(2rem, 4.5vw, 4rem);
+  height: auto;
+  min-height: min(40rem, calc(100dvh - 2rem));
+  padding: clamp(1.75rem, 4vw, 3.25rem);
+}
+.sheet__visual {
+  align-self: start;
+  aspect-ratio: 4 / 4.6;
+  border-radius: 14px;
+  overflow: hidden;
+}
+.sheet__body {
+  overflow: visible;
+  padding: 0.25rem 0 0;
+}
+.sheet__body > .product__step {
+  margin-top: 0;
+}
+.sheet__name {
+  margin-top: 0.85rem;
+  font-size: clamp(2rem, 3.6vw, 2.9rem);
+  font-weight: 500;
+  line-height: 1.08;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+.sheet__name em {
+  font-style: italic;
+  color: var(--ochre-ink);
+}
+.sheet .product__lead {
+  margin-top: 1rem;
+  max-width: 26rem;
+  font-size: 1rem;
+  line-height: 1.55;
+}
+.sheet__price {
+  margin-top: 1.4rem;
+  font-size: 1.9rem;
+}
+/* The facts as a table: label on the left, value on the right, a hairline
+   between rows. */
+.sheet .product__facts {
+  margin-top: 1.4rem;
+  padding: 0;
+  border-bottom: 1px solid var(--rule);
+}
+.sheet .product__facts div {
+  display: grid;
+  grid-template-columns: 8.5rem minmax(0, 1fr);
+  gap: 1rem;
+  align-items: baseline;
+  padding: 0.85rem 0;
+}
+.sheet .product__facts dt {
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+.sheet .product__facts dd {
+  font-size: 0.85rem;
+  line-height: 1.45;
+}
+/* Where a shop would put its button, the plain truth: nothing is sold. */
+.sheet__status {
+  margin-top: 1.1rem;
+  font-size: 0.78rem;
+}
+.sheet__highlights {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(1rem, 3vw, 2.5rem);
+  margin: clamp(2rem, 4vw, 3rem) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.sheet__highlights li {
+  padding-top: 1rem;
+  border-top: 1px solid var(--rule);
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  line-height: 1.3;
+}
+.sheet__highlights span {
+  display: block;
+  margin-bottom: 0.6rem;
+  font-family: var(--font-num);
+  font-size: 0.72rem;
+  color: var(--taupe-ink);
+}
+/* Without JavaScript the same highlights sit under each card, plainly. */
+.product__highlights {
+  margin: 0.5rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.85rem;
+}
+.product__highlights span {
+  margin-right: 0.5rem;
+  color: var(--taupe-ink);
+}
+
+@media (max-width: 700px) {
+  .sheet {
+    width: 100%;
+  }
+  .sheet__inner {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+    padding: 1rem 1.25rem 2rem;
+  }
+  .sheet__visual {
+    height: auto;
+    aspect-ratio: 4 / 3.4;
+  }
+  .sheet__body {
+    padding-top: 1.5rem;
+  }
+  .sheet__highlights {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .sheet__highlights li {
+    display: flex;
+    gap: 1rem;
+    align-items: baseline;
+    padding: 0.85rem 0;
+  }
+  .sheet__highlights span {
+    margin: 0;
+  }
+}
+@media (max-height: 520px) and (min-width: 561px) {
+  .sheet__inner {
+    height: auto;
+    min-height: 0;
+  }
+  .sheet__visual {
+    aspect-ratio: auto;
+    height: calc(100dvh - 5rem);
+  }
+}

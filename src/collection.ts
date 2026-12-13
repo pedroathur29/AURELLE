@@ -91,9 +91,16 @@ function initSheet(section: HTMLElement, grid: HTMLElement, cards: () => HTMLEle
       photo.alt = "";
     }
     find("step").textContent = card.querySelector(".product__step")!.textContent!.trim();
-    find("name").textContent = card.querySelector(".product__name")!.textContent!.trim();
+    // The name's last word (or its factor, "FPS 50") set apart in ochre.
+    const words = card.querySelector(".product__name")!.textContent!.trim().split(" ");
+    const tail = document.createElement("em");
+    tail.textContent = words.pop()!;
+    find("name").replaceChildren(words.length ? words.join(" ") + " " : "", tail);
     find("price").textContent = card.querySelector(".product__price")!.textContent;
-    find("details").innerHTML = card.querySelector(".product__desc")!.innerHTML;
+    const part = (name: string) => card.querySelector(name)!;
+    find("lead").innerHTML = part(".product__lead").outerHTML;
+    find("facts").innerHTML = part(".product__facts").outerHTML;
+    find("highlights").innerHTML = part(".product__highlights").innerHTML;
     const shown = cards().filter((c) => !c.hidden);
     const position = find("position");
     position.textContent = `${shown.indexOf(card) + 1} de ${shown.length}`;

@@ -58,8 +58,8 @@ function card(product: Product, files: ReadonlySet<string>) {
               <p class="product__lead">${escape(product.description)}</p>
               <dl class="product__facts">
                 <div><dt>Na rotina</dt><dd>Passo ${stepNo} de ${STEPS.length}: ${escape(step.label.toLowerCase())}</dd></div>
-                <div><dt>Destaques</dt><dd>${product.highlights.map(escape).join(" · ")}</dd></div>
 ${product.packaging ? `                <div><dt>Embalagem</dt><dd>${escape(product.packaging)}</dd></div>\n` : ""}              </dl>
+              <ol class="product__highlights">${product.highlights.map((h, n) => `<li><span>0${n + 1}</span>${escape(h)}</li>`).join("")}</ol>
             </div>
           </li>`;
 }
@@ -77,8 +77,9 @@ const sheet = `
             <div class="sheet__body" data-sheet-body>
               <p class="product__step" data-sheet-step></p>
               <h3 id="ficha-nome" class="sheet__name" data-sheet-name></h3>
+              <div data-sheet-lead></div>
               <p class="sheet__price"><span data-sheet-price></span> <small>preço ilustrativo</small></p>
-              <div data-sheet-details></div>
+              <div data-sheet-facts></div>
               <p class="sheet__status">Produto conceitual, sem venda.</p>
               <div class="sheet__walk" data-sheet-walk>
                 <button type="button" data-sheet-prev aria-label="Produto anterior">←</button>
@@ -86,6 +87,7 @@ const sheet = `
                 <button type="button" data-sheet-next aria-label="Próximo produto">→</button>
               </div>
             </div>
+            <ol class="sheet__highlights" data-sheet-highlights></ol>
           </div>
         </dialog>`;
 
