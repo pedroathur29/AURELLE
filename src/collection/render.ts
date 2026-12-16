@@ -17,8 +17,12 @@ export const formatPrice = (value: number) =>
 function pictures(product: Product, files: ReadonlySet<string>) {
   // A compressed copy (.webp) of the picture wins over the file as received.
   const file = product.file && [product.file.replace(/\.png$/, ".webp"), product.file].find((f) => files.has(f));
+  // A card is never wider than a 600px copy covers; the sheet keeps "src".
+  const set = file && files.has("small/" + file)
+    ? ` srcset="/src/assets/products/catalog/small/${escape(file)} 600w, /src/assets/products/catalog/${escape(file)} 1000w" sizes="(max-width: 40rem) 46vw, 19rem"`
+    : "";
   const shot = file
-    ? `<img class="product__shot" src="/src/assets/products/catalog/${escape(file)}" width="800" height="1000" alt="${escape(product.name)}" loading="lazy" decoding="async" />`
+    ? `<img class="product__shot" src="/src/assets/products/catalog/${escape(file)}"${set} width="800" height="1000" alt="${escape(product.name)}" loading="lazy" decoding="async" />`
     : "";
   if (product.image) {
     const { src, width, height, alt } = product.image;

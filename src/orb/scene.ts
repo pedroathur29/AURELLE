@@ -255,6 +255,12 @@ export async function createOrbScene(canvas: HTMLCanvasElement): Promise<OrbScen
   }
   let slowFrames = 0;
   let last = 0;
+  // At rest only the slow drift and the drops move: they are drawn less often
+  // than a 120 Hz screen refreshes. (4 ms of slack for the screen's own beat.)
+  const restEvery = 1000 / (light ? 30 : 60) - 4;
+  let drawnAt = 0;
+  let drew = false;
+  const drawn = { hero: -1, story: -1 };
   let shots: { hero: Shot; coming: Shot; alone: Shot };
   const cast = document.querySelector<HTMLElement>("[data-cast]");
 
@@ -654,10 +660,23 @@ export async function createOrbScene(canvas: HTMLCanvasElement): Promise<OrbScen
     pointer.sx += (pointer.x - pointer.sx) * follow;
     pointer.sy += (pointer.y - pointer.sy) * follow;
 
-    render();
+    // Scrolling, the opening and the cursor get every frame the screen has.
+    const moving =
+      current.hero !== drawn.hero ||
+      current.story !== drawn.story ||
+      elapsed < 2.8 ||
+      Math.abs(pointer.x - pointer.sx) + Math.abs(pointer.y - pointer.sy) > 0.004;
+    // Only the gap after a drawn frame says what drawing costs.
+    if (drew) slowFrames = raw > 0.034 ? slowFrames + 1 : Math.max(0, slowFrames - 1);
+    drew = moving || now - drawnAt >= restEvery;
+    if (drew) {
+      drawnAt = now;
+      drawn.hero = current.hero;
+      drawn.story = current.story;
+      render();
+    }
 
     // Sustained slow frames: trade resolution for smoothness, once.
-    slowFrames = raw > 0.034 ? slowFrames + 1 : Math.max(0, slowFrames - 1);
     if (slowFrames > 30 && pixelRatio > 1) {
       slowFrames = 0;
       pixelRatio = Math.max(1, pixelRatio - 0.25);
@@ -697,11 +716,16 @@ export async function createOrbScene(canvas: HTMLCanvasElement): Promise<OrbScen
     onFirstMove(() => void loadProducts());
   }
 
-  const io = new IntersectionObserver((entries) => {
-    visible = entries[0]?.isIntersecting ?? true;
-    if (visible) start();
-    else stop();
-  });
+  // The 1px inset: a stage that only touches the screen's edge (where "skip to
+  // the products" lands) is not on screen and draws nothing.
+  const io = new IntersectionObserver(
+    (entries) => {
+      visible = entries[0]?.isIntersecting ?? true;
+      if (visible) start();
+      else stop();
+    },
+    { rootMargin: "-1px 0px" },
+  );
   io.observe(canvas.parentElement!);
   start();
 

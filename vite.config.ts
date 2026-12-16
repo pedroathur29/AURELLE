@@ -9,13 +9,19 @@ import { renderCollection } from "./src/collection/render";
  */
 const catalog = new URL("./src/assets/products/catalog/", import.meta.url);
 
+/* The pictures in the folder, and the 600px copies in small/ (named "small/x"). */
+const list = (dir: URL, prefix = "") => (existsSync(dir) ? readdirSync(dir).map((f) => prefix + f) : []);
+
 const collection = (): Plugin => ({
   name: "aurelle-collection",
   transformIndexHtml: {
     order: "pre",
     // Only pictures that are really there are written into the page.
     handler: (html) =>
-      html.replace("<!-- collection:items -->", renderCollection(new Set(existsSync(catalog) ? readdirSync(catalog) : []))),
+      html.replace(
+        "<!-- collection:items -->",
+        renderCollection(new Set([...list(catalog), ...list(new URL("small/", catalog), "small/")])),
+      ),
   },
 });
 

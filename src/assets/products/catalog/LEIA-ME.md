@@ -16,3 +16,7 @@ página (ou rode o build de novo).
 Formato: vertical 4:5 (por exemplo 1000 x 1250 px), produto inteiro e
 centralizado com folga nas bordas, fundo claro e liso. A imagem preenche o
 cartão, então bordas muito justas seriam cortadas.
+
+`small/` guarda cópias de 600 px de largura, usadas pelos cartões (celular
+baixa menos da metade). Ao trocar uma foto, gere de novo a cópia com o mesmo
+nome, ou apague a antiga: sem cópia, o cartão usa a foto inteira.
